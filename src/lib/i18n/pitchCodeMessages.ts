@@ -1,0 +1,98 @@
+/** Lattice Pitch, code mode (43.11). */
+
+const en = {
+  files: 'Files',
+  groups: { scenes: 'scenes', components: 'components', assets: 'assets' } as Record<string, string>,
+  readOnlyFile: 'Read only: assets change from the Assets panel.',
+  originalRetained: 'Original retained',
+  originalHint: 'The imported source is kept: open it, compare, or put it back.',
+  sourceValid: 'Source valid',
+  sourceInvalid: 'Source has errors',
+  unsaved: 'Unsaved changes',
+  noUnsaved: 'No unsaved changes',
+  apply: 'Apply',
+  applyHint: 'Apply to the deck (Ctrl+S)',
+  discard: 'Discard',
+  applied: 'Applied to the deck.',
+  notApplied: 'Fix the errors to apply.',
+  line: (n: number) => `line ${n}`,
+  problems: {
+    json: 'This is not valid JSON.',
+    'scene-shape': 'A scene needs a "components" list.',
+    'deck-shape': 'The deck needs a "scenes" list.',
+    'css-braces': 'Unbalanced braces in the CSS.',
+    'network-blocked': 'This reaches the network, which the deck blocks: it will not load.',
+    'network-allowed': 'This reaches the network: the deck allows it, but an offline copy will miss it.',
+  } as Record<string, string>,
+  preview: 'Code preview',
+  isolated: 'Isolated runtime',
+  isolatedHint: (network: boolean): string =>
+    network
+      ? 'Runs in a sandboxed frame with no access to Lattice. The deck allows the network.'
+      : 'Runs in a sandboxed frame with no access to Lattice and no network.',
+  runPreview: 'Run preview',
+  previewIdle: 'Run the preview to see the scene with the code as it stands.',
+  previewReady: (draft: boolean): string => (draft ? 'Preview ready: it includes the unsaved changes.' : 'Preview ready.'),
+  previewFailed: 'The preview could not be built.',
+  block: 'Custom source block',
+  blockHint: 'This block’s source is edited here. Visual editing is for native components.',
+  openOriginal: 'Open original',
+  viewChanges: 'View changes',
+  restoreOriginal: 'Restore original',
+  restoreConfirm: 'Put this block back as it was imported?',
+  backToSource: 'Back to source',
+  noChanges: 'No changes from the original.',
+  original: 'Original',
+  changes: 'Changes',
+  empty: 'This deck has no files to show.',
+}
+
+const it: typeof en = {
+  files: 'File',
+  groups: { scenes: 'scene', components: 'componenti', assets: 'risorse' },
+  readOnlyFile: 'Sola lettura: le risorse si cambiano dal pannello Risorse.',
+  originalRetained: 'Originale conservato',
+  originalHint: 'Il sorgente importato è conservato: aprilo, confrontalo o ripristinalo.',
+  sourceValid: 'Sorgente valido',
+  sourceInvalid: 'Il sorgente ha errori',
+  unsaved: 'Modifiche non applicate',
+  noUnsaved: 'Nessuna modifica non applicata',
+  apply: 'Applica',
+  applyHint: 'Applica al deck (Ctrl+S)',
+  discard: 'Annulla',
+  applied: 'Applicato al deck.',
+  notApplied: 'Correggi gli errori per applicare.',
+  line: (n: number) => `riga ${n}`,
+  problems: {
+    json: 'Non è JSON valido.',
+    'scene-shape': 'Una scena richiede un elenco "components".',
+    'deck-shape': 'Il deck richiede un elenco "scenes".',
+    'css-braces': 'Parentesi graffe sbilanciate nel CSS.',
+    'network-blocked': 'Questo usa la rete, che il deck blocca: non verrà caricato.',
+    'network-allowed': 'Questo usa la rete: il deck lo consente, ma una copia offline non lo avrà.',
+  },
+  preview: 'Anteprima del codice',
+  isolated: 'Runtime isolato',
+  isolatedHint: (network: boolean): string =>
+    network
+      ? 'Gira in un frame isolato senza accesso a Lattice. Il deck consente la rete.'
+      : 'Gira in un frame isolato senza accesso a Lattice e senza rete.',
+  runPreview: 'Esegui anteprima',
+  previewIdle: 'Esegui l’anteprima per vedere la scena con il codice attuale.',
+  previewReady: (draft: boolean): string => (draft ? 'Anteprima pronta: include le modifiche non applicate.' : 'Anteprima pronta.'),
+  previewFailed: 'Non è stato possibile creare l’anteprima.',
+  block: 'Blocco di codice personalizzato',
+  blockHint: 'Il sorgente di questo blocco si modifica qui. La modifica visuale è per i componenti nativi.',
+  openOriginal: 'Apri originale',
+  viewChanges: 'Mostra modifiche',
+  restoreOriginal: 'Ripristina originale',
+  restoreConfirm: 'Riportare il blocco com’era all’importazione?',
+  backToSource: 'Torna al sorgente',
+  noChanges: 'Nessuna modifica rispetto all’originale.',
+  original: 'Originale',
+  changes: 'Modifiche',
+  empty: 'Questo deck non ha file da mostrare.',
+}
+
+export const codeCopy = { en, it }
+export type CodeCopy = typeof en

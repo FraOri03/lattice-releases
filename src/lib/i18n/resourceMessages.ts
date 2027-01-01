@@ -1,0 +1,76 @@
+import { useLocale } from './index'
+
+/** The copy of the sidebar's three meters, in the chunk that draws them. */
+const en = {
+  title: 'What is left',
+  space: 'Space',
+  tokens: 'AI tokens',
+  credit: 'Credit',
+  unknown: '—',
+  free: (v: string) => `${v} free`,
+  left: (v: string) => `${v} left`,
+  used: (v: string) => `${v} used`,
+  low: 'Running low',
+  sources: { device: 'This device', drive: 'Google Drive', cloud: 'Lattice cloud' },
+  freeOf: (free: string, limit: string) => `${free} free of ${limit}`,
+  leftOf: (left: string, limit: string) => `${left} left of ${limit}`,
+  spaceNote: 'The ring shows the place with the least room, because it is the first to fill up.',
+  spaceUnknown: 'This browser does not say how much space Lattice may use, and no other storage is connected.',
+  manageSpace: 'Manage storage',
+  usedIn: (days: number) => `Used in the last ${days} days`,
+  budget: 'Your budget',
+  setBudget: 'Set a token budget',
+  tokensNote:
+    'Counts the tokens of the AI jobs run from this device. AI providers do not publish a token balance, so what is left is measured against a budget you choose. It never blocks a job.',
+  budgetLabel: (days: number) => `Token budget for ${days} days`,
+  budgetHint: 'For example 500k or 1M',
+  budgetBad: 'Write a number, such as 500k or 1M.',
+  save: 'Save',
+  remove: 'Remove',
+  allowance: 'AI allowance',
+  scopes: { account: 'Your account', project: 'This project', deployment: 'All of Lattice' } as Record<string, string>,
+  hours: (n: number) => `Resets over ${n} hours`,
+  runpod: 'RunPod balance',
+  creditLoading: 'Reading the credit…',
+  creditUnknown: 'No credit to show: sign in to an account with AI enabled to see it here.',
+  aiSettings: 'AI settings',
+}
+
+const it: typeof en = {
+  title: 'Che cosa resta',
+  space: 'Spazio',
+  tokens: 'Token AI',
+  credit: 'Credito',
+  unknown: '—',
+  free: (v) => `${v} liberi`,
+  left: (v) => `${v} rimasti`,
+  used: (v) => `${v} usati`,
+  low: 'In esaurimento',
+  sources: { device: 'Questo dispositivo', drive: 'Google Drive', cloud: 'Cloud di Lattice' },
+  freeOf: (free, limit) => `${free} liberi su ${limit}`,
+  leftOf: (left, limit) => `${left} rimasti su ${limit}`,
+  spaceNote: 'L’anello mostra il posto con meno spazio, perché è il primo a riempirsi.',
+  spaceUnknown: 'Questo browser non dice quanto spazio può usare Lattice e non ci sono altri archivi collegati.',
+  manageSpace: 'Gestisci spazio',
+  usedIn: (days) => `Usati negli ultimi ${days} giorni`,
+  budget: 'Il tuo budget',
+  setBudget: 'Imposta un budget di token',
+  tokensNote:
+    'Conta i token dei lavori AI lanciati da questo dispositivo. I fornitori AI non pubblicano un saldo di token, quindi quelli rimasti si misurano su un budget che scegli tu. Non blocca mai un lavoro.',
+  budgetLabel: (days) => `Budget di token per ${days} giorni`,
+  budgetHint: 'Per esempio 500k o 1M',
+  budgetBad: 'Scrivi un numero, per esempio 500k o 1M.',
+  save: 'Salva',
+  remove: 'Rimuovi',
+  allowance: 'Credito AI',
+  scopes: { account: 'Il tuo account', project: 'Questo progetto', deployment: 'Tutto Lattice' },
+  hours: (n) => `Si rinnova nell’arco di ${n} ore`,
+  runpod: 'Saldo RunPod',
+  creditLoading: 'Leggo il credito…',
+  creditUnknown: 'Nessun credito da mostrare: accedi con un account con l’AI attiva per vederlo qui.',
+  aiSettings: 'Impostazioni AI',
+}
+
+export function useResourceCopy(): typeof en {
+  return useLocale() === 'it' ? it : en
+}

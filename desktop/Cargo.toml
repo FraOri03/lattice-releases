@@ -1,0 +1,70 @@
+[package]
+name = "lattice-desktop"
+description = "Lattice in a window of its own, with every tool inside the program"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+
+[[bin]]
+name = "Lattice"
+path = "src/main.rs"
+
+[features]
+# a page nobody can look into from outside is asked from inside: `e2e/desktop-mac.mjs`, never in what is handed out
+probe = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.23"
+getrandom = "0.3"
+# what the updater already asks with: no other HTTP or TLS comes in
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+serde_json = "1"
+sha2 = "0.11"
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "zip"] }
+# a file of ChatGPT's is changed with its comments left where they are, and Claude takes a bundle
+toml_edit = "0.25"
+zip = { version = "9", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+# the version Tauri itself is built with: the two share its types
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+  "Win32_Graphics_Dxgi",
+  "Win32_Security",
+  "Win32_Security_Cryptography",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_JobObjects",
+  "Win32_System_Performance",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Registry",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+# the version Tauri itself is built with: it says which app opens an address
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSURL"] }
+rfd = { version = "0.18", default-features = false }
+# what `rustls` brings already: seals with the key the Keychain keeps
+ring = "0.17"
+security-framework = "3"
+sysinfo = { version = "0.40", default-features = false, features = ["system", "disk"] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

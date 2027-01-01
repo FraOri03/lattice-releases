@@ -1,0 +1,851 @@
+/* The dashboard, in the landing page's language (portal.css): its palette, its
+   Archivo, flat colour, pills. `Dashboard` sets `data-surface` on the root while
+   it is on screen, so the menus and dialogs it opens in portals follow. The
+   palette is the theme's tokens given other values: dark stays dark, and high
+   contrast keeps its own. */
+
+@font-face {
+  font-family: 'Archivo Dashboard';
+  src: url('/fonts/Archivo-Variable-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root[data-surface='dashboard'],
+:root [data-look] {
+  --dh-side: #1c1923;
+  --dh-hover: #2b2734;
+  --dh-primary: #4059ff;
+  --dh-on-primary: #ffffff;
+  /* Four corners and no others. A control of one line is round at both ends.
+     `--r-surface` is a surface: a card, a panel, a dialog, a menu. `--r-block`
+     is a block of several lines inside one. A square is `--r-square` of its own
+     side, so that a small one and a large one are the same shape. Where one
+     corner sits inside another the two share a centre: the inner radius is the
+     outer one less the gap. Tailwind's own names follow. */
+  --r-surface: 20px;
+  --r-block: 12px;
+  --r-square: 28%;
+  --radius-2xl: var(--r-surface);
+  --radius-xl: var(--r-surface);
+  --radius-lg: var(--r-block);
+  --radius-md: var(--r-block);
+}
+/* a menu's rows: its corner less its border and padding */
+:root [data-look='menu'] {
+  --radius-xl: calc(var(--r-surface) - 7px);
+}
+:root[data-surface='dashboard'][data-theme='light'],
+:root[data-theme='light'] [data-look] {
+  --dh-side: #f1f0f7;
+  --dh-hover: #e3e0ed;
+  --dh-primary: #2b47ff;
+}
+:root[data-surface='dashboard']:not([data-contrast='high']),
+:root:not([data-contrast='high']) [data-look] {
+  --bg: #141218;
+  --panel: #201d28;
+  --panel2: #2d2937;
+  --bord: #3b3647;
+  --ink: #f7f5fb;
+  --muted: #b5b0c2;
+  --accent: #93a1ff;
+  --accent-ink: var(--accent);
+  --accent-soft: rgb(147 161 255 / 0.18);
+  --active-fill: #4059ff;
+  --tool-active: #4059ff;
+}
+:root[data-surface='dashboard'][data-theme='light']:not([data-contrast='high']),
+:root[data-theme='light']:not([data-contrast='high']) [data-look] {
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel2: #f1f0f7;
+  --bord: #e4e1ea;
+  --ink: #141218;
+  --muted: #55515f;
+  --accent: #2b47ff;
+  --accent-ink: var(--accent);
+  --accent-soft: rgb(43 71 255 / 0.1);
+  --active-fill: #2b47ff;
+  --tool-active: #2b47ff;
+}
+:root[data-surface='dashboard'][data-contrast='high'],
+:root[data-contrast='high'] [data-look] {
+  --dh-side: var(--panel);
+  --dh-hover: var(--panel2);
+}
+
+:root[data-surface='dashboard'] body,
+[data-look] {
+  font-family: 'Archivo Dashboard', Inter, system-ui, sans-serif;
+}
+
+/* ---------- controls ---------- */
+:is(:root[data-surface='dashboard'], [data-look='page']) .btn {
+  min-height: 36px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .btn:hover:not(:disabled) {
+  border-color: currentColor;
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .field {
+  padding-block: 8px;
+}
+:is(:root[data-surface='dashboard'], [data-look]) .field:not(textarea, .sb-search) {
+  padding-inline: 14px;
+  border-radius: 999px;
+}
+:is(:root[data-surface='dashboard'], [data-look]) textarea.field {
+  padding-inline: 14px;
+  border-radius: var(--r-block);
+}
+:is(:root[data-surface='dashboard'], [data-look]) .icon-btn {
+  border-radius: 999px;
+}
+/* the browser's own box has sharp corners at this size: the same square, drawn */
+.dh-rows input[type='checkbox'],
+[data-look='page'] input[type='checkbox']:not(.appearance-none) {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  appearance: none;
+  border: 1.5px solid var(--muted);
+  border-radius: var(--r-square);
+  background: var(--bg) center / 14px no-repeat;
+}
+.dh-rows input[type='checkbox']:checked,
+[data-look='page'] input[type='checkbox']:checked:not(.appearance-none) {
+  border-color: var(--dh-primary);
+  background-color: var(--dh-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 7.4 2.7 2.7L11 4.4'/%3E%3C/svg%3E");
+}
+@media (forced-colors: active) {
+  .dh-rows input[type='checkbox'],
+  [data-look='page'] input[type='checkbox']:not(.appearance-none) {
+    appearance: auto;
+  }
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .btn.dh-primary {
+  border-color: transparent;
+  background: var(--dh-primary);
+  color: var(--dh-on-primary);
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .btn.dh-primary:hover {
+  background: #1a30cc;
+  color: #ffffff;
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .dh-dialog-title {
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: 114%;
+  letter-spacing: -0.015em;
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .icon-btn[aria-pressed='true'] svg {
+  color: var(--ink);
+  fill: #ffc21a;
+}
+
+/* ---------- the bar ---------- */
+:root[data-surface='dashboard'] header[data-bar='dashboard'] {
+  height: 60px;
+  padding-inline: 20px;
+  border-bottom: 0;
+  background: var(--bg);
+}
+/* the page's own title is right under it: here the name is for who listens */
+.dh-bar-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- navigation ---------- */
+aside:has(> .dh-nav) {
+  border-right: 0;
+}
+.dh-nav {
+  --panel2: var(--dh-hover);
+  background: var(--dh-side);
+}
+.dh-place {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dh-place:hover {
+  background: var(--dh-hover);
+}
+.dh-place[aria-current='page'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.dh-count {
+  flex: none;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ffc21a;
+  color: #141218;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 750;
+}
+.dh-nav-label {
+  margin-bottom: 4px;
+  padding-inline: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* ---------- page ---------- */
+.dh-page {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 36px) clamp(20px, 4vw, 48px) 72px;
+}
+/* what the app has to say first, on the page's own column */
+.dh-notices {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+.dh-notices > * {
+  max-width: none;
+  border-radius: var(--r-surface);
+}
+/* the sample project, offered to somebody whose workspace holds nothing yet */
+.dh-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-top: 28px;
+  padding: 22px 24px;
+  border-radius: var(--r-surface);
+  background: var(--panel2);
+}
+/* the projects follow it closely: they are what the page is for */
+.dh-page:has(> .dh-offer) + .dh-page {
+  padding-top: 0;
+}
+.dh-offer .dh-note {
+  margin-top: 6px;
+}
+/* while it stands it is the one thing to press: the bar's button waits */
+:root[data-surface='dashboard']:has(.dh-offer) header .btn.dh-primary:not(:hover) {
+  background: var(--panel2);
+  color: var(--ink);
+}
+/* what is connected, in one line at the foot of Home */
+.dh-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--bord);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.dh-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+.dh-title {
+  font-size: clamp(32px, 4.4vw, 60px);
+  font-stretch: 116%;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.dh-lead {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.dh-note {
+  max-width: 74ch;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.dh-h2 {
+  font-size: 22px;
+  font-stretch: 114%;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.dh-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* what the workspace holds, as one line and not as four boxes */
+.dh-glance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.dh-glance strong {
+  margin-right: 5px;
+  color: var(--ink);
+  font-size: 17px;
+  font-stretch: 112%;
+  font-weight: 800;
+}
+
+/* ---------- the stage: the file you left, on the colour of its kind ---------- */
+.dh-stage {
+  overflow: hidden;
+  background: var(--field);
+  color: var(--on-field);
+}
+.dh-stage :focus-visible {
+  outline-color: var(--on-field);
+  box-shadow: none;
+}
+.dh-stage-in {
+  display: grid;
+  gap: 28px;
+  padding-block: clamp(24px, 3vw, 40px);
+}
+.dh-last {
+  position: relative;
+  display: flex;
+  min-height: 264px;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+}
+.dh-last-title {
+  display: -webkit-box;
+  max-width: calc(100% - 236px);
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: clamp(28px, 3.3vw, 46px);
+  font-stretch: 116%;
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.dh-last-open {
+  margin-top: auto;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #141218;
+  font-size: 14px;
+  font-weight: 700;
+}
+.dh-last .dh-print {
+  right: 10px;
+  bottom: -14px;
+  width: 188px;
+  rotate: 5deg;
+}
+.dh-last .dh-paper-top svg {
+  width: 72px;
+  height: 72px;
+}
+.dh-last:hover .dh-print {
+  translate: 0 -14px;
+}
+.dh-resume {
+  display: flex;
+  width: 100%;
+  min-height: 72px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 4px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  text-align: left;
+  cursor: pointer;
+}
+.dh-resume:hover {
+  border-bottom-color: currentColor;
+}
+.dh-resume-name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-resume-meta {
+  flex: none;
+  max-width: 45%;
+  margin-left: auto;
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 1000px) {
+  .dh-stage-in {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 56px;
+  }
+}
+/* the list comes under the file: its print stops above it */
+@media (max-width: 999px) {
+  .dh-last .dh-print {
+    bottom: 6px;
+    width: 160px;
+  }
+}
+@media (max-width: 560px) {
+  .dh-last-title {
+    max-width: 100%;
+  }
+  .dh-last .dh-print {
+    right: 6px;
+    width: 124px;
+  }
+}
+
+/* ---------- colour squares, prints, covers ---------- */
+.dh-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-square);
+  background: var(--field);
+  color: var(--on-field);
+  line-height: 1;
+}
+.dh-print {
+  position: absolute;
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 8px;
+  background: #ffffff;
+  object-fit: cover;
+  box-shadow: 0 16px 30px -14px rgb(10 6 30 / 0.55);
+  transition: translate 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.dh-paper {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #141218;
+}
+.dh-paper-top {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 6px 0;
+  border-radius: 2px;
+  background: var(--field);
+  color: var(--on-field);
+}
+.dh-paper-name {
+  display: -webkit-box;
+  height: 38px;
+  margin: 7px 9px 5px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.dh-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--r-surface);
+  background: var(--field);
+}
+.dh-cover-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  color: var(--on-field);
+  font-size: 60px;
+}
+.dh-cover .dh-print {
+  top: 19%;
+  width: 36%;
+}
+/* the latest lies on top, in the middle of a table that goes on past the edge */
+.dh-cover .dh-print:nth-child(1) {
+  z-index: 2;
+  left: 32%;
+  rotate: 2deg;
+}
+.dh-cover .dh-print:nth-child(2) {
+  z-index: 1;
+  top: 27%;
+  left: 6%;
+  rotate: -7deg;
+}
+.dh-cover .dh-print:nth-child(3) {
+  top: 30%;
+  left: 60%;
+  rotate: 9deg;
+}
+.dh-cover[data-prints='2'] .dh-print:nth-child(1) {
+  left: 46%;
+}
+.dh-cover[data-prints='2'] .dh-print:nth-child(2) {
+  left: 17%;
+}
+.dh-card:hover .dh-print:nth-child(1) {
+  translate: 0 -10px;
+}
+.dh-card:hover .dh-print:nth-child(2) {
+  translate: -5px -3px;
+}
+.dh-card:hover .dh-print:nth-child(3) {
+  translate: 5px -3px;
+}
+
+/* ---------- projects ---------- */
+.dh-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 32px 24px;
+}
+.dh-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.dh-card-name {
+  min-width: 0;
+  min-height: 28px;
+  flex: 1;
+  overflow: hidden;
+  font-size: 18px;
+  font-stretch: 110%;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dh-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.dh-chip {
+  display: inline-flex;
+  min-height: 38px;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border: 1.5px solid var(--bord);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dh-chip:hover {
+  border-color: var(--ink);
+}
+.dh-chip[aria-current='true'],
+.dh-chip[aria-selected='true'],
+.dh-chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---------- folders of projects ---------- */
+.dh-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 32px 16px;
+  padding-top: 8px;
+}
+.dh-folder {
+  position: relative;
+  min-width: 0;
+  border-radius: 0 var(--r-surface) var(--r-surface);
+  background: var(--folder);
+  isolation: isolate;
+  --folder: var(--dh-side);
+}
+/* its tab, whose corner is the folder's own, and the curve that joins the two */
+.dh-folder::before {
+  position: absolute;
+  z-index: -1;
+  bottom: calc(100% - var(--r-surface));
+  left: 0;
+  width: 84px;
+  height: calc(16px + var(--r-surface));
+  border-radius: var(--r-surface) 8px 0 0;
+  background: var(--folder);
+  content: '';
+}
+.dh-folder::after {
+  position: absolute;
+  bottom: 100%;
+  left: 84px;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--folder) 8px);
+  content: '';
+}
+.dh-folder:hover {
+  --folder: var(--dh-hover);
+}
+.dh-folder-open {
+  display: block;
+  width: 100%;
+  padding: 18px 16px 14px;
+  border-radius: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dh-folder .dh-tile {
+  box-shadow: 0 0 0 2px var(--dh-side);
+}
+.dh-folder:hover .dh-tile {
+  box-shadow: 0 0 0 2px var(--dh-hover);
+}
+.dh-nav-folder {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+}
+.dh-nav-folder:hover {
+  background: var(--dh-hover);
+}
+.dh-nav-folder:has([aria-current='page']) {
+  background: var(--ink);
+  color: var(--bg);
+}
+.dh-nav-folder:has([aria-current='page']) :is(.dh-meta, .icon-btn:not(:hover)) {
+  color: inherit;
+}
+.dh-back {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 14px -12px;
+  padding: 5px 14px 5px 10px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dh-back:hover {
+  background: var(--panel2);
+}
+/* a project is held over it: letting go puts it here */
+:is(.dh-folder, .dh-nav-folder, .dh-back)[data-over] {
+  --folder: var(--dh-hover);
+  background: var(--dh-hover);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- rows ---------- */
+.dh-rows > li {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--bord);
+}
+.dh-rows > li:hover {
+  border-bottom-color: var(--ink);
+}
+.dh-row-name {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-row-meta {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-day {
+  margin-top: 36px;
+}
+@media (min-width: 1000px) {
+  .dh-day {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .dh-day > h2 {
+    padding-top: 18px;
+  }
+}
+.dh-day > h2 {
+  font-size: 17px;
+}
+.dh-day > h2::first-letter {
+  text-transform: uppercase;
+}
+
+/* narrow: what the row is about has the first line, its actions the second */
+@media (max-width: 640px) {
+  .dh-rows > li.flex-wrap > .flex-1 {
+    flex-basis: 70%;
+  }
+}
+
+/* a state in words, on the colour that goes with it */
+.dh-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.dh-state[data-tone='wait'] {
+  background: #ffc21a;
+  color: #141218;
+}
+.dh-state[data-tone='good'] {
+  background: #14c88a;
+  color: #141218;
+}
+.dh-state[data-tone='last'] {
+  background: #ff5a3c;
+  color: #141218;
+}
+
+/* ---------- nothing here ---------- */
+.dh-empty {
+  margin-top: 32px;
+  padding: clamp(28px, 4vw, 52px);
+  border-radius: var(--r-surface);
+  background: var(--panel2);
+}
+.dh-empty[data-tone='sun'] {
+  --ink: #141218;
+  --muted: #141218;
+  --panel2: #ffffff;
+  --bord: transparent;
+  background: #ffc21a;
+  color: #141218;
+}
+.dh-empty-title {
+  max-width: 20ch;
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-stretch: 116%;
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* the shared empty region, set like the section's own */
+.dh-empty > section {
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  text-align: left;
+}
+.dh-empty > section > p:nth-of-type(1) {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dh-empty > section > p:nth-of-type(2) {
+  max-width: 20ch;
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-stretch: 116%;
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.dh-empty > section > p:nth-of-type(3) {
+  max-width: 58ch;
+  margin: 12px 0 20px;
+  font-size: 15px;
+}
+.dh-empty-body {
+  max-width: 58ch;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* the irreversible one: outlined at rest, full under the pointer */
+:is(:root[data-surface='dashboard'], [data-look='page']) .btn.dh-danger {
+  border-color: currentColor;
+  background: transparent;
+  color: #c42b10;
+}
+:root[data-surface='dashboard']:not([data-theme='light']) .btn.dh-danger {
+  color: #ff8a73;
+}
+:is(:root[data-surface='dashboard'], [data-look='page']) .btn.dh-danger:hover {
+  border-color: #c42b10;
+  background: #c42b10;
+  color: #ffffff;
+}

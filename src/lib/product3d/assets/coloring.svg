@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="504.8 558 64 64" fill="none"><g>
+<g>
+<g>
+<path d="M516.8 572L524.8 568L556.8 576V614L548.8 618L516.8 610V572Z" fill="#D5D0C7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M516.8 572L524.8 568V606L516.8 610V572Z" fill="#77533F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M524.8 568L556.8 576V614L524.8 606V568Z" fill="#C4B18A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<g>
+<path d="M524.8 606L556.8 614L548.8 618L516.8 610M522.8 610L548.8 616Z" fill="#EEE9DF" />
+<path d="M524.8 606L556.8 614L548.8 618L516.8 610M522.8 610L548.8 616" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+<path d="M549.8 574L556.8 576V584L551.8 580L549.8 574Z" fill="#E6B69A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M538.8 589.001C529.8 577.001 523.8 592.001 533.8 595.001C524.8 603.001 537.8 609.001 540.8 598.001C548.8 610.001 556.8 597.001 546.8 592.001C555.8 586.001 543.8 577.001 538.8 589.001Z" fill="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M542.8 594C542.8 595.657 541.457 597 539.8 597C538.143 597 536.8 595.657 536.8 594C536.8 592.343 538.143 591 539.8 591C541.457 591 542.8 592.343 542.8 594Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+</g>
+</g>
+</svg>

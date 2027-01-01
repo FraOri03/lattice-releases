@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="49 1511 64 64" fill="none"><g>
+<g>
+<g>
+<path d="M57 1529L81 1521L105 1529V1562L81 1570L57 1562V1529Z" fill="#E7DECC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<g>
+<path d="M81 1521V1570ZM77 1533H85V1540H77M77 1553H85V1560H77" fill="#A2A5A7" />
+<path d="M81 1521V1570M77 1533H85V1540H77M77 1553H85V1560H77" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+<path d="M62 1536L73 1540M89 1540L100 1536M62 1555L73 1559M89 1559L100 1555" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M86 1520L100 1523V1539L86 1536V1520Z" fill="#D8AD51" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M90 1525L96 1526V1533L90 1532V1525Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+</g>
+</g>
+</svg>

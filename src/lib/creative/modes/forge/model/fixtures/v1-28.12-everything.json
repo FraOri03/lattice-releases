@@ -1,0 +1,1679 @@
+{
+ "modeId": "forge",
+ "schema": 1,
+ "writtenBy": "28.15",
+ "note": "something of every subphase, 28.12 included",
+ "raw": {
+  "forge": 1,
+  "canvas": {
+   "width": 640,
+   "height": 480,
+   "ppi": 300
+  },
+  "depth": 8,
+  "color": {
+   "rgb": "srgb",
+   "linearBlend": false
+  },
+  "layers": [
+   {
+    "id": "background",
+    "parentId": null,
+    "order": "V",
+    "name": "Sfondo",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "tiles": {
+      "0,0": "c8x4:5ccf8f2b5ee4f39d46fad8eebf9e0d5b",
+      "1,0": "c8x4:00bd0eb1db58059db8c7d698b8fff17d",
+      "2,0": "c8x4:2db6a1b09b3c74089e5b97b7a91c7b32",
+      "0,1": "c8x4:dd4bdcdd549f9eb6b286dc84a672e3f4",
+      "1,1": "c8x4:e3cb923f80288cef2d631a445fe9f632",
+      "2,1": "c8x4:ef66dd39745aeca6a0255793f2b72f6a"
+     }
+    }
+   },
+   {
+    "id": "colour",
+    "parentId": null,
+    "order": "k",
+    "name": "Colore",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "multiply",
+     "opacity": 0.8,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {
+       "0,0": "c8x1:a89d696a6e418ef359ea4ce951a0bc04"
+      },
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "tiles": {
+      "0,0": "c8x4:2afe96b2e123e520d19439df87a8d8ea",
+      "1,0": "c8x4:ab7e42bd3b19ab033c86a3938adb7172"
+     }
+    }
+   },
+   {
+    "id": "empty",
+    "parentId": null,
+    "order": "s",
+    "name": "Vuota",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "tiles": {}
+    }
+   },
+   {
+    "id": "group",
+    "parentId": null,
+    "order": "w",
+    "name": "Gruppo",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.group",
+     "blend": "normal",
+     "opacity": 0.9,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "collapsed": false
+    }
+   },
+   {
+    "id": "base",
+    "parentId": "group",
+    "order": "V",
+    "name": "Base",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "screen",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "tiles": {
+      "0,0": "c8x4:2cd13988a0037809ff1b115dbe6e5a9c"
+     }
+    }
+   },
+   {
+    "id": "clipped",
+    "parentId": "group",
+    "order": "k",
+    "name": "Sopra",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "normal",
+     "opacity": 0.5,
+     "fill": 1,
+     "clip": true,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "tiles": {
+      "0,0": "u8x4:33994dff"
+     }
+    }
+   },
+   {
+    "id": "pass",
+    "parentId": null,
+    "order": "y",
+    "name": "Passante",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.group",
+     "blend": "pass-through",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "collapsed": false
+    }
+   },
+   {
+    "id": "inside",
+    "parentId": "pass",
+    "order": "V",
+    "name": "Dentro",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "overlay",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "tiles": {
+      "1,1": "u8x4:cccc1a80"
+     }
+    }
+   },
+   {
+    "id": "pass-curves",
+    "parentId": "pass",
+    "order": "k",
+    "name": "Regolazione",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "curves",
+      "master": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 0.5,
+        "y": 0.55
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ],
+      "red": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ],
+      "green": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ],
+      "blue": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "filtered",
+    "parentId": null,
+    "order": "z",
+    "name": "Filtrato",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "tiles": {
+      "0,0": "c8x4:e3071570b44b321abc7633a8851ed337"
+     },
+     "filters": {
+      "items": [
+       {
+        "id": "fx-blur",
+        "filter": "gaussianBlur",
+        "params": {
+         "radius": 6
+        },
+        "enabled": true,
+        "opacity": 1,
+        "blend": "normal"
+       },
+       {
+        "id": "fx-sharp",
+        "filter": "unsharpMask",
+        "params": {
+         "amount": 80,
+         "radius": 2,
+         "threshold": 0
+        },
+        "enabled": true,
+        "opacity": 0.7,
+        "blend": "normal"
+       },
+       {
+        "id": "fx-off",
+        "filter": "solarize",
+        "params": {},
+        "enabled": false,
+        "opacity": 1,
+        "blend": "normal"
+       }
+      ],
+      "mask": {
+       "tiles": {},
+       "background": 1,
+       "enabled": true,
+       "density": 1,
+       "feather": 0,
+       "linked": true
+      }
+     }
+    }
+   },
+   {
+    "id": "adjust-levels",
+    "parentId": null,
+    "order": "z1",
+    "name": "levels",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "levels",
+      "master": {
+       "inBlack": 0,
+       "inWhite": 1,
+       "gamma": 1.1,
+       "outBlack": 0,
+       "outWhite": 1
+      },
+      "red": {
+       "inBlack": 0,
+       "inWhite": 1,
+       "gamma": 1,
+       "outBlack": 0,
+       "outWhite": 1
+      },
+      "green": {
+       "inBlack": 0,
+       "inWhite": 1,
+       "gamma": 1,
+       "outBlack": 0,
+       "outWhite": 1
+      },
+      "blue": {
+       "inBlack": 0,
+       "inWhite": 1,
+       "gamma": 1,
+       "outBlack": 0,
+       "outWhite": 1
+      }
+     }
+    }
+   },
+   {
+    "id": "adjust-curves",
+    "parentId": null,
+    "order": "z2",
+    "name": "curves",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "curves",
+      "master": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 0.5,
+        "y": 0.55
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ],
+      "red": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ],
+      "green": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ],
+      "blue": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1,
+        "y": 1
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "adjust-exposure",
+    "parentId": null,
+    "order": "z3",
+    "name": "exposure",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "exposure",
+      "exposure": 0.1,
+      "offset": 0,
+      "gamma": 1
+     }
+    }
+   },
+   {
+    "id": "adjust-brightnessContrast",
+    "parentId": null,
+    "order": "z4",
+    "name": "brightnessContrast",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "brightnessContrast",
+      "brightness": 4,
+      "contrast": 3
+     }
+    }
+   },
+   {
+    "id": "adjust-vibrance",
+    "parentId": null,
+    "order": "z5",
+    "name": "vibrance",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "vibrance",
+      "vibrance": 8,
+      "saturation": 0
+     }
+    }
+   },
+   {
+    "id": "adjust-hueSaturation",
+    "parentId": null,
+    "order": "z6",
+    "name": "hueSaturation",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "hueSaturation",
+      "master": {
+       "hue": 3,
+       "saturation": 4,
+       "lightness": 0
+      },
+      "reds": {
+       "hue": 0,
+       "saturation": 0,
+       "lightness": 0
+      },
+      "yellows": {
+       "hue": 0,
+       "saturation": 0,
+       "lightness": 0
+      },
+      "greens": {
+       "hue": 0,
+       "saturation": 0,
+       "lightness": 0
+      },
+      "cyans": {
+       "hue": 0,
+       "saturation": 0,
+       "lightness": 0
+      },
+      "blues": {
+       "hue": 0,
+       "saturation": 0,
+       "lightness": 0
+      },
+      "magentas": {
+       "hue": 0,
+       "saturation": 0,
+       "lightness": 0
+      },
+      "colorize": false,
+      "colorizeHue": 30,
+      "colorizeSaturation": 25,
+      "colorizeLightness": 0
+     }
+    }
+   },
+   {
+    "id": "adjust-colorBalance",
+    "parentId": null,
+    "order": "z7",
+    "name": "colorBalance",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "colorBalance",
+      "shadows": [
+       0,
+       0,
+       0
+      ],
+      "midtones": [
+       3,
+       0,
+       -3
+      ],
+      "highlights": [
+       0,
+       0,
+       0
+      ],
+      "preserveLuminosity": true
+     }
+    }
+   },
+   {
+    "id": "adjust-blackWhite",
+    "parentId": null,
+    "order": "z8",
+    "name": "blackWhite",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 0.06,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "blackWhite",
+      "reds": 40,
+      "yellows": 60,
+      "greens": 40,
+      "cyans": 60,
+      "blues": 20,
+      "magentas": 80,
+      "tint": false,
+      "tintHue": 35,
+      "tintSaturation": 20
+     }
+    }
+   },
+   {
+    "id": "adjust-photoFilter",
+    "parentId": null,
+    "order": "z9",
+    "name": "photoFilter",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 0.06,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "photoFilter",
+      "color": [
+       0.925,
+       0.541,
+       0
+      ],
+      "density": 0.25,
+      "preserveLuminosity": true
+     }
+    }
+   },
+   {
+    "id": "adjust-channelMixer",
+    "parentId": null,
+    "order": "zA",
+    "name": "channelMixer",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "channelMixer",
+      "red": [
+       96,
+       4,
+       0,
+       0
+      ],
+      "green": [
+       0,
+       100,
+       0,
+       0
+      ],
+      "blue": [
+       0,
+       0,
+       100,
+       0
+      ],
+      "monochrome": false,
+      "gray": [
+       40,
+       40,
+       20,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "id": "adjust-colorLookup",
+    "parentId": null,
+    "order": "zB",
+    "name": "colorLookup",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "colorLookup",
+      "name": "",
+      "dimension": 3,
+      "size": 2,
+      "domainMin": [
+       0,
+       0,
+       0
+      ],
+      "domainMax": [
+       1,
+       1,
+       1
+      ],
+      "data": [
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       0,
+       0,
+       0,
+       1,
+       1,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   {
+    "id": "adjust-selectiveColor",
+    "parentId": null,
+    "order": "zC",
+    "name": "selectiveColor",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "selectiveColor",
+      "relative": true,
+      "ranges": {
+       "reds": [
+        2,
+        0,
+        0,
+        0
+       ],
+       "yellows": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "greens": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "cyans": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "blues": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "magentas": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "whites": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "neutrals": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "blacks": [
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   },
+   {
+    "id": "adjust-gradientMap",
+    "parentId": null,
+    "order": "zD",
+    "name": "gradientMap",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 0.06,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "gradientMap",
+      "stops": [
+       {
+        "pos": 0,
+        "color": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "pos": 1,
+        "color": [
+         1,
+         1,
+         1
+        ]
+       }
+      ],
+      "reverse": false
+     }
+    }
+   },
+   {
+    "id": "adjust-invert",
+    "parentId": null,
+    "order": "zE",
+    "name": "invert",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 0.06,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "invert"
+     }
+    }
+   },
+   {
+    "id": "adjust-posterize",
+    "parentId": null,
+    "order": "zF",
+    "name": "posterize",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 0.06,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "posterize",
+      "levels": 4
+     }
+    }
+   },
+   {
+    "id": "adjust-threshold",
+    "parentId": null,
+    "order": "zG",
+    "name": "threshold",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 0.06,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "threshold",
+      "level": 0.5019607843137255
+     }
+    }
+   },
+   {
+    "id": "adjust-develop",
+    "parentId": null,
+    "order": "zH",
+    "name": "develop",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.adjustment",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": {
+      "tiles": {},
+      "background": 1,
+      "enabled": true,
+      "density": 1,
+      "feather": 0,
+      "linked": true
+     },
+     "adjustment": {
+      "kind": "develop",
+      "exposure": 0.05,
+      "contrast": 5,
+      "highlights": -5,
+      "shadows": 5,
+      "whites": 2,
+      "blacks": -2,
+      "temperature": 3,
+      "tint": -2,
+      "vibrance": 4,
+      "saturation": 2
+     }
+    }
+   },
+   {
+    "id": "hidden",
+    "parentId": null,
+    "order": "zI",
+    "name": "Nascosto",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": true,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "forge.pixel",
+     "blend": "normal",
+     "opacity": 1,
+     "fill": 1,
+     "clip": false,
+     "locks": {
+      "pixels": false,
+      "position": false,
+      "alpha": false
+     },
+     "mask": null,
+     "tiles": {
+      "0,0": "u8x4:ff0000ff"
+     }
+    }
+   }
+  ],
+  "channels": [
+   {
+    "id": "channel-1",
+    "name": "Alfa 1",
+    "tiles": {
+     "0,0": "c8x1:962a66d02105d1384195f115a555af54"
+    }
+   }
+  ],
+  "activeLayerId": "background",
+  "selection": {
+   "0,0": "u8x1:ff"
+  },
+  "metadata": {
+   "title": "Il porto",
+   "creator": "Ada; Bea",
+   "copyright": "© 2026 Ada",
+   "description": "Barche al mattino",
+   "keywords": [
+    "mare",
+    "barche"
+   ],
+   "camera": "Canon EOS R5",
+   "lens": "RF50mm F1.8",
+   "exposure": {
+    "time": 0.004,
+    "fNumber": 2.8,
+    "iso": 400,
+    "focalLength": 50
+   },
+   "taken": "2026-05-01T10:22:33",
+   "location": {
+    "lat": 45.5,
+    "lon": 9.19
+   },
+   "software": "Firmware 1.8",
+   "xmp": "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmp:Rating=\"4\"/></rdf:RDF></x:xmpmeta>",
+   "source": {
+    "name": "IMG_0001.jpg",
+    "format": "jpeg",
+    "bits": 8
+   }
+  }
+ }
+}

@@ -1,0 +1,37 @@
+.pw-dialog .pt-track{min-width:0;background:var(--panel);border-top:1px solid var(--bord);color:var(--ink);padding:7px 12px 5px}
+.pt-bar{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0}
+.pw-dialog .pt-bar button{padding:4px 8px;line-height:18px;min-width:26px}
+.pw-dialog .pt-bar .pt-play{color:var(--ink);min-width:86px}
+.pt-bar output,.pt-bar span{font:12px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-bar output{color:#ffab56;margin-left:6px}
+.pt-bar span{color:var(--muted)}
+.pw-dialog .pt-bar .pt-key{border-color:#ff9a3c75;color:var(--ink)}
+.pt-duration{width:76px;text-align:right;font:13px ui-monospace,monospace;color:var(--ink);background:var(--panel2);border:1px solid var(--bord);border-radius:5px;padding:5px}
+.pt-scroll{margin-top:5px;overflow-x:auto;overflow-y:hidden;padding:0 12px;scrollbar-width:thin}
+.pt-lane{height:76px;position:relative;touch-action:none;user-select:none;cursor:crosshair}
+.pt-ticks{position:absolute;inset:0 0 auto;height:25px;border-bottom:1px solid var(--bord);font:10px/16px ui-monospace,monospace;color:var(--muted)}
+.pt-ticks span{position:absolute;bottom:0;padding:0 0 6px 3px;border-left:1px solid var(--bord)}
+.pt-clip{position:absolute;top:31px;height:35px;background:#243745;box-shadow:inset 0 0 0 1px #51768c73;color:#c9e6f4;border-radius:4px;display:grid;align-items:center;overflow:hidden}
+.pt-clip.active{background:#324e60;box-shadow:inset 0 0 0 1px #87bed299}
+.pt-clip span{padding:0 15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.pw-dialog .pt-track button.pt-diamond{cursor:grab;position:absolute;top:48px;transform:translate(-50%,-50%);z-index:2;background:none;border:none;padding:0 4px;color:#edfbff;text-shadow:0 1px 5px #0e151d;font-size:18px;touch-action:none}
+.pw-dialog .pt-track button.pt-diamond:active{cursor:grabbing}
+.pw-dialog .pt-track button.pt-diamond:hover,.pw-dialog .pt-track button.pt-diamond[aria-pressed=true]{color:#ffac52;z-index:3}
+.pt-head{position:absolute;top:0;bottom:2px;pointer-events:none;background:#ff9a3c;width:1px}
+.pt-head:before{content:'';position:absolute;width:11px;height:12px;left:-5px;background:#ff9a3c;clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
+.pw-dialog .ms-layout nav{gap:3px;padding:8px 6px}
+.pw-dialog .ms-layout nav button{font-size:11px;padding-inline:4px}
+.pw-dialog .pw-net{gap:10px}
+.pw-net h3 small{float:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.pn-presets{display:grid;gap:3px;grid-template-columns:repeat(4,1fr)}
+.pw-dialog .pn-presets button,.pw-dialog .pn-line button{font-size:11px;padding:5px 4px}
+.pn-line{border-bottom:1px solid var(--bord);padding:6px 0}
+.pn-line label{flex:1;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px}
+.pw-net input[type=color]{height:24px;width:28px;padding:0;cursor:pointer;border:none;background:none;flex:none}
+.pn-line button{min-width:37px}
+.pn-edit{padding:4px 0 0 22px}
+.pn-edit input{flex:1;min-width:0}
+.pn-edit b{font-size:11px;min-width:40px;text-align:right}
+.pw-dialog select{background:var(--panel2);color:var(--ink);font:inherit;border:1px solid var(--bord);border-radius:5px;max-width:100%;padding:5px}
+@media(max-width:850px){.pw-dialog .ms-layout nav{flex-wrap:wrap}.pw-dialog .ms-layout nav button{padding-inline:3px}.pw-dialog .pt-bar button{font-size:11px;padding:3px 4px}}
+@media(max-height:700px){.pw-dialog .ms-tip{display:none}.pw-dialog .ms-layout .ms-main{grid-template-rows:auto minmax(0,1fr) auto}}

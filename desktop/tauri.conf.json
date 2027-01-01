@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lattice",
+  "version": "../package.json",
+  "identifier": "com.lattice-apps.desktop",
+  "build": { "frontendDist": "../dist-desktop" },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "publisher": "Lattice",
+    "homepage": "https://lattice-apps.com",
+    "shortDescription": "Lattice",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "template": "installer/installer.nsi",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "languages": ["English", "Italian"]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVFMzU1QkI2NDdGNzg2NTkKUldSWmh2ZEh0bHMxWGc2SndrSjJlQUE2Q2kveFBIcCtyaVV4L29LaFdjSXF5Tm1VL2lHbE1aN0EK",
+      "endpoints": ["https://lattice-apps.com/desktop/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

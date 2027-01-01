@@ -1,0 +1,18 @@
+{
+  "name": "HTML Slides / Lightweight",
+  "version": 1,
+  "inputs": {
+    "package": ["1", "package"],
+    "profile": ["1", "profile"],
+    "instructions": ["1", "instructions"]
+  },
+  "stages": { "1": "analyse", "2": "media", "3": "minify", "4": "verify", "5": "rebuild" },
+  "output": { "node": "5", "key": "lattice_package" },
+  "graph": {
+    "1": { "class_type": "LatticeSlidesLoad", "inputs": { "package": "", "profile": "balanced", "instructions": "" }, "_meta": { "title": "Analyse HTML" } },
+    "2": { "class_type": "LatticeSlidesOptimizeMedia", "inputs": { "package": ["1", 0] }, "_meta": { "title": "Optimize media" } },
+    "3": { "class_type": "LatticeSlidesMinifyDedupe", "inputs": { "package": ["2", 0] }, "_meta": { "title": "Minify & deduplicate" } },
+    "4": { "class_type": "LatticeSlidesVerify", "inputs": { "package": ["3", 0] }, "_meta": { "title": "Verify slides" } },
+    "5": { "class_type": "LatticeSlidesRebuild", "inputs": { "package": ["4", 0] }, "_meta": { "title": "Rebuild HTML" } }
+  }
+}

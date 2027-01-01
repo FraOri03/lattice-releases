@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="960.6 558 64 64" fill="none"><g>
+<g>
+<g>
+<path d="M972.6 572L980.6 568L1012.6 576V614L1004.6 618L972.6 610V572Z" fill="#D5D0C7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M972.6 572L980.6 568V606L972.6 610V572Z" fill="#373A40" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M980.6 568L1012.6 576V614L980.6 606V568Z" fill="#6E8F99" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<g>
+<path d="M980.6 606L1012.6 614L1004.6 618L972.6 610M978.6 610L1004.6 616Z" fill="#EEE9DF" />
+<path d="M980.6 606L1012.6 614L1004.6 618L972.6 610M978.6 610L1004.6 616" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+<path d="M971.6 570L980.6 565L1015.6 574V616L1005.6 621L970.6 612L971.6 570Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M980.6 565V568M1015.6 574L1012.6 576" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M989.6 588C991.256 588 992.6 586.657 992.6 585C992.6 583.343 991.256 582 989.6 582C987.943 582 986.6 583.343 986.6 585C986.6 586.657 987.943 588 989.6 588Z" fill="#EEEEEE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M1001.6 591C1003.26 591 1004.6 589.657 1004.6 588C1004.6 586.343 1003.26 585 1001.6 585C999.943 585 998.6 586.343 998.6 588C998.6 589.657 999.943 591 1001.6 591Z" fill="#EEEEEE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<g>
+<path d="M985.6 595L986.6 590L993.6 592L994.6 597M997.6 598L998.6 592L1005.6 594L1006.6 600M985.6 602L1006.6 607Z" fill="#EBD8BD" />
+<path d="M985.6 595L986.6 590L993.6 592L994.6 597M997.6 598L998.6 592L1005.6 594L1006.6 600M985.6 602L1006.6 607" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+</g>
+</g>
+</g>
+</svg>

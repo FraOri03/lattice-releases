@@ -1,0 +1,1140 @@
+{
+ "modeId": "flux",
+ "schema": 1,
+ "writtenBy": "by hand",
+ "note": "the one of 30.16 with values of the wrong kind, a clip with no track, one with no source, and things that are not objects",
+ "raw": {
+  "flux": 1,
+  "objects": [
+   {
+    "id": "seq",
+    "order": "V",
+    "name": "Cut",
+    "domain": {
+     "type": "sequence",
+     "width": 1920,
+     "height": 1080,
+     "pixelAspect": 1,
+     "rate": {
+      "num": 25,
+      "den": 1
+     },
+     "dropFrame": false,
+     "sampleRate": 48000,
+     "colorSpace": "rec709",
+     "startAt": 0,
+     "range": {
+      "in": 75,
+      "out": 181
+     },
+     "markers": [
+      "here",
+      {
+       "at": -5
+      }
+     ],
+     "gain": -1,
+     "limiter": true
+    }
+   },
+   {
+    "id": "V1",
+    "parentId": "seq",
+    "order": null,
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "a",
+    "parentId": "V1",
+    "order": "V",
+    "name": "a",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "media",
+      "mediaId": "film"
+     },
+     "start": "soon",
+     "duration": 100,
+     "in": 50,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 0.8,
+      "stretch": 1,
+      "rotation": 3,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0,
+     "keys": {
+      "x": [
+       {
+        "at": 0,
+        "v": "far"
+       },
+       {
+        "at": 5,
+        "v": 12
+       },
+       {
+        "at": "never",
+        "v": 1
+       }
+      ],
+      "nothing": [
+       {
+        "at": 0,
+        "v": 1
+       }
+      ],
+      "opacity": "yes"
+     }
+    }
+   },
+   {
+    "id": "b",
+    "parentId": "V1",
+    "order": "V",
+    "name": "b",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "media",
+      "mediaId": "film"
+     },
+     "start": 100,
+     "duration": 180,
+     "in": 200,
+     "speed": {
+      "num": 0,
+      "den": 0
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "sparkle",
+     "gain": 0,
+     "enter": {
+      "kind": "dissolve",
+      "duration": 12,
+      "side": "left"
+     },
+     "leave": {
+      "kind": "wipe",
+      "duration": 10,
+      "side": "right"
+     },
+     "keys": {
+      "time": [
+       {
+        "at": 0,
+        "v": 200,
+        "ease": "linear"
+       },
+       {
+        "at": 30,
+        "v": 230,
+        "ease": "hold"
+       },
+       {
+        "at": 40,
+        "v": 230,
+        "ease": "linear"
+       },
+       {
+        "at": 180,
+        "v": 300,
+        "ease": "linear"
+       }
+      ]
+     },
+     "mask": {
+      "shape": "cloud",
+      "points": [
+       {
+        "x": 1
+       }
+      ]
+     },
+     "effects": [
+      {
+       "id": "fx_my0ntyhoqdbxb2",
+       "kind": "cornerPin",
+       "on": true,
+       "values": {
+        "pinTopLeftX": 40,
+        "pinTopLeftY": 25
+       }
+      },
+      {
+       "id": "fx_my0ntyho6uw9w4",
+       "kind": "echo",
+       "on": true,
+       "values": {}
+      }
+     ],
+     "between": "blend",
+     "motionBlur": true,
+     "shutter": 270
+    }
+   },
+   {
+    "id": "d",
+    "parentId": "nowhere",
+    "order": "V",
+    "name": "d",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "media",
+      "mediaId": "film"
+     },
+     "start": 290,
+     "duration": 30,
+     "in": 10,
+     "speed": {
+      "num": 2,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0
+    }
+   },
+   {
+    "id": "V2",
+    "parentId": "seq",
+    "order": "ac",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "c",
+    "parentId": "V2",
+    "order": "V",
+    "name": "c",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "media",
+      "mediaId": "film"
+     },
+     "start": 40,
+     "duration": 60,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 0.75,
+     "blend": "screen",
+     "gain": 0,
+     "effects": [
+      {
+       "kind": "teleport",
+       "values": {}
+      },
+      null,
+      {
+       "id": "e1",
+       "kind": "blur",
+       "on": true,
+       "values": {
+        "radius": "a lot"
+       }
+      }
+     ],
+     "mask": {
+      "shape": "ellipse",
+      "x": 0,
+      "y": 0,
+      "width": 576,
+      "height": 324,
+      "radius": 0,
+      "feather": 20,
+      "inverted": false
+     },
+     "motionBlur": true
+    }
+   },
+   {
+    "id": "A1",
+    "parentId": "seq",
+    "order": "ad",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "audio",
+     "muted": false,
+     "solo": false,
+     "gain": 1.5,
+     "pan": 0.1
+    }
+   },
+   {
+    "id": "s",
+    "parentId": "A1",
+    "order": "V",
+    "name": "s",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "media",
+      "mediaId": "gone"
+     },
+     "start": 0,
+     "duration": 200,
+     "in": 50,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": -4,
+     "effects": [
+      {
+       "id": "fx_my0ntyh5g1eep1",
+       "kind": "compressor",
+       "on": true,
+       "values": {}
+      }
+     ],
+     "pan": -0.25,
+     "channels": "swap"
+    }
+   },
+   {
+    "id": "cobj_my0ntyh6ktewx1",
+    "parentId": "seq",
+    "order": "n",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyh6x2at32",
+    "parentId": "cobj_my0ntyh6ktewx1",
+    "order": "V",
+    "name": "Title",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "graphic",
+      "graphic": {
+       "type": "text",
+       "text": "Aurora",
+       "font": "Inter, system-ui, sans-serif",
+       "size": 120,
+       "weight": 700,
+       "italic": false,
+       "align": "center",
+       "leading": 1.15,
+       "tracking": 0,
+       "color": "#ffffff",
+       "stroke": null,
+       "box": null,
+       "wrap": 0,
+       "move": {
+        "in": "rise",
+        "out": "fade",
+        "unit": "letter",
+        "frames": 14,
+        "stagger": 1.5
+       }
+      }
+     },
+     "start": 0,
+     "duration": 125,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0
+    }
+   },
+   {
+    "id": "cobj_my0ntyh6fho8f4",
+    "parentId": "seq",
+    "order": "t",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyh7sp5bo",
+    "parentId": "cobj_my0ntyh6fho8f4",
+    "order": "V",
+    "name": "Shape",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "graphic",
+      "graphic": {
+       "type": "shape",
+       "shape": "rect",
+       "width": 480,
+       "height": 270,
+       "radius": 0,
+       "sides": 5,
+       "fill": "#ff4d8d",
+       "stroke": null,
+       "trimStart": 0,
+       "trimEnd": 100
+      }
+     },
+     "start": 20,
+     "duration": 125,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0,
+     "parent": "cobj_my0ntyh6x2at32"
+    }
+   },
+   {
+    "id": "cobj_my0ntyh8f9f0i1",
+    "parentId": "seq",
+    "order": "w",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyh84wc4f2",
+    "parentId": "cobj_my0ntyh8f9f0i1",
+    "order": "V",
+    "name": "Grade",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "graphic",
+      "graphic": {
+       "type": "adjustment"
+      }
+     },
+     "start": 130,
+     "duration": 125,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0,
+     "effects": [
+      {
+       "id": "fx_my0ntyh8otrpy4",
+       "kind": "wheels",
+       "on": true,
+       "values": {}
+      }
+     ]
+    }
+   },
+   {
+    "id": "cobj_my0ntyh89hfye6",
+    "parentId": "seq",
+    "order": "y",
+    "name": "Captions",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false,
+     "captions": true
+    }
+   },
+   {
+    "id": "cobj_my0ntyh8bdu7d8",
+    "parentId": "cobj_my0ntyh89hfye6",
+    "order": "V",
+    "name": "And the next",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "graphic",
+      "graphic": {
+       "type": "text",
+       "text": "And the next",
+       "font": "Inter, system-ui, sans-serif",
+       "size": 46,
+       "weight": 600,
+       "italic": false,
+       "align": "center",
+       "leading": 1.15,
+       "tracking": 0,
+       "color": "#ffffff",
+       "stroke": {
+        "color": "#000000",
+        "width": 3
+       },
+       "box": null,
+       "wrap": 1400,
+       "move": {
+        "in": "none",
+        "out": "none",
+        "unit": "letter",
+        "frames": 12,
+        "stagger": 2
+       }
+      }
+     },
+     "start": 62,
+     "duration": 38,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 432,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0
+    }
+   },
+   {
+    "id": "cobj_my0ntyh8lwgr27",
+    "parentId": "cobj_my0ntyh89hfye6",
+    "order": "V",
+    "name": "First words",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "graphic",
+      "graphic": {
+       "type": "text",
+       "text": "First words",
+       "font": "Inter, system-ui, sans-serif",
+       "size": 46,
+       "weight": 600,
+       "italic": false,
+       "align": "center",
+       "leading": 1.15,
+       "tracking": 0,
+       "color": "#ffffff",
+       "stroke": {
+        "color": "#000000",
+        "width": 3
+       },
+       "box": null,
+       "wrap": 1400,
+       "move": {
+        "in": "none",
+        "out": "none",
+        "unit": "letter",
+        "frames": 12,
+        "stagger": 2
+       }
+      }
+     },
+     "start": 12,
+     "duration": 38,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 432,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0
+    }
+   },
+   {
+    "id": "cobj_my0ntyh8agbv4d",
+    "parentId": "seq",
+    "order": "z",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyh9ju1sm",
+    "parentId": "cobj_my0ntyh8agbv4d",
+    "order": "V",
+    "name": "Nested 1",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "sequence",
+      "sequenceId": "cobj_my0ntyh8rbuweg"
+     },
+     "start": 60,
+     "duration": 50,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0
+    }
+   },
+   {
+    "id": "cobj_my0ntyhopjis2c",
+    "parentId": "seq",
+    "order": "z1",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyhovvzpod",
+    "parentId": "cobj_my0ntyhopjis2c",
+    "order": "V",
+    "name": "Credits",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "graphic",
+      "graphic": {
+       "type": "text",
+       "text": "Made by\nEverybody",
+       "font": "Inter, system-ui, sans-serif",
+       "size": 120,
+       "weight": 700,
+       "italic": false,
+       "align": "center",
+       "leading": 1.15,
+       "tracking": 0,
+       "color": "#ffffff",
+       "stroke": null,
+       "box": null,
+       "wrap": 0,
+       "move": {
+        "in": "rise",
+        "out": "fade",
+        "unit": "letter",
+        "frames": 14,
+        "stagger": 1.5
+       },
+       "roll": "up"
+      }
+     },
+     "start": 0,
+     "duration": 125,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0
+    }
+   },
+   {
+    "id": "film",
+    "order": "W",
+    "name": "film.mp4",
+    "domain": {
+     "type": "media",
+     "kind": "video",
+     "file": {
+      "hash": "h",
+      "mimeType": "video/mp4",
+      "bytes": 1000,
+      "format": "MP4",
+      "durationUs": 40000000,
+      "video": {
+       "codec": "avc",
+       "width": 1920,
+       "height": 1080,
+       "pixelAspect": 1,
+       "rate": {
+        "num": 25,
+        "den": 0
+       },
+       "rotation": 0,
+       "primaries": "bt709",
+       "hdr": false
+      },
+      "audio": {
+       "codec": "aac",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     },
+     "assetId": "asset-film",
+     "marks": {
+      "inUs": null,
+      "outUs": null
+     }
+    }
+   },
+   {
+    "id": "still",
+    "order": "X",
+    "name": "still.png",
+    "domain": {
+     "type": "media",
+     "kind": "image",
+     "file": {
+      "hash": "h",
+      "mimeType": "image/png",
+      "bytes": 1000,
+      "format": "PNG",
+      "durationUs": 0,
+      "video": {
+       "codec": "avc",
+       "width": 1920,
+       "height": 1080,
+       "pixelAspect": 1,
+       "rate": {
+        "num": 25,
+        "den": 1
+       },
+       "rotation": 0,
+       "primaries": "bt709",
+       "hdr": false
+      },
+      "audio": null
+     },
+     "assetId": "asset-still",
+     "marks": {
+      "inUs": null,
+      "outUs": null
+     }
+    }
+   },
+   {
+    "id": "wild",
+    "order": "Y",
+    "name": "wild.wav",
+    "domain": {
+     "type": "media",
+     "kind": "audio",
+     "file": {
+      "hash": "h",
+      "mimeType": "audio/wav",
+      "bytes": 1000,
+      "format": "WAVE",
+      "durationUs": 40000000,
+      "video": null,
+      "audio": {
+       "codec": "aac",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     },
+     "assetId": "asset-wild",
+     "marks": {
+      "inUs": null,
+      "outUs": null
+     }
+    }
+   },
+   {
+    "id": "bin",
+    "order": "m",
+    "name": "Drawings",
+    "domain": {
+     "type": "bin"
+    },
+    "parentId": "bin"
+   },
+   {
+    "id": "logo",
+    "parentId": "bin",
+    "order": "V",
+    "name": "Logo",
+    "domain": {
+     "type": "twin",
+     "documentId": "logo",
+     "documentKind": "trace.artwork",
+     "view": null,
+     "viewName": "",
+     "copyId": "copy-1",
+     "seenAt": 10,
+     "follows": true,
+     "vector": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 300,
+     "layers": [
+      {
+       "id": "front",
+       "name": "Front"
+      },
+      {
+       "id": "back",
+       "name": "Back"
+      }
+     ]
+    }
+   },
+   {
+    "id": "cobj_my0ntyh8rbuweg",
+    "order": "t",
+    "name": "Nested 1",
+    "domain": {
+     "type": "sequence",
+     "width": 1920,
+     "height": 1080,
+     "pixelAspect": 1,
+     "rate": {
+      "num": 25,
+      "den": 1
+     },
+     "dropFrame": false,
+     "sampleRate": 48000,
+     "colorSpace": "rec709",
+     "startAt": 0,
+     "range": {
+      "in": null,
+      "out": null
+     },
+     "markers": []
+    }
+   },
+   {
+    "id": "cobj_my0ntyh82bhmjh",
+    "parentId": "cobj_my0ntyh8rbuweg",
+    "order": "z",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyh8rf3zke",
+    "parentId": "cobj_my0ntyh82bhmjh",
+    "order": "V",
+    "name": "Logo",
+    "domain": {
+     "type": "clip",
+     "source": {
+      "kind": "twin",
+      "twinId": "logo",
+      "layers": [
+       "front"
+      ]
+     },
+     "start": 0,
+     "duration": 50,
+     "in": 0,
+     "speed": {
+      "num": 1,
+      "den": 1
+     },
+     "reversed": false,
+     "enabled": true,
+     "link": null,
+     "placement": {
+      "x": 300,
+      "y": -200,
+      "scale": 1.5,
+      "stretch": 1,
+      "rotation": 0,
+      "anchorX": 0,
+      "anchorY": 0
+     },
+     "opacity": 1,
+     "blend": "normal",
+     "gain": 0
+    }
+   },
+   {
+    "id": "stills",
+    "order": "w",
+    "name": "shot.stills",
+    "domain": {
+     "type": "media",
+     "kind": "video",
+     "file": {
+      "hash": "numbers",
+      "mimeType": "application/x-lattice-stills",
+      "bytes": 1000,
+      "format": "PNG",
+      "durationUs": 40000000,
+      "video": {
+       "codec": "avc",
+       "width": 1920,
+       "height": 1080,
+       "pixelAspect": 1,
+       "rate": {
+        "num": 25,
+        "den": 1
+       },
+       "rotation": 0,
+       "primaries": "bt709",
+       "hdr": false
+      },
+      "audio": null
+     },
+     "assetId": "asset-stills",
+     "marks": {
+      "inUs": null,
+      "outUs": null
+     }
+    }
+   },
+   {
+    "id": "cobj_my0ntyhofd948f",
+    "order": "y",
+    "name": "Vertical",
+    "domain": {
+     "type": "sequence",
+     "width": 1080,
+     "height": 1920,
+     "pixelAspect": 1,
+     "rate": {
+      "num": 30000,
+      "den": 1001
+     },
+     "dropFrame": true,
+     "sampleRate": 48000,
+     "colorSpace": "rec709",
+     "startAt": 0,
+     "range": {
+      "in": null,
+      "out": null
+     },
+     "markers": []
+    }
+   },
+   {
+    "id": "cobj_my0ntyhofd3ewg",
+    "parentId": "cobj_my0ntyhofd948f",
+    "order": "V",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyhoxat5ih",
+    "parentId": "cobj_my0ntyhofd948f",
+    "order": "k",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "video",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyhosx9obi",
+    "parentId": "cobj_my0ntyhofd948f",
+    "order": "s",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "audio",
+     "muted": false,
+     "solo": false
+    }
+   },
+   {
+    "id": "cobj_my0ntyhodq7qgj",
+    "parentId": "cobj_my0ntyhofd948f",
+    "order": "w",
+    "name": "",
+    "domain": {
+     "type": "track",
+     "kind": "audio",
+     "muted": false,
+     "solo": false
+    }
+   },
+   null,
+   7,
+   {
+    "id": "x"
+   },
+   {
+    "id": "y",
+    "domain": {
+     "type": "dream"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,3640 @@
+{
+ "modeId": "trace",
+ "schema": 1,
+ "writtenBy": "26.14, by its own build",
+ "note": "something of every subphase at once: live shapes, a compound shape, gradients, a pattern, effects on objects and groups, clipping, an opacity mask, a knockout group, hidden and locked objects, point and area type, a symbol with an override, an embedded and a linked image, a graphic style, two artboards and guides",
+ "raw": {
+  "revision": 2,
+  "settings": {
+   "unit": "px"
+  },
+  "artboards": [
+   {
+    "id": "ab-1",
+    "name": "Page",
+    "x": 0,
+    "y": 0,
+    "width": 400,
+    "height": 360,
+    "order": "V",
+    "bleed": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "ab-2",
+    "name": "Detail",
+    "x": 420,
+    "y": 0,
+    "width": 200,
+    "height": 200,
+    "order": "V",
+    "bleed": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "patterns": [
+   {
+    "id": "dots",
+    "name": "Dots",
+    "width": 10,
+    "height": 10,
+    "tiling": "brick-rows",
+    "art": [
+     {
+      "geometry": {
+       "subpaths": [
+        {
+         "closed": true,
+         "pts": [
+          5,
+          3,
+          -1.104569499661587,
+          0,
+          1.104569499661587,
+          0,
+          7,
+          5,
+          0,
+          -1.104569499661587,
+          0,
+          1.104569499661587,
+          5,
+          7,
+          1.104569499661587,
+          0,
+          -1.104569499661587,
+          0,
+          3,
+          5,
+          0,
+          1.104569499661587,
+          0,
+          -1.104569499661587
+         ],
+         "kinds": "mmmm"
+        }
+       ]
+      },
+      "fillRule": "nonzero",
+      "appearance": {
+       "items": [
+        {
+         "id": "app_muwkknqpl85241c",
+         "kind": "fill",
+         "paint": {
+          "type": "solid",
+          "color": {
+           "space": "srgb",
+           "components": [
+            0.1,
+            0.1,
+            0.12
+           ],
+           "alpha": 1
+          }
+         },
+         "opacity": 1,
+         "blend": "normal",
+         "visible": true
+        },
+        {
+         "id": "app_muwkknqqsr26q",
+         "kind": "stroke",
+         "paint": {
+          "type": "none"
+         },
+         "stroke": {
+          "width": 1,
+          "align": "center",
+          "cap": "butt",
+          "join": "miter",
+          "miterLimit": 10,
+          "dash": [],
+          "dashOffset": 0
+         },
+         "opacity": 1,
+         "blend": "normal",
+         "visible": true
+        }
+       ],
+       "opacity": 1,
+       "blend": "normal"
+      },
+      "transform": [
+       1,
+       0,
+       0,
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "styles": [
+   {
+    "id": "style-shadow",
+    "name": "Soft shadow",
+    "appearance": {
+     "items": [
+      {
+       "id": "app_muwkknqpeqy8t8",
+       "kind": "fill",
+       "paint": {
+        "type": "solid",
+        "color": {
+         "space": "srgb",
+         "components": [
+          0.2,
+          0.62,
+          0.32
+         ],
+         "alpha": 1
+        }
+       },
+       "opacity": 1,
+       "blend": "normal",
+       "visible": true
+      }
+     ],
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [
+      {
+       "id": "fx-shadow",
+       "visible": true,
+       "type": "dropShadow",
+       "dx": 4,
+       "dy": 4,
+       "blur": 4,
+       "color": {
+        "space": "srgb",
+        "components": [
+         0.1,
+         0.1,
+         0.12
+        ],
+        "alpha": 1
+       },
+       "opacity": 0.5,
+       "blend": "multiply"
+      }
+     ]
+    }
+   }
+  ],
+  "symbols": [
+   {
+    "id": "sym-badge",
+    "name": "Badge",
+    "scope": "document",
+    "objects": [
+     {
+      "id": "badge-back",
+      "parentId": "badge",
+      "order": "A",
+      "name": "Path",
+      "transform": [
+       1,
+       0,
+       0,
+       1,
+       0,
+       0
+      ],
+      "flags": {
+       "hidden": false,
+       "excludeFromExport": false,
+       "locked": false,
+       "hitTestable": true
+      },
+      "metadata": {},
+      "references": [],
+      "schema": 1,
+      "domain": {
+       "type": "trace.path",
+       "geometry": {
+        "subpaths": [
+         {
+          "closed": true,
+          "pts": [
+           15,
+           0,
+           -8.284271247461902,
+           0,
+           8.284271247461902,
+           0,
+           30,
+           15,
+           0,
+           -8.284271247461902,
+           0,
+           8.284271247461902,
+           15,
+           30,
+           8.284271247461902,
+           0,
+           -8.284271247461902,
+           0,
+           0,
+           15,
+           0,
+           8.284271247461902,
+           0,
+           -8.284271247461902
+          ],
+          "kinds": "mmmm"
+         }
+        ]
+       },
+       "fillRule": "nonzero",
+       "appearance": {
+        "items": [
+         {
+          "id": "app_muwkknqpsrw7p15",
+          "kind": "fill",
+          "paint": {
+           "type": "solid",
+           "color": {
+            "space": "srgb",
+            "components": [
+             0.16,
+             0.36,
+             0.82
+            ],
+            "alpha": 1
+           }
+          },
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true
+         },
+         {
+          "id": "app_muwkknqpm3pfe16",
+          "kind": "stroke",
+          "paint": {
+           "type": "solid",
+           "color": {
+            "space": "srgb",
+            "components": [
+             0.1,
+             0.1,
+             0.12
+            ],
+            "alpha": 1
+           }
+          },
+          "stroke": {
+           "width": 1,
+           "align": "center",
+           "cap": "butt",
+           "join": "miter",
+           "miterLimit": 10,
+           "dash": [],
+           "dashOffset": 0
+          },
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true
+         }
+        ],
+        "opacity": 1,
+        "blend": "normal"
+       }
+      }
+     },
+     {
+      "id": "badge-dot",
+      "parentId": "badge",
+      "order": "B",
+      "name": "Path",
+      "transform": [
+       1,
+       0,
+       0,
+       1,
+       0,
+       0
+      ],
+      "flags": {
+       "hidden": false,
+       "excludeFromExport": false,
+       "locked": false,
+       "hitTestable": true
+      },
+      "metadata": {},
+      "references": [],
+      "schema": 1,
+      "domain": {
+       "type": "trace.path",
+       "geometry": {
+        "subpaths": [
+         {
+          "closed": true,
+          "pts": [
+           15,
+           10,
+           -2.761423749153967,
+           0,
+           2.761423749153967,
+           0,
+           20,
+           15,
+           0,
+           -2.761423749153967,
+           0,
+           2.761423749153967,
+           15,
+           20,
+           2.761423749153967,
+           0,
+           -2.761423749153967,
+           0,
+           10,
+           15,
+           0,
+           2.761423749153967,
+           0,
+           -2.761423749153967
+          ],
+          "kinds": "mmmm"
+         }
+        ]
+       },
+       "fillRule": "nonzero",
+       "appearance": {
+        "items": [
+         {
+          "id": "app_muwkknqp6rk1o17",
+          "kind": "fill",
+          "paint": {
+           "type": "solid",
+           "color": {
+            "space": "srgb",
+            "components": [
+             1,
+             1,
+             1
+            ],
+            "alpha": 1
+           }
+          },
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true
+         },
+         {
+          "id": "app_muwkknqpjfbzg18",
+          "kind": "stroke",
+          "paint": {
+           "type": "none"
+          },
+          "stroke": {
+           "width": 1,
+           "align": "center",
+           "cap": "butt",
+           "join": "miter",
+           "miterLimit": 10,
+           "dash": [],
+           "dashOffset": 0
+          },
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true
+         }
+        ],
+        "opacity": 1,
+        "blend": "normal"
+       }
+      }
+     },
+     {
+      "id": "badge",
+      "parentId": null,
+      "order": "A",
+      "name": "Badge",
+      "transform": [
+       1,
+       0,
+       0,
+       1,
+       0,
+       0
+      ],
+      "flags": {
+       "hidden": false,
+       "excludeFromExport": false,
+       "locked": false,
+       "hitTestable": true
+      },
+      "metadata": {},
+      "references": [],
+      "schema": 1,
+      "domain": {
+       "type": "trace.group",
+       "appearance": null
+      }
+     }
+    ],
+    "updatedAt": 1
+   }
+  ],
+  "guides": [
+   {
+    "id": "g-1",
+    "axis": "x",
+    "at": 200,
+    "artboardId": null,
+    "locked": false,
+    "color": "#00a3c4"
+   },
+   {
+    "id": "g-2",
+    "axis": "y",
+    "at": 180,
+    "artboardId": "ab-1",
+    "locked": true,
+    "color": "#e5484d"
+   }
+  ],
+  "objects": [
+   {
+    "id": "cobj_muwkknqoqyczp",
+    "parentId": null,
+    "order": "V",
+    "name": "Artwork",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.layer",
+     "color": "#4f7cff",
+     "template": false,
+     "printable": true
+    }
+   },
+   {
+    "id": "plain",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "A0",
+    "name": "plain",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         10,
+         10,
+         0,
+         0,
+         0,
+         0,
+         70,
+         10,
+         0,
+         0,
+         0,
+         0,
+         70,
+         50,
+         0,
+         0,
+         0,
+         0,
+         10,
+         50,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqor7x663",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqok72kr4",
+        "kind": "stroke",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.1,
+           0.1,
+           0.12
+          ],
+          "alpha": 1
+         }
+        },
+        "stroke": {
+         "width": 2,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "curve",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "A1",
+    "name": "curve",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         120,
+         10,
+         -16.568542494923804,
+         0,
+         16.568542494923804,
+         0,
+         150,
+         30,
+         0,
+         -11.045694996615868,
+         0,
+         11.045694996615868,
+         120,
+         50,
+         16.568542494923804,
+         0,
+         -16.568542494923804,
+         0,
+         90,
+         30,
+         0,
+         11.045694996615868,
+         0,
+         -11.045694996615868
+        ],
+        "kinds": "mmmm"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqo9cea45",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.16,
+           0.36,
+           0.82
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqojq7wz6",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "live-rect",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "A2",
+    "name": "Path",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         178,
+         10,
+         -4.418277998646348,
+         0,
+         0,
+         0,
+         222,
+         10,
+         0,
+         0,
+         4.418277998646348,
+         0,
+         230,
+         18,
+         0,
+         -4.418277998646348,
+         0,
+         0,
+         230,
+         42,
+         0,
+         0,
+         0,
+         4.418277998646348,
+         222,
+         50,
+         4.418277998646348,
+         0,
+         0,
+         0,
+         178,
+         50,
+         0,
+         0,
+         -4.418277998646348,
+         0,
+         170,
+         42,
+         0,
+         4.418277998646348,
+         0,
+         0,
+         170,
+         18,
+         0,
+         0,
+         0,
+         -4.418277998646348
+        ],
+        "kinds": "cccccccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqocmrs79",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.2,
+           0.62,
+           0.32
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqonev24a",
+        "kind": "stroke",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.1,
+           0.1,
+           0.12
+          ],
+          "alpha": 1
+         }
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     },
+     "shape": {
+      "kind": "rect",
+      "x": 170,
+      "y": 10,
+      "width": 60,
+      "height": 40,
+      "radii": [
+       8,
+       8,
+       8,
+       8
+      ]
+     }
+    }
+   },
+   {
+    "id": "live-polygon",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "A3",
+    "name": "Path",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         270,
+         8,
+         0,
+         0,
+         0,
+         0,
+         289.05255888325763,
+         19,
+         0,
+         0,
+         0,
+         0,
+         289.05255888325763,
+         41,
+         0,
+         0,
+         0,
+         0,
+         270,
+         52,
+         0,
+         0,
+         0,
+         0,
+         250.94744111674237,
+         41.00000000000001,
+         0,
+         0,
+         0,
+         0,
+         250.94744111674234,
+         19,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqohk730d",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.16,
+           0.36,
+           0.82
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqo5eunpe",
+        "kind": "stroke",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.1,
+           0.1,
+           0.12
+          ],
+          "alpha": 1
+         }
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     },
+     "shape": {
+      "kind": "polygon",
+      "cx": 270,
+      "cy": 30,
+      "radius": 22,
+      "sides": 6
+     }
+    }
+   },
+   {
+    "id": "compound",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "A4",
+    "name": "compound",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.group",
+     "appearance": null,
+     "boolean": "subtract"
+    }
+   },
+   {
+    "id": "compound-a",
+    "parentId": "compound",
+    "order": "A",
+    "name": "compound-a",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         310,
+         10,
+         0,
+         0,
+         0,
+         0,
+         360,
+         10,
+         0,
+         0,
+         0,
+         0,
+         360,
+         50,
+         0,
+         0,
+         0,
+         0,
+         310,
+         50,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqoxkw55g",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqort8gah",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "compound-b",
+    "parentId": "compound",
+    "order": "B",
+    "name": "compound-b",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         325,
+         20,
+         0,
+         0,
+         0,
+         0,
+         345,
+         20,
+         0,
+         0,
+         0,
+         0,
+         345,
+         40,
+         0,
+         0,
+         0,
+         0,
+         325,
+         40,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqojom64i",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqoybvp9j",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "gradient",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "B0",
+    "name": "gradient",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         10,
+         70,
+         0,
+         0,
+         0,
+         0,
+         70,
+         70,
+         0,
+         0,
+         0,
+         0,
+         70,
+         110,
+         0,
+         0,
+         0,
+         0,
+         10,
+         110,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpfkrg3",
+        "kind": "fill",
+        "paint": {
+         "type": "gradient",
+         "gradient": {
+          "kind": "linear",
+          "stops": [
+           {
+            "offset": 0,
+            "color": {
+             "space": "srgb",
+             "components": [
+              0.86,
+              0.2,
+              0.18
+             ],
+             "alpha": 1
+            }
+           },
+           {
+            "offset": 1,
+            "color": {
+             "space": "srgb",
+             "components": [
+              0.16,
+              0.36,
+              0.82
+             ],
+             "alpha": 1
+            }
+           }
+          ],
+          "interpolation": "lab",
+          "angle": 0
+         },
+         "origin": {
+          "x": 0,
+          "y": 0.5
+         },
+         "end": {
+          "x": 1,
+          "y": 0.5
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp3k2ip1",
+        "kind": "stroke",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.1,
+           0.1,
+           0.12
+          ],
+          "alpha": 1
+         }
+        },
+        "stroke": {
+         "width": 3,
+         "align": "center",
+         "cap": "round",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [
+          6,
+          3
+         ],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "radial",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "B1",
+    "name": "radial",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         90,
+         70,
+         0,
+         0,
+         0,
+         0,
+         150,
+         70,
+         0,
+         0,
+         0,
+         0,
+         150,
+         110,
+         0,
+         0,
+         0,
+         0,
+         90,
+         110,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqp59u952",
+        "kind": "fill",
+        "paint": {
+         "type": "gradient",
+         "gradient": {
+          "kind": "radial",
+          "stops": [
+           {
+            "offset": 0,
+            "color": {
+             "space": "srgb",
+             "components": [
+              0.2,
+              0.62,
+              0.32
+             ],
+             "alpha": 1
+            }
+           },
+           {
+            "offset": 1,
+            "color": {
+             "space": "srgb",
+             "components": [
+              0.16,
+              0.36,
+              0.82
+             ],
+             "alpha": 1
+            }
+           }
+          ],
+          "interpolation": "lab",
+          "angle": 0
+         },
+         "origin": {
+          "x": 0.5,
+          "y": 0.5
+         },
+         "end": {
+          "x": 1,
+          "y": 0.5
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "patterned",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "B2",
+    "name": "patterned",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         170,
+         70,
+         0,
+         0,
+         0,
+         0,
+         230,
+         70,
+         0,
+         0,
+         0,
+         0,
+         230,
+         110,
+         0,
+         0,
+         0,
+         0,
+         170,
+         110,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpbg35g3",
+        "kind": "fill",
+        "paint": {
+         "type": "pattern",
+         "patternId": "dots",
+         "transform": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+         ]
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp9mlxa4",
+        "kind": "stroke",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.1,
+           0.1,
+           0.12
+          ],
+          "alpha": 1
+         }
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "layered",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "B3",
+    "name": "layered",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         250,
+         70,
+         0,
+         0,
+         0,
+         0,
+         310,
+         70,
+         0,
+         0,
+         0,
+         0,
+         310,
+         110,
+         0,
+         0,
+         0,
+         0,
+         250,
+         110,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpewt4y5",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.16,
+           0.36,
+           0.82
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqpuzefs6",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 0.5,
+        "blend": "multiply",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp4rdvu7",
+        "kind": "stroke",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.2,
+           0.62,
+           0.32
+          ],
+          "alpha": 1
+         }
+        },
+        "stroke": {
+         "width": 6,
+         "align": "inside",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 0.8,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "shadowed",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "C0",
+    "name": "shadowed",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         10,
+         130,
+         0,
+         0,
+         0,
+         0,
+         70,
+         130,
+         0,
+         0,
+         0,
+         0,
+         70,
+         170,
+         0,
+         0,
+         0,
+         0,
+         10,
+         170,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpeqy8t8",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.2,
+           0.62,
+           0.32
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [
+       {
+        "id": "fx-shadow",
+        "visible": true,
+        "type": "dropShadow",
+        "dx": 4,
+        "dy": 4,
+        "blur": 4,
+        "color": {
+         "space": "srgb",
+         "components": [
+          0.1,
+          0.1,
+          0.12
+         ],
+         "alpha": 1
+        },
+        "opacity": 0.5,
+        "blend": "multiply"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "warped",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "C1",
+    "name": "warped",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.group",
+     "appearance": {
+      "items": [],
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [
+       {
+        "id": "fx-warp",
+        "visible": true,
+        "type": "warp",
+        "style": "arc",
+        "bend": 0.3,
+        "horizontal": 0,
+        "vertical": 0,
+        "axis": "horizontal"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "warped-1",
+    "parentId": "warped",
+    "order": "A",
+    "name": "warped-1",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         90,
+         130,
+         0,
+         0,
+         0,
+         0,
+         120,
+         130,
+         0,
+         0,
+         0,
+         0,
+         120,
+         170,
+         0,
+         0,
+         0,
+         0,
+         90,
+         170,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpnzyxva",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqpvhmqxb",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "warped-2",
+    "parentId": "warped",
+    "order": "B",
+    "name": "warped-2",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         125,
+         130,
+         0,
+         0,
+         0,
+         0,
+         155,
+         130,
+         0,
+         0,
+         0,
+         0,
+         155,
+         170,
+         0,
+         0,
+         0,
+         0,
+         125,
+         170,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpius26c",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.16,
+           0.36,
+           0.82
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqpwh7mmd",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "blurred",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "C2",
+    "name": "blurred",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.group",
+     "appearance": {
+      "items": [],
+      "opacity": 0.9,
+      "blend": "normal",
+      "effects": [
+       {
+        "id": "fx-blur",
+        "visible": true,
+        "type": "blur",
+        "radius": 3
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "blurred-1",
+    "parentId": "blurred",
+    "order": "A",
+    "name": "blurred-1",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         170,
+         130,
+         0,
+         0,
+         0,
+         0,
+         230,
+         130,
+         0,
+         0,
+         0,
+         0,
+         230,
+         170,
+         0,
+         0,
+         0,
+         0,
+         170,
+         170,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpb4c5bf",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.16,
+           0.36,
+           0.82
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp3m1nkg",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "clipped",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "D0",
+    "name": "clipped",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.group",
+     "appearance": null,
+     "clip": true
+    }
+   },
+   {
+    "id": "clipped-1",
+    "parentId": "clipped",
+    "order": "A",
+    "name": "clipped-1",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         10,
+         190,
+         0,
+         0,
+         0,
+         0,
+         70,
+         190,
+         0,
+         0,
+         0,
+         0,
+         70,
+         230,
+         0,
+         0,
+         0,
+         0,
+         10,
+         230,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpdone3i",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqphzbv4j",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "clipped-2",
+    "parentId": "clipped",
+    "order": "B",
+    "name": "clipped-2",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         40,
+         200,
+         0,
+         0,
+         0,
+         0,
+         100,
+         200,
+         0,
+         0,
+         0,
+         0,
+         100,
+         240,
+         0,
+         0,
+         0,
+         0,
+         40,
+         240,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqp0twjqk",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.16,
+           0.36,
+           0.82
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqphg313l",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "clip-path",
+    "parentId": "clipped",
+    "order": "C",
+    "name": "clip-path",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         50,
+         190,
+         -19.32996624407777,
+         0,
+         19.32996624407777,
+         0,
+         85,
+         215,
+         0,
+         -13.807118745769836,
+         0,
+         13.807118745769836,
+         50,
+         240,
+         19.32996624407777,
+         0,
+         -19.32996624407777,
+         0,
+         15,
+         215,
+         0,
+         13.807118745769836,
+         0,
+         -13.807118745769836
+        ],
+        "kinds": "mmmm"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpjwftmm",
+        "kind": "fill",
+        "paint": {
+         "type": "none"
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp7wzhbn",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "masked",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "D1",
+    "name": "masked",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.group",
+     "appearance": null,
+     "mask": {
+      "invert": false,
+      "clip": true,
+      "linked": true
+     }
+    }
+   },
+   {
+    "id": "masked-1",
+    "parentId": "masked",
+    "order": "A",
+    "name": "masked-1",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         110,
+         190,
+         0,
+         0,
+         0,
+         0,
+         170,
+         190,
+         0,
+         0,
+         0,
+         0,
+         170,
+         230,
+         0,
+         0,
+         0,
+         0,
+         110,
+         230,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqp0luk3p",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.2,
+           0.62,
+           0.32
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqprq62wq",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "mask-art",
+    "parentId": "masked",
+    "order": "B",
+    "name": "mask-art",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         110,
+         190,
+         0,
+         0,
+         0,
+         0,
+         170,
+         190,
+         0,
+         0,
+         0,
+         0,
+         170,
+         230,
+         0,
+         0,
+         0,
+         0,
+         110,
+         230,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqprgb08r",
+        "kind": "fill",
+        "paint": {
+         "type": "gradient",
+         "gradient": {
+          "kind": "linear",
+          "stops": [
+           {
+            "offset": 0,
+            "color": {
+             "space": "srgb",
+             "components": [
+              1,
+              1,
+              1
+             ],
+             "alpha": 1
+            }
+           },
+           {
+            "offset": 1,
+            "color": {
+             "space": "srgb",
+             "components": [
+              0,
+              0,
+              0
+             ],
+             "alpha": 1
+            }
+           }
+          ],
+          "interpolation": "lab",
+          "angle": 0
+         },
+         "origin": {
+          "x": 0,
+          "y": 0.5
+         },
+         "end": {
+          "x": 1,
+          "y": 0.5
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "knockout",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "D2",
+    "name": "knockout",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.group",
+     "appearance": {
+      "items": [],
+      "opacity": 0.85,
+      "blend": "normal",
+      "knockout": true
+     }
+    }
+   },
+   {
+    "id": "knockout-1",
+    "parentId": "knockout",
+    "order": "A",
+    "name": "knockout-1",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         190,
+         190,
+         0,
+         0,
+         0,
+         0,
+         240,
+         190,
+         0,
+         0,
+         0,
+         0,
+         240,
+         230,
+         0,
+         0,
+         0,
+         0,
+         190,
+         230,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqppg3zat",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp0z8jqu",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "knockout-2",
+    "parentId": "knockout",
+    "order": "B",
+    "name": "knockout-2",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         210,
+         200,
+         0,
+         0,
+         0,
+         0,
+         260,
+         200,
+         0,
+         0,
+         0,
+         0,
+         260,
+         240,
+         0,
+         0,
+         0,
+         0,
+         210,
+         240,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqp921nzv",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.16,
+           0.36,
+           0.82
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqpcou2lw",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "hidden",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "D3",
+    "name": "hidden",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": true,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         270,
+         190,
+         0,
+         0,
+         0,
+         0,
+         300,
+         190,
+         0,
+         0,
+         0,
+         0,
+         300,
+         220,
+         0,
+         0,
+         0,
+         0,
+         270,
+         220,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqp8mydrx",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.86,
+           0.2,
+           0.18
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp4if3gy",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "locked",
+    "parentId": "cobj_muwkknqoqyczp",
+    "order": "D4",
+    "name": "locked",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": true,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.path",
+     "geometry": {
+      "subpaths": [
+       {
+        "closed": true,
+        "pts": [
+         310,
+         190,
+         0,
+         0,
+         0,
+         0,
+         340,
+         190,
+         0,
+         0,
+         0,
+         0,
+         340,
+         220,
+         0,
+         0,
+         0,
+         0,
+         310,
+         220,
+         0,
+         0,
+         0,
+         0
+        ],
+        "kinds": "cccc"
+       }
+      ]
+     },
+     "fillRule": "nonzero",
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqp4b52zz",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0.2,
+           0.62,
+           0.32
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqp6t26f10",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "layer-2",
+    "parentId": null,
+    "order": "Z",
+    "name": "Furniture",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.layer",
+     "color": "#4f8ff7",
+     "template": false,
+     "printable": true
+    }
+   },
+   {
+    "id": "point-text",
+    "parentId": "layer-2",
+    "order": "A",
+    "name": "Text",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     10,
+     280
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.text",
+     "kind": "point",
+     "content": [
+      {
+       "insert": "Trace"
+      },
+      {
+       "insert": "\n"
+      }
+     ],
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqph3hqr11",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0,
+           0,
+           0
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqpxngqd12",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "area-text",
+    "parentId": "layer-2",
+    "order": "B",
+    "name": "Text",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     90,
+     260
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.text",
+     "kind": "area",
+     "content": [
+      {
+       "insert": "Every subphase, in one drawing."
+      },
+      {
+       "insert": "\n"
+      }
+     ],
+     "appearance": {
+      "items": [
+       {
+        "id": "app_muwkknqpjxut413",
+        "kind": "fill",
+        "paint": {
+         "type": "solid",
+         "color": {
+          "space": "srgb",
+          "components": [
+           0,
+           0,
+           0
+          ],
+          "alpha": 1
+         }
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       },
+       {
+        "id": "app_muwkknqptpko514",
+        "kind": "stroke",
+        "paint": {
+         "type": "none"
+        },
+        "stroke": {
+         "width": 1,
+         "align": "center",
+         "cap": "butt",
+         "join": "miter",
+         "miterLimit": 10,
+         "dash": [],
+         "dashOffset": 0
+        },
+        "opacity": 1,
+        "blend": "normal",
+        "visible": true
+       }
+      ],
+      "opacity": 1,
+      "blend": "normal"
+     },
+     "frame": {
+      "width": 140,
+      "height": 40
+     }
+    }
+   },
+   {
+    "id": "badge-1",
+    "parentId": "layer-2",
+    "order": "C",
+    "name": "Badge",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     250,
+     250
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.instance",
+     "symbolId": "sym-badge"
+    }
+   },
+   {
+    "id": "badge-2",
+    "parentId": "layer-2",
+    "order": "D",
+    "name": "Badge",
+    "transform": [
+     0.955336489125606,
+     0.29552020666133955,
+     -0.29552020666133955,
+     0.955336489125606,
+     300,
+     250
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.instance",
+     "symbolId": "sym-badge",
+     "overrides": {
+      "badge-back": {
+       "fill": {
+        "type": "solid",
+        "color": {
+         "space": "srgb",
+         "components": [
+          0.86,
+          0.2,
+          0.18
+         ],
+         "alpha": 1
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "embedded-image",
+    "parentId": "layer-2",
+    "order": "E",
+    "name": "photo",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     10,
+     320
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.image",
+     "source": {
+      "kind": "embedded",
+      "blobId": "blob-photo"
+     },
+     "fileName": "photo.png",
+     "mimeType": "image/png",
+     "pixelWidth": 40,
+     "pixelHeight": 30,
+     "width": 40,
+     "height": 30,
+     "appearance": {
+      "items": [],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   },
+   {
+    "id": "linked-image",
+    "parentId": "layer-2",
+    "order": "F",
+    "name": "logo",
+    "transform": [
+     1,
+     0,
+     0,
+     1,
+     70,
+     320
+    ],
+    "flags": {
+     "hidden": false,
+     "excludeFromExport": false,
+     "locked": false,
+     "hitTestable": true
+    },
+    "metadata": {},
+    "references": [],
+    "schema": 1,
+    "domain": {
+     "type": "trace.image",
+     "source": {
+      "kind": "linked",
+      "assetId": "asset-logo",
+      "version": 2,
+      "blobId": "blob-logo"
+     },
+     "fileName": "logo.png",
+     "mimeType": "image/png",
+     "pixelWidth": 20,
+     "pixelHeight": 20,
+     "width": 20,
+     "height": 20,
+     "appearance": {
+      "items": [],
+      "opacity": 1,
+      "blend": "normal"
+     }
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="960.6 1511 64 64" fill="none"><g>
+<g>
+<g>
+<path d="M972.6 1525L980.6 1521L1012.6 1529V1567L1004.6 1571L972.6 1563V1525Z" fill="#D5D0C7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M972.6 1525L980.6 1521V1559L972.6 1563V1525Z" fill="#373A40" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M980.6 1521L1012.6 1529V1567L980.6 1559V1521Z" fill="#758C97" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<g>
+<path d="M980.6 1559L1012.6 1567L1004.6 1571L972.6 1563M978.6 1563L1004.6 1569Z" fill="#EEE9DF" />
+<path d="M980.6 1559L1012.6 1567L1004.6 1571L972.6 1563M978.6 1563L1004.6 1569" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+<path d="M971.6 1523L980.6 1518L1015.6 1527V1569L1005.6 1574L970.6 1565L971.6 1523Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M980.6 1518V1521M1015.6 1527L1012.6 1529" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M983.6 1527V1554M987.6 1528V1555" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+</g>
+</g>
+</svg>

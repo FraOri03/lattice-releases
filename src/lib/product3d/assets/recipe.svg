@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="49 380 64 64" fill="none"><g>
+<g>
+<g>
+<path d="M61 394L69 390L101 398V436L93 440L61 432V394Z" fill="#D5D0C7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M61 394L69 390V428L61 432V394Z" fill="#77533F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M69 390L101 398V436L69 428V390Z" fill="#D8A15D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<g>
+<path d="M69 428L101 436L93 440L61 432M67 432L93 438Z" fill="#EEE9DF" />
+<path d="M69 428L101 436L93 440L61 432M67 432L93 438" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+<path d="M94 396L101 398V406L96 402L94 396Z" fill="#E6B69A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M78 404V418V424M75 403V408H81V404M90 407C85 406 85 415 90 415V426" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M63 401H70M63 409H70M63 417H70M63 425H70" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+</g>
+</g>
+</svg>

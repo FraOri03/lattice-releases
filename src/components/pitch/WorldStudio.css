@@ -1,0 +1,114 @@
+.pw-dialog .pw-modes,.pw-resolution{position:absolute;display:flex;align-items:center;gap:4px;padding:4px;background:#0b1524df;border:1px solid #ffffff24;border-radius:11px;box-shadow:0 3px 14px #0002}
+.pw-dialog .pw-modes{top:12px;left:50%;transform:translateX(-50%)}
+.pw-dialog .pw-modes button,.pw-dialog .pw-resolution button{display:flex;align-items:center;gap:6px;border-color:transparent;background:transparent;color:#e3eaf3;padding:6px 9px}
+.pw-dialog .pw-modes button[aria-pressed=true]{color:#102132;background:#f5f7fb}
+.pw-dialog .pw-modes button:hover,.pw-dialog .pw-resolution button:hover{border-color:#ff9a3c}
+.pw-dialog .pw-resolution button{background:#ffffff1a;color:white}
+.pw-swatch{display:inline-block;width:19px;height:19px;border-radius:5px;border:1px solid #0002}
+.pw-map{background:linear-gradient(140deg,transparent 42%,white 43% 54%,transparent 55%),linear-gradient(65deg,#8dc3c9 37%,#bdd5a4 38%)}
+.pw-elevation{background:repeating-radial-gradient(ellipse at 2% 110%,#244e6c,#467999 3px,#88bdd5 4px,#244e6c 5px)}
+.pw-satellite{background:linear-gradient(43deg,#576a36 35%,#a6a87c 38%,#636e55 52%,#294b36 67%)}
+.pw-resolution{left:14px;bottom:44px;font-size:12px;padding:5px 8px;gap:9px}
+.pw-resolution i{width:100px;height:7px;border-radius:4px}
+.pw-ramp label{display:flex;align-items:center;gap:5px;flex:1}
+.pw-ramp input{width:32px;padding:0;border:none;background:none;cursor:pointer}
+/* the narrow rules carry .pw-dialog: the base rules below would otherwise win on order alone */
+@container(max-width:880px){.pw-dialog .pw-modes{left:10px;transform:none}.pw-dialog .pw-coords{top:65px}.pw-dialog .pw-state{top:108px}}
+@container(max-width:440px){.pw-dialog .pw-swatch,.pw-dialog .pw-coords{display:none}.pw-dialog .pw-modes button{font-size:11px;padding:6px}.pw-dialog .pw-resolution{font-size:10px;bottom:60px}}
+.pw-dialog .pw-search{overflow:visible;z-index:3;flex-wrap:wrap}
+.pw-search>.relative{flex:1;min-width:132px}
+.pw-search ul{position:absolute;top:100%;left:0;min-width:min(360px,75vw);max-height:240px;overflow:auto;background:var(--panel);box-shadow:0 12px 30px #0005;border-radius:8px;list-style:none;padding:6px;z-index:5}
+.pw-search li{padding:7px;display:flex;justify-content:space-between;cursor:pointer;gap:12px}
+.pw-search li span:last-child{font-size:11px;color:var(--muted)}
+.pw-search li[aria-selected=true]{background:var(--panel2)}
+.pc-city{display:grid;min-width:0;gap:8px;padding:10px;border:1px solid var(--bord);border-radius:8px}
+.pc-city select{width:100%;font-size:12px}
+.pc-city a{color:var(--ink);text-decoration:underline}
+.pc-city .ms-row input[type=number]{max-width:76px}
+.pc-city .ms-row button{flex:1}
+.pc-city input{min-width:0}
+.pc-city details{font-size:12px}
+.pw-viewport{position:relative;background:#0c1826}
+.pw-viewport .pw-gl{position:absolute;inset:0}
+.pw-dialog .pw-demo{padding:9px 10px;background:linear-gradient(105deg,#19374b,#2c554c);color:#eaf6ff;border:1px solid #477670}
+.pw-dialog .pw-demo small{display:block;color:#c7e4dc;font-weight:400;margin-top:3px}
+.pw-placing canvas{cursor:crosshair}
+.pw-viewport .pw-credit{position:absolute;bottom:0;left:0;pointer-events:none;background:#071625ac;font-size:10px;padding:4px 8px;line-height:1.35;color:#ddd}
+.pw-controls,.pw-coords,.pw-state{position:absolute;top:14px;display:flex;gap:5px}
+.pw-controls{right:14px;flex-direction:column}
+.pw-coords,.pw-state{left:14px;align-items:center;background:#0b1524ce;border-radius:7px;padding:7px 10px;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
+.pw-state{top:56px;pointer-events:auto}
+.pw-dialog .pw-controls button,.pw-dialog .pw-state button{background:#121c29e8;color:#fff;border:1px solid #ffffff37}
+.pw-dialog .pw-controls button{font-size:17px;width:36px;padding:4px}
+.pw-dialog .pw-controls button:hover{border-color:#ff9a3c}
+.pw-dialog .ms-looks{grid-template-columns:repeat(3,1fr)}
+.pw-dialog .ms-looks button{padding:4px 5px}
+.pw-dialog .ms-looks svg{height:39px;object-fit:cover}
+.pw-dialog h3,.pw-dialog p{margin:0}
+.pw-dialog input:not([type=checkbox],[type=range],[type=color]),.pw-dialog textarea{display:block;width:100%;border:1px solid var(--bord);border-radius:6px;padding:8px;background:var(--panel2);color:var(--ink)}
+.pw-dialog textarea{resize:vertical;font:12px/1.5 monospace}
+.pw-layer{display:grid;grid-template-columns:16px 25px 1fr;gap:9px;align-items:start;padding-block:6px;border-bottom:1px solid var(--bord)}
+.pw-layer input[type=color]{border:0;background:none;padding:0;width:25px;height:24px;cursor:pointer}
+.pw-layer input[type=checkbox]{margin:5px 0}
+.pw-dialog .pw-layer details{padding:0;line-height:24px}
+.pw-layer summary small{float:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.pw-dialog .ms-strip button{max-width:230px;overflow:hidden;text-overflow:ellipsis;flex:none}
+.pw-dialog [role=alert]{overflow-wrap:anywhere;max-width:35%;line-height:1.2}
+@media(max-width:680px){.pw-dialog header{padding:0 6px;flex-wrap:wrap;gap:3px}.pw-dialog header strong{display:none}.pw-dialog header button{font-size:11px;padding:5px}.pw-dialog .pw-search{padding:6px}.pw-dialog .pw-search button{padding:5px}.pw-coords{font-size:10px}}
+.pw-dialog .ms-layout nav{gap:3px;padding:8px 6px}
+.pw-dialog .ms-layout nav button{padding:7px 3px;font-size:11.5px}
+.pf-title{max-width:34%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:#ffbd79}
+.pf-body{display:grid;align-items:start;gap:12px;padding:12px}
+.pf-view{background:linear-gradient(155deg,#192c3c,#0e1a26);border:1px solid #ffffff20;border-radius:11px;overflow:hidden;color:#f0f7ff}
+.pf-scene{position:relative}
+.pf-scene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pf-scene span{position:absolute;left:4px;bottom:2px;pointer-events:none;color:#bfd6e7;text-shadow:0 1px 3px #000;font:9px/1.1 system-ui}
+.pf-view svg{position:relative;display:block;width:100%;user-select:none;touch-action:none;cursor:grab}
+.pf-view svg:active,.pf-view [data-waypoint]:active{cursor:grabbing}
+.pf-view [data-waypoint]{cursor:move;outline:none}
+.pf-view [data-waypoint]:is(:focus-visible,:hover) circle{stroke:#42dfee;stroke-width:3}
+.pf-bar{display:flex;align-items:center;gap:4px;justify-content:space-between;font-size:12px}
+.pf-view .pf-bar{padding:4px 7px;background:#102234bb}
+.pf-view small{margin-left:auto;color:#bad2e2;white-space:nowrap}
+.pf-view .pf-bar{flex-wrap:wrap}
+.pf-view .pf-bar button:last-of-type{color:#86eaff;border-color:#5ce6ff55}
+.pf-view .pf-bar button{background:#ffffff0b;border-color:#accfde38;color:#eef8ff}
+.pw-dialog .pf-bar button{font-size:12px;line-height:1.2;padding:4px 9px}
+.pf-edit,.pw-dialog .pf-tools{display:flex;flex-direction:column;gap:9px;min-width:0;padding:0}
+.pf-edit>.ms-slider{margin:2px 0}
+.pf-edit .ms-row{cursor:pointer;font-size:12px}
+.pf-edit input{margin:0;accent-color:#ffab50}
+.pf-edit input[type=range]{width:100%}
+.pf-edit .ms-slider b{text-align:right;font-size:11px}
+.pf-edit p{border-top:1px solid var(--bord);padding-top:8px}
+.pw-dialog .pw-viewport{isolation:isolate;overflow:hidden}
+@media(max-width:850px){
+  .pw-dialog .ms-layout nav button{font-size:11px}
+  .pf-open.ms-dialog{height:98dvh;max-height:98dvh;max-width:99vw;width:99vw}
+  .pf-open header{height:40px;padding:0 10px}
+  .pf-open header span,.pf-open header strong,.pf-open .pw-search,.pf-open .ms-tip,.pf-open .pw-coords{display:none}
+  .pf-open .ms-layout{height:calc(100% - 40px);grid-template-columns:1fr;grid-template-rows:59% 41%}
+  .pf-open .ms-layout .ms-main{grid-template-rows:minmax(0,1fr) auto}
+  .pf-open .ms-layout nav{padding:4px 6px}
+  .pf-open .ms-layout nav button{padding:4px}
+  .pf-body{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);padding:6px 9px;gap:12px}
+  .pf-edit,.pf-open .pf-tools{gap:6px}
+  .pf-open .pw-modes{top:6px;left:8px;transform:none;padding:2px}
+  .pf-open .pw-modes button{font-size:11px;padding:4px 6px}
+  .pf-open .pw-swatch{display:none}
+  .pf-open .pw-controls{top:7px;right:7px}
+  .pf-open .pw-controls button{width:26px;font-size:13px;padding:3px}
+  .pf-open .pw-resolution{left:8px;bottom:30px;font-size:10px;padding:3px 6px}
+  .pf-open .pt-track{padding:4px 8px}
+  .pf-open .pt-bar{gap:5px}
+  .pf-open .pt-bar button{padding:3px 5px}
+}
+@media(max-width:490px){
+  .pf-body{grid-template-columns:1fr}
+  .pf-open .ms-layout{grid-template-rows:49% 51%}
+  .pf-open .pf-title{max-width:26%}
+  .pf-open header{padding:0 4px}
+}
+/* the icons that replaced the glyphs sit on the text line's middle; a block thumbnail ignores this */
+.pw-dialog button>svg{vertical-align:middle}
+.pw-dialog .pw-controls button{display:grid;place-items:center}

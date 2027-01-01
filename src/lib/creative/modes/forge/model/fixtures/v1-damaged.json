@@ -1,0 +1,66 @@
+{
+ "modeId": "forge",
+ "schema": 1,
+ "writtenBy": "by hand",
+ "note": "damage with one honest repair: a layer whose parent is gone, fields of the wrong type, an active layer that is not there",
+ "raw": {
+  "forge": 1,
+  "canvas": {
+   "width": 300,
+   "height": 200,
+   "ppi": "high"
+  },
+  "depth": 8,
+  "color": {
+   "rgb": "cmyk?",
+   "linearBlend": "yes"
+  },
+  "layers": [
+   {
+    "id": "root",
+    "parentId": null,
+    "order": "V",
+    "name": "Root",
+    "domain": {
+     "type": "forge.pixel",
+     "tiles": {
+      "0,0": "u8x4:ffffffff",
+      "not a key": 7
+     },
+     "blend": "no such blend",
+     "opacity": "half",
+     "mask": 5
+    }
+   },
+   {
+    "id": "orphan",
+    "parentId": "gone",
+    "order": "X",
+    "domain": {
+     "type": "forge.pixel",
+     "tiles": {},
+     "blend": "normal",
+     "locks": null
+    }
+   }
+  ],
+  "channels": [
+   {
+    "id": "a"
+   },
+   {
+    "name": "no id"
+   },
+   7
+  ],
+  "activeLayerId": "also gone",
+  "selection": {
+   "0,0": "u8x1:ff",
+   "nonsense": 3
+  },
+  "metadata": {
+   "title": 5,
+   "keywords": "not a list"
+  }
+ }
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="504.8 380 64 64" fill="none"><g>
+<g>
+<g>
+<path d="M516.8 394L524.8 390L556.8 398V436L548.8 440L516.8 432V394Z" fill="#D5D0C7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M516.8 394L524.8 390V428L516.8 432V394Z" fill="#373A40" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M524.8 390L556.8 398V436L524.8 428V390Z" fill="#8B9B72" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<g>
+<path d="M524.8 428L556.8 436L548.8 440L516.8 432M522.8 432L548.8 438Z" fill="#EEE9DF" />
+<path d="M524.8 428L556.8 436L548.8 440L516.8 432M522.8 432L548.8 438" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+<path d="M515.8 392L524.8 387L559.8 396V438L549.8 443L514.8 434L515.8 392Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M524.8 387V390M559.8 396L556.8 398" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M532.8 412.999C524.8 408.999 530.8 399.999 536.8 404.999C541.8 397.999 549.8 404.999 544.8 410.999L543.8 421.999L531.8 418.999L532.8 412.999Z" fill="#F5ECDC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+<path d="M532.8 415L542.8 418M532.8 419L542.8 422" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#343438" />
+</g>
+</g>
+</g>
+</svg>

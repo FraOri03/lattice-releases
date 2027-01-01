@@ -1,0 +1,28 @@
+# Line endings, settled on disk rather than left to a machine's git config
+# (34.1, #404).
+#
+# Three source-scanning gates were written against LF and read the repository's
+# own files: `coreIsGeneric.test.ts`, `noInlineSvg.test.ts` and
+# `check-bundle-secrets.mjs`. On a checkout with `core.autocrlf=true` — the
+# Windows default, and what is set on the machine `docs/limitations.md` says
+# runs every gate — each line arrived with a trailing `\r`, and `.` does not
+# match `\r`. One gate went red and two went quietly blind.
+#
+# Both halves of the fix are wanted, and this is the first: the working tree is
+# LF everywhere, in every checkout, whatever `core.autocrlf` says. The second is
+# that a scanner splits on `/\r?\n/` and is tested against a CRLF fixture, so
+# the answer never depends on this file being present.
+*             text=auto eol=lf
+
+# Binaries, so nothing tries to translate a line ending inside one.
+*.png         binary
+*.webp        binary
+*.thumbnail   binary
+*.ico         binary
+*.woff        binary
+*.woff2       binary
+*.pdf         binary
+*.ttf         binary
+*.otf         binary
+*.wasm        binary
+*.tgz binary

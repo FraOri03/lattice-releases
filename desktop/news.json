@@ -1,0 +1,25 @@
+{
+  "version": "0.47.13",
+  "en": [
+    "Lattice for macOS too: one program for Apple’s chips and Intel’s.",
+    "A new installer: one window, one button, no administrator.",
+    "A folder of your PC for each workspace: its text and code files are edited where they are.",
+    "Drive’s files are read from Google Drive’s folder on this PC, if you say so.",
+    "Work live with others in the program, as on the site.",
+    "Calls with voice, camera and screen.",
+    "AI on Lattice’s servers, for accounts that may use it.",
+    "ComfyUI starts by itself when you use it, and stops when you do not.",
+    "ChatGPT, Claude and Qwen, the apps, can work in your projects: a button for each, in Settings."
+  ],
+  "it": [
+    "Lattice anche per macOS: un solo programma per i chip Apple e Intel.",
+    "Un nuovo installer: una finestra, un bottone, nessun amministratore.",
+    "Una cartella del PC per ogni spazio di lavoro: i file di testo e codice si modificano dove sono.",
+    "I file di Drive si leggono dalla cartella di Google Drive su questo PC, se vuoi.",
+    "Lavori dal vivo con altri nel programma, come sul sito.",
+    "Chiamate con voce, fotocamera e schermo.",
+    "L’AI sui server di Lattice, per gli account che possono usarla.",
+    "ComfyUI si avvia da solo quando lo usi, e si ferma quando non serve.",
+    "ChatGPT, Claude e Qwen, le app, possono lavorare nei tuoi progetti: un bottone per ognuna, nelle Impostazioni."
+  ]
+}

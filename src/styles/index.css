@@ -1,0 +1,2487 @@
+@import 'tailwindcss';
+@import './dashboard.css';
+@import './look.css';
+
+/* ---------- design tokens ---------- */
+:root {
+  --bg: #1b1b1f;
+  --panel: #232327;
+  --panel2: #2c2c31;
+  --bord: #38383e;
+  --ink: #e8e8ea;
+  --muted: #97979f;
+  --accent: #0d99ff;
+  --accent-soft: rgba(13, 153, 255, 0.14);
+  /**
+   * Colour in words. A colour that fills or draws owes 3:1 (WCAG 2.2 1.4.11),
+   * one that writes owes 4.5:1 (1.4.3), and these editors write at 10-12 px. So
+   * the accent, red, green, amber and the four kinds each have an ink, and the
+   * `text-*` utilities use it: 4.5:1 on the panels and under a selected row's
+   * tint, in every palette (`textInk.test.ts`).
+   */
+  --accent-ink: #4db2ff;
+  --danger: #ff8a73;
+  --ok: #3cc27d;
+  --warn: #ffa629;
+  --kind-doc-ink: #4db2ff;
+  --kind-sheet-ink: #7ccf4a;
+  --kind-present-ink: #ff9a3d;
+  --kind-code-ink: #c49bff;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  /**
+   * The focus ring, in two tones (22.6).
+   *
+   * It used to borrow `--accent`, which measured 2.99:1 against the light
+   * panel — under WCAG 2.2 1.4.11's 3:1, by one hundredth. A near miss is
+   * the worst kind: it looks fine, so nobody fixes it, and it fails an
+   * audit on a number. And `:focus-visible` is defined globally, so every
+   * focusable control in the product inherited it.
+   *
+   * Two tones rather than one because a ring is drawn over many different
+   * backgrounds — panel, canvas, toolbar, field, board node, and the seven
+   * `CARD_COLORS` — and 3:1 has to hold against *each*. No single colour
+   * can: the card palette spans `#ffcd29` and `#9747ff`, so anything light
+   * enough for the purple is too light for the yellow. A ring whose halo is
+   * the opposite lightness always has one tone that clears 3:1, whatever it
+   * lands on, and the two contrast 10:1 with each other so the pair reads
+   * as one shape. `src/lib/a11y/focusRing.test.ts` measures every
+   * combination and fails if any drops below 3:1.
+   */
+  --focus-ring: #7cc4ff;
+  --focus-ring-halo: #0b0b0e;
+  /**
+   * The filled "this one" state — an active tool on a compact bar (36.28), the
+   * active artboard in its list (37.2) — and what is written on it.
+   *
+   * Figma fills it with its blue, #0d99ff — our `--accent` — under white:
+   * 2.99:1, and 2.99:1 against the light panel; the v3 frames use #0075ff
+   * under #e8e8ea, 3.44:1. A fill that carries 11 px text must give it 4.5:1
+   * (WCAG 2.2 1.4.3) and still stand 3:1 off the dark panel as a state (1.4.11):
+   * a narrow band of blues, and #0070d0 is in it — 4.97:1 for white, 4.97:1 on
+   * the light panel, 3.16:1 on the dark one. `boardToolbar.test.ts` measures
+   * the tool, `activeFill.test.ts` the text.
+   */
+  --active-fill: #0070d0;
+  --on-active-fill: #ffffff;
+  --tool-active: var(--active-fill);
+  --on-tool-active: var(--on-active-fill);
+  /**
+   * What marks a component (37.10): its main's name on the canvas, whose
+   * pasteboard is `--panel2`. Figma's #9747ff is 3.1:1 there, under 1.4.3's
+   * 4.5 for an 11 px name; these violets are its hue lightened or darkened to
+   * clear it in every palette (`componentColor.test.ts`).
+   */
+  --component: #a78bfa;
+  /**
+   * What is being edited on a creative canvas — the selection, anchors,
+   * handles, the Pen's next segment — in one blue, the selection colour of the
+   * vector editors. Not the text colour: that is a light grey in the dark
+   * theme and the artboard is white in every theme, so it vanished there.
+   * One value for every theme, because the paper it is drawn on is the same.
+   */
+  --edit-mark: #1473e6;
+  /* Photo develop's surround: the neutral grey a photograph is judged against, in every theme */
+  --develop-surround: #2b2b2d;
+  /**
+   * The Board's minimap (37.13), as minimap v15 draws it: cards as blocks on a
+   * darker ground, the selected one in the accent with its title strip, the
+   * connections with their arrows, the view a dashed frame. Every mark is
+   * there to be seen, so each stands 3:1 off the ground (WCAG 2.2 1.4.11,
+   * `minimapColors.test.ts`) — the frame's #5b5f69 cards are 2.75:1, and
+   * these are its grey lightened to clear it.
+   */
+  --minimap-frame: #141414;
+  --minimap-ground: #18191d;
+  --minimap-card: #63676f;
+  --minimap-edge: #9a9ea8;
+  --minimap-selected: #2091e7;
+  --minimap-selected-stroke: #8acdff;
+  --minimap-selected-bar: #b3e0ff;
+  --minimap-link: #52abef;
+  --minimap-view: #63b6f6;
+  /**
+   * Every kind of document has its colour (37.14): documents and notes blue,
+   * sheets green, presentations orange, code purple — in three uses.
+   * `--kind-*` is the accent inside its editor, drawn on the panels as the
+   * app's accent is, so it gives text 4.5:1 there. `--kind-*-on` fills the
+   * header's section button and the tab that is shown, under
+   * `--kind-on-text`; `--kind-*-off` fills a tab open in the background,
+   * under `--kind-*-off-text`.
+   *
+   * A fill that carries 11.5 px text gives it 4.5:1 (WCAG 2.2 1.4.3) and stands
+   * 3:1 off the strip it sits on, as a state (1.4.11). On the dark strip,
+   * `--panel2`, that is a band of lightness about 0.18 wide, and the frames'
+   * #0066e3, #4d9a00, #dd7200 and #6900cc each miss it — the purple by far,
+   * at 1.6:1 off the strip — so these are their hues moved into it. The off
+   * fills are the frames' own. `kindColors.test.ts` measures every one.
+   */
+  --kind-doc: #0d99ff;
+  --kind-sheet: #5fbf2a;
+  --kind-present: #ff9a3d;
+  --kind-code: #b37dff;
+  /**
+   * Forge's brand (the frames' `--lattice-brand-forge`): the mark in the
+   * frames' #9747ff, which stands 3:1 off the panels as a graphic (1.4.11);
+   * and the name written beside it, 12 px, in `-ink` — the same violets the
+   * code kind uses, 4.5:1 on both panels (1.4.3), because #9747ff is 3.5:1 on
+   * the dark one. `brandColors.test.ts` measures both in every palette.
+   */
+  --lattice-brand-forge: #9747ff;
+  --lattice-brand-forge-ink: #b37dff;
+  --lattice-brand-folio: #ff9a3d;
+  --lattice-brand-folio-ink: #ff9a3d;
+  --lattice-brand-flux: #ff8bcb;
+  --lattice-brand-flux-ink: #ff8bcb;
+  /* Trace's brand: the accent, for the mark and for its 12 px name beside it — 5.4:1 on the dark panel */
+  --lattice-brand-trace: var(--accent);
+  --kind-doc-on: #0072ea;
+  --kind-sheet-on: #3e8500;
+  --kind-present-on: #bb5b00;
+  --kind-code-on: #9f45f5;
+  --kind-on-text: #ffffff;
+  --kind-doc-off: #3d4a5b;
+  --kind-sheet-off: #3d5136;
+  --kind-present-off: #856f58;
+  --kind-code-off: #67527a;
+  --kind-doc-off-text: #dfdfdf;
+  --kind-sheet-off-text: #dfdfdf;
+  --kind-present-off-text: #ffffff;
+  --kind-code-off-text: #ffffff;
+  /*
+   * A tab group's colour (37.25): Chrome's nine, its dark-mode pastels. The
+   * chip's name is `--group-text` on its fill, 4.5:1; the fill, and the line
+   * under the group's tabs, stand 3:1 off the strip and the panels.
+   * `tabGroupColors.test.ts` measures every one in every palette.
+   */
+  --group-text: #202124;
+  --group-grey: #dadce0;
+  --group-blue: #8ab4f8;
+  --group-red: #f28b82;
+  --group-yellow: #fdd663;
+  --group-green: #81c995;
+  --group-pink: #ff8bcb;
+  --group-purple: #c58af9;
+  --group-cyan: #78d9ec;
+  --group-orange: #fcad70;
+}
+:root[data-theme='light'] {
+  --bg: #f4f4f6;
+  --panel: #ffffff;
+  --panel2: #f0f0f2;
+  --bord: #e2e2e6;
+  --ink: #1f1f24;
+  /* 5.3:1 on `--panel2`, where bars and headers write it at 10 px; #71717a was 4.25 */
+  --muted: #62626b;
+  --accent: #0d99ff;
+  --accent-soft: rgba(13, 153, 255, 0.1);
+  --accent-ink: #0062b8;
+  --danger: #bc2a10;
+  --ok: #0a7038;
+  --warn: #8a5200;
+  --kind-doc-ink: #0062b8;
+  --kind-sheet-ink: #2c6100;
+  --kind-present-ink: #924700;
+  --kind-code-ink: #7a2fd6;
+  --shadow: 0 2px 10px rgba(20, 20, 40, 0.08);
+  /* Dark blue on white: the light theme's half of the pair above. Still
+     recognisably the brand hue, and 10:1 against its own halo. */
+  --focus-ring: #0b3d91;
+  --focus-ring-halo: #ffffff;
+  --component: #7c3aed;
+  --minimap-frame: #f4f4f6;
+  --minimap-ground: #ffffff;
+  --minimap-card: #8e929b;
+  --minimap-edge: #6b7079;
+  --minimap-selected: #0070d0;
+  --minimap-selected-stroke: #0d99ff;
+  --minimap-selected-bar: #b3e0ff;
+  --minimap-link: #0070d0;
+  --minimap-view: #0070d0;
+  /* the light strip leaves room for the frames' blue and purple; green and
+     orange darkened for their white words, and the accents for 4.5:1 on white */
+  --kind-doc: #0070d0;
+  --kind-sheet: #3a7d00;
+  --kind-present: #b35a00;
+  --kind-code: #7a2fd6;
+  --lattice-brand-forge: #9747ff;
+  --lattice-brand-forge-ink: #7a2fd6;
+  --lattice-brand-folio: #9a4a00;
+  --lattice-brand-folio-ink: #9a4a00;
+  --lattice-brand-flux: #b80672;
+  --lattice-brand-flux-ink: #b80672;
+  /* the accent is 2.99:1 on the light panel, under what the name owes; the filled-state blue is 4.97:1 */
+  --lattice-brand-trace: var(--active-fill);
+  --kind-doc-on: #0066e3;
+  --kind-sheet-on: #3e8500;
+  --kind-present-on: #bb5b00;
+  --kind-code-on: #6900cc;
+  --kind-doc-off: #dbe7f8;
+  --kind-sheet-off: #dcebd0;
+  --kind-present-off: #f5e1cc;
+  --kind-code-off: #e7dcf7;
+  --kind-doc-off-text: #1f1f24;
+  --kind-sheet-off-text: #1f1f24;
+  --kind-present-off-text: #1f1f24;
+  --kind-code-off-text: #1f1f24;
+  /* the groups' colours dark enough for white names, as Chrome's light ones are
+     — its yellow and orange taken darker still, which white on them needs */
+  --group-text: #ffffff;
+  --group-grey: #5f6368;
+  --group-blue: #1967d2;
+  --group-red: #c5221f;
+  --group-yellow: #8f5e00;
+  --group-green: #137333;
+  --group-pink: #b80672;
+  --group-purple: #8430ce;
+  --group-cyan: #00737a;
+  --group-orange: #a84f00;
+}
+
+/* ---------- high contrast (14.3) ----------
+   Same hues, harder edges. Muted text is the reason this setting exists: at
+   #97979f on #1b1b1f it is 4.6:1, which passes AA for the 12px+ it is used at
+   and fails AAA everywhere — so contrast mode takes it to the ink it is a
+   quieter version of, and gives every border something to be seen against. */
+:root[data-contrast='high'] {
+  --muted: #c9c9d1;
+  --bord: #6a6a74;
+  --panel2: #34343a;
+  --accent: #4db2ff;
+  --accent-soft: rgba(77, 178, 255, 0.22);
+  --component: #c4b5fd;
+  --minimap-card: #7d818a;
+  --minimap-edge: #c0c4cc;
+  /* the harder strip leaves no lightness a white word and a 3:1 state share:
+     the shown tab is light, and its words dark */
+  --kind-doc: #66b8ff;
+  --kind-sheet: #7ccf4a;
+  --kind-present: #ffa95c;
+  --kind-code: #c49bff;
+  --lattice-brand-forge: #c49bff;
+  --lattice-brand-forge-ink: #c49bff;
+  --lattice-brand-folio: #ffa95c;
+  --lattice-brand-folio-ink: #ffa95c;
+  --lattice-brand-flux: #ff9fd4;
+  --lattice-brand-flux-ink: #ff9fd4;
+  --kind-doc-on: #66b8ff;
+  --kind-sheet-on: #7ccf4a;
+  --kind-present-on: #ffa95c;
+  --kind-code-on: #c49bff;
+  --kind-on-text: #0b0b0e;
+  --kind-doc-off-text: #ffffff;
+  --kind-sheet-off-text: #ffffff;
+}
+:root[data-contrast='high'][data-theme='light'] {
+  --muted: #3f3f46;
+  --bord: #9c9ca6;
+  --panel2: #e6e6ea;
+  --accent: #0060b0;
+  --accent-soft: rgba(0, 96, 176, 0.14);
+  --active-fill: #0060b0;
+  --component: #5b21b6;
+  --minimap-card: #6b6f78;
+  --minimap-edge: #4a4e57;
+  --minimap-selected: #0060b0;
+  --minimap-link: #0060b0;
+  --minimap-view: #0060b0;
+  --kind-doc: #0050b8;
+  --kind-sheet: #2f6a00;
+  --kind-present: #b35a00;
+  --kind-code: #5a00b0;
+  --lattice-brand-forge: #5a00b0;
+  --lattice-brand-forge-ink: #5a00b0;
+  --lattice-brand-folio: #9a4a00;
+  --lattice-brand-folio-ink: #9a4a00;
+  --lattice-brand-flux: #8f0056;
+  --lattice-brand-flux-ink: #8f0056;
+  --kind-doc-on: #0050b8;
+  --kind-sheet-on: #2f6a00;
+  --kind-present-on: #9a4a00;
+  --kind-code-on: #5a00b0;
+  /* the high-contrast block above is the dark one's too: its words put back */
+  --kind-on-text: #ffffff;
+  --kind-doc-off-text: #1f1f24;
+  --kind-sheet-off-text: #1f1f24;
+}
+/* The focus ring is the other half: it has to be visible on every surface.
+   The tokens are deliberately NOT overridden here — they already clear 3:1
+   against every surface in both themes, including the harder borders and
+   muted greys this mode introduces, so high contrast widens the ring and
+   inherits the colours rather than defining a third pair that could drift
+   below the default (22.6). */
+:root[data-contrast='high'] :focus-visible {
+  outline-width: 3px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-bord: var(--bord);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --text-color-accent: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-pitch: var(--kind-present-ink);
+}
+
+/* ---------- base ---------- */
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-bg text-ink;
+  /* UI size (14.3). `zoom` scales layout, so the app's fixed px sizes follow
+     it — a root font-size would not, because almost nothing here is sized in
+     rem. */
+  zoom: var(--ui-scale, 1);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bord);
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- shared controls ---------- */
+/* These live in @layer components (not unlayered) so per-instance Tailwind
+   utilities — e.g. `field w-28`, `icon-btn h-6 w-6` — can override the
+   @apply defaults. Unlayered rules beat the utilities layer at equal
+   specificity, which would otherwise pin every .field to w-full. */
+@layer components {
+  .field {
+    @apply w-full rounded-md border border-bord bg-panel2 px-2 py-1.5 text-[13px] text-ink outline-none;
+  }
+  /* a field 24 or 28 px high has no room for the padding: the feet of its letters were cut */
+  .field:is(.h-6, .h-7) {
+    padding-block: 0;
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+  .field:focus {
+    border-color: var(--accent);
+  }
+  /* `whitespace-nowrap` is load-bearing, not cosmetic: a .btn in a flex row
+     (the top bar is one) may shrink below its content, and a wrapping label
+     turns a 29px control into a 45px one that spills out of the 44px bar.
+     Nowrap also pins the flex item's automatic minimum size to the text
+     width, so the button stops shrinking instead of breaking its line. */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-bord bg-panel2 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-ink select-none;
+    min-height: 24px;
+  }
+  /* A checkbox's label is what is pressed, and 24 px is the least a target is
+     given (WCAG 2.2 2.5.8); at 11 px a line of text is 15. */
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
+    min-height: 24px;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+  }
+  .icon-btn {
+    @apply flex h-7 w-7 flex-none cursor-pointer items-center justify-center rounded-md text-muted;
+  }
+  .icon-btn:hover {
+    background: var(--panel2);
+    color: var(--ink);
+  }
+  /* The destructive one: revoking an invitation, dropping a grant. It reads
+     as an ordinary icon button until the pointer is on it, and then says
+     what it is — the same red the danger confirm uses, white glyph on top,
+     so "withdraw" and "copy the link" never look alike at the moment of the
+     click. Keyboard focus gets the same treatment: the cue cannot be one
+     that only a mouse can reach. */
+  .icon-btn-danger:hover,
+  .icon-btn-danger:focus-visible {
+    background: #f24822;
+    color: #ffffff;
+  }
+  .icon-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .icon-btn-danger:disabled:hover {
+    background: var(--panel2);
+    color: var(--muted);
+  }
+  .insp-h {
+    @apply mt-4 mb-1.5 text-[10px] font-semibold tracking-widest text-muted uppercase;
+  }
+
+  /* ---------- a panel's checkbox (37.5) ----------
+     The v3 and v4 frames draw a checkbox dark, in the panel's fill, where the
+     browser draws a white one: 13 px, 2 px corners, and when it is on the
+     "this one" blue with a white tick — the 4.97:1 pair of `--active-fill`,
+     not the frames' #0075ff. Its edge is the muted grey rather than the
+     frames' hairline: an unchecked box is the whole control, and WCAG 2.2
+     1.4.11 asks 3:1 of it against the field it sits in — #38383e on #232327
+     is 1.3:1, #97979f is 5.9:1. Mixed is a dash. */
+  .check {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    border: 1px solid var(--muted);
+    border-radius: 2px;
+    background: var(--panel);
+    cursor: inherit;
+  }
+  .check:checked,
+  .check:indeterminate {
+    border-color: var(--active-fill);
+    background: var(--active-fill);
+  }
+  .check:checked::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    background: var(--on-active-fill);
+    clip-path: polygon(14% 44%, 0 65%, 40% 98%, 100% 22%, 82% 6%, 38% 64%);
+  }
+  .check:indeterminate::before {
+    content: '';
+    width: 7px;
+    height: 2px;
+    background: var(--on-active-fill);
+    clip-path: none;
+  }
+
+  /* ---------- interface density (14.3) ----------
+     Compact tightens the shared primitives — the controls that repeat down
+     every panel and row — and stops there. It never touches the 24px target
+     floor: less padding, same reachability. */
+  :root[data-density='compact'] .field {
+    @apply px-2 py-1;
+  }
+  :root[data-density='compact'] .btn {
+    @apply px-2 py-1;
+  }
+  :root[data-density='compact'] .icon-btn {
+    @apply h-6 w-6;
+  }
+  :root[data-density='compact'] .insp-h {
+    @apply mt-2.5 mb-1;
+  }
+
+  /* ---------- toolbar primitives (Phase 11.1) ----------
+     The base is deliberately thin: layout, the interactive floor and the
+     state cues. Sizing and padding belong to the modifiers or to per-instance
+     utilities — the mistake `.tbtn` made was owning both, unlayered, so no
+     caller could ever override it. */
+  .toolbar-control {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    /* WCAG 2.2 SC 2.5.8 (AA) floor — no toolbar target goes below this */
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .toolbar-control:hover:not(:disabled) {
+    background: var(--panel2);
+    color: var(--ink);
+  }
+  .toolbar-control:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  /* compact strips (formatting bars) vs comfortable clusters (canvas tools) */
+  .toolbar-control--sm {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding-inline: 0.3125rem;
+    font-size: 12px;
+  }
+  .toolbar-control--md {
+    min-width: 2rem;
+    min-height: 2rem;
+    padding-inline: 0.375rem;
+  }
+  /* icon over label, for wide canvases where discovery matters */
+  .toolbar-control--icon-label {
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.375rem 0.75rem;
+  }
+  /* icon beside text, for compact bars */
+  .toolbar-control--icon-text {
+    flex-direction: row;
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+  }
+  /* …but a compact strip keeps the compact inset. The `px-2` these controls
+     used to carry never rendered (unlayered `.tbtn` beat it), so 5px is what
+     users actually see today, and widening them pushes the status line of the
+     slide toolbar onto a second row. */
+  .toolbar-control--sm.toolbar-control--icon-text {
+    padding-inline: 0.3125rem;
+  }
+  /* a native <select> wearing the toolbar skin */
+  .toolbar-control--select {
+    justify-content: flex-start;
+    width: auto;
+    background: transparent;
+    font-size: 12px;
+    outline: none;
+  }
+  .toolbar-control__label {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  /* Pressed state carries a SHAPE, not just a hue (WCAG 1.4.1): the underline
+     is what survives greyscale and most colour-vision differences.
+     The label and the underline both use `--ink`. `--accent` on `--accent-soft`
+     measures 3.84:1 in dark and 2.38:1 in light — under the 4.5:1 text owes
+     (WCAG 1.4.3) and, in light, under the 3:1 a state graphic owes (1.4.11).
+     The brand tint stays in the background wash; the indicator is the bar. */
+  .toolbar-control[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .toolbar-control[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    right: 22%;
+    bottom: 2px;
+    left: 22%;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  /* split control: one visual unit, two independent targets */
+  .toolbar-split {
+    display: inline-flex;
+    flex: none;
+    align-items: stretch;
+  }
+  .toolbar-split > .toolbar-control:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .toolbar-split > .toolbar-control:last-child {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    padding-inline: 0.25rem;
+  }
+  /* a family of tools on a compact bar (36.28, after Figma's): the tool as a
+     32 px icon button, and a chevron for the rest of the family. The chevron
+     is 24 px, not Figma's 16: the floor every target keeps (2.5.8). */
+  .toolbar-family {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+  .toolbar-control--tool {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+  }
+  .toolbar-family__chevron {
+    width: 1.5rem;
+    height: 2rem;
+    padding: 0;
+  }
+  /* a family drawn without its chevron opens by holding the button: the
+     corner mark a grouped tool carries in every vector editor says so */
+  .toolbar-family__corner {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-bottom: 4px solid currentColor;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  /* The active tool is filled, as Figma fills it. The fill is the shape the
+     state needs (WCAG 1.4.1) — a solid square where the other tools have
+     none, which survives greyscale — so the underline the pressed state draws
+     elsewhere would only be a second cue on a 32 px button. */
+  .toolbar-control--tool[aria-pressed='true'],
+  .toolbar-control--tool[aria-pressed='true']:hover:not(:disabled) {
+    background: var(--tool-active);
+    color: var(--on-tool-active);
+  }
+  .toolbar-control--tool[aria-pressed='true']::after {
+    content: none;
+  }
+
+  /* The four-mode bar (the frames' "Lattice Toolbar"): the active tool takes
+     the mode's colour. White on the document, AI and Motion fills is under 3:1,
+     so each is the repo's own variant that carries it: the `-on` fills of the
+     kinds (4.5:1 under white), and Motion's pink under dark ink
+     (`toolbarModeColors.test.ts`). The board is the bar as it was. */
+  [data-bar-mode='document'] {
+    --tool-active: var(--kind-present-on);
+    --on-tool-active: var(--kind-on-text);
+  }
+  [data-bar-mode='ai'] {
+    --tool-active: var(--kind-sheet-on);
+    --on-tool-active: var(--kind-on-text);
+  }
+  [data-bar-mode='motion'] {
+    --tool-active: var(--group-pink);
+    --on-tool-active: var(--group-text);
+  }
+  [data-bar-mode] .toolbar-control--tool {
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  /* A tool the product does not have yet is on the bar, drawn and off. */
+  .toolbar-control[data-soon] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* The tools of the mode in force change in place: the width runs between
+     the two sets, and the new ones come in from the side the mode is on. The
+     group clips only while it moves, so a menu opened from it is not cut. */
+  .toolbar-morph {
+    transition: width 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .toolbar-morph[data-moving] {
+    overflow: hidden;
+  }
+  .toolbar-morph__in {
+    animation: toolbar-morph-in 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  @keyframes toolbar-morph-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--morph-dx, 8px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* `.tbtn` lived here. Its last three call sites — the rich-text bubble and
+     block menus, and the slide element inspector — moved onto the primitives
+     above in 12.4/12.5, which is what issue #48 asked for: names behind the
+     glyphs, `aria-pressed`, and a pressed state that is a shape and not only
+     `--accent` on `--accent-soft` (3.84:1 in dark, 2.38:1 in light — under
+     what WCAG 1.4.1 and 1.4.11 ask of it).
+
+     A second, UNLAYERED copy of the same rules sat further down this file and
+     was never removed when the class was moved into the layer, so the
+     per-instance utilities that move was supposed to unblock were still
+     losing to it. Both are gone. */
+
+  /* ---------- shell panels, undocked (Phase 12.2) ----------
+     Below the Compact tier the sidebar and the inspector leave the flex row
+     and overlay the content instead, so the canvas keeps the whole width.
+     Which tier that is stays in JS (`panelsAreDocked`); these rules only
+     describe what an undocked panel looks like, so there is no `min-width`
+     here to disagree with it. */
+  .side-panel-drawer {
+    position: absolute;
+    inset-block: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    max-width: 85vw;
+    background: var(--panel);
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.45);
+  }
+  .side-panel-drawer[data-side='left'] {
+    left: 0;
+    border-right: 1px solid var(--bord);
+    animation: drawer-in-left 160ms ease-out;
+  }
+  .side-panel-drawer[data-side='right'] {
+    right: 0;
+    border-left: 1px solid var(--bord);
+    animation: drawer-in-right 160ms ease-out;
+  }
+  /* used only by `chrome="none"` panels, where the children own the box and
+     the way out has nowhere to sit but over them */
+  .side-panel-drawer-close {
+    position: absolute;
+    top: 0.5rem;
+    z-index: 10;
+  }
+  .side-panel-drawer[data-side='left'] > .side-panel-drawer-close {
+    right: 0.5rem;
+  }
+  .side-panel-drawer[data-side='right'] > .side-panel-drawer-close {
+    left: 0.5rem;
+  }
+  .side-panel-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgb(0 0 0 / 0.4);
+    animation: fade-in 160ms ease-out;
+  }
+  /* what a closed drawer leaves behind: its own opener, on the edge it will
+     come out of */
+  .side-panel-handle {
+    position: absolute;
+    top: 50%;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* WCAG 2.2 SC 2.5.8 (AA) floor, same as the toolbar primitive */
+    min-width: 1.5rem;
+    min-height: 3rem;
+    transform: translateY(-50%);
+    border: 1px solid var(--bord);
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .side-panel-handle:hover {
+    background: var(--panel2);
+    color: var(--ink);
+  }
+  .side-panel-handle[data-side='left'] {
+    left: 0;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+  }
+  .side-panel-handle[data-side='right'] {
+    right: 0;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+  }
+}
+
+/* ---------- cards on the canvas ---------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--panel);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+}
+.react-flow__node.selected .card {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  min-height: 30px;
+  border-bottom: 1px solid var(--bord);
+  background: var(--panel2);
+  color: var(--muted);
+  cursor: grab;
+}
+.card-header:active {
+  cursor: grabbing;
+}
+.card-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  flex: none;
+}
+.card-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+/* 36.27: a picture without its frame — no border, no title bar, only the picture */
+.card.card-frameless {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  cursor: grab;
+}
+.card-floating-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--bord);
+}
+.card-caption {
+  flex: none;
+  padding: 4px 10px 6px;
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* what is transparent in a picture, shown as a checker (36.27) */
+.media-checker {
+  background-color: #ffffff;
+  background-image: linear-gradient(45deg, #e6e6e6 25%, transparent 25%), linear-gradient(-45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e6e6e6 75%), linear-gradient(-45deg, transparent 75%, #e6e6e6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* connection handles: subtle until you hover the card */
+.react-flow__handle.card-handle {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.react-flow__node:hover .card-handle,
+.react-flow__node.selected .card-handle {
+  opacity: 1;
+}
+
+.react-flow__edge-text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.react-flow__edge-textbg {
+  fill: var(--bg);
+}
+
+/* ---------- board zoom controls ---------- */
+/*
+ * Every React Flow panel shares z-index 5, so the last one in the DOM wins.
+ * The bottom edge already belongs to the full-width CanvasToolbar and to
+ * BoardAddMenu, which painted over the lower half of the default
+ * bottom-left control column and left "Fit view" / "Toggle interactivity"
+ * unclickable. The controls now sit bottom-right, lifted above the minimap.
+ *
+ * Colours come from the app tokens rather than React Flow's generic greys,
+ * so hover/disabled contrast follows the active theme (its own dark palette
+ * only applies under .react-flow.dark, which drifts from ours).
+ */
+.react-flow__controls {
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--panel2);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-color-hover: var(--accent);
+  --xy-controls-button-border-color: var(--bord);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+/* The Board's corner (37.13) is its own: the zoom bar stacked over the
+   minimap in one bottom-right panel (BoardMinimap.tsx). These React Flow
+   controls are the workflow graph's. */
+
+/* ---------- the Board's minimap (37.13) ---------- */
+.board-minimap {
+  background: var(--minimap-frame);
+}
+.board-minimap .mm-ground {
+  fill: var(--minimap-ground);
+}
+.board-minimap .mm-card {
+  fill: var(--minimap-card);
+}
+.board-minimap .mm-card-selected {
+  fill: var(--minimap-selected);
+  stroke: var(--minimap-selected-stroke);
+  stroke-width: 1px;
+}
+.board-minimap .mm-card-bar {
+  fill: var(--minimap-selected-bar);
+}
+.board-minimap .mm-link {
+  fill: none;
+  stroke: var(--minimap-edge);
+  stroke-width: 1.1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.board-minimap .mm-link-selected {
+  stroke: var(--minimap-link);
+}
+.board-minimap .mm-arrow {
+  fill: none;
+  stroke: var(--minimap-edge);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.board-minimap .mm-arrow-selected {
+  stroke: var(--minimap-link);
+}
+.board-minimap .mm-view {
+  fill: none;
+  stroke: var(--minimap-view);
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
+}
+
+/* ---------- the bottom bar and the minimap cannot share a column (22.9) ----------
+   Centred while there is room, and then moved left rather than folded: the
+   panel spans the pane, and the space on either side of the bar starts from the
+   minimap's column. Only the left one gives way. `useToolbarOverflow` folds the
+   bar against the same numbers — `lib/layout/boardChrome`, whose test fails if
+   the two drift apart.
+
+   Scoped to a board that actually has a minimap: without one there is
+   nothing to clear and the bar keeps React Flow's own centring. */
+.react-flow:has(.board-minimap) .react-flow__panel.bottom.center {
+  right: 0;
+  left: 0;
+  display: flex;
+  pointer-events: none;
+  transform: none;
+}
+.react-flow:has(.board-minimap) .react-flow__panel.bottom.center > * {
+  flex: none;
+  pointer-events: auto;
+}
+.react-flow:has(.board-minimap) .react-flow__panel.bottom.center::before {
+  flex: 1 1 212px;
+  content: '';
+}
+.react-flow:has(.board-minimap) .react-flow__panel.bottom.center::after {
+  flex: 1 0 212px;
+  content: '';
+}
+
+/* In a pane too narrow for the map the bar reaches the corner: it sits above React Flow's credit there. */
+.react-flow:not(:has(.board-minimap)) .react-flow__panel.bottom.center {
+  margin-bottom: 30px;
+}
+
+/* ---------- the Hand tool (36.28) ----------
+   Hand moves the view from anywhere, over cards too. The cards, their
+   connections and a multiple selection's frame stop taking the pointer, so a
+   drag that starts on one reaches the pane under it, which React Flow already
+   pans; nothing is selected, dragged or edited. The keyboard path — Tab to a
+   card, the arrows, Enter — is untouched.
+
+   Unlayered and one class deeper than React Flow's own rules
+   (`.react-flow__node.draggable`, `.react-flow__handle.connectionindicator`),
+   which are unlayered too and would otherwise win — and `!important`,
+   because React Flow also writes `pointer-events: all` into every node's
+   inline style, which no selector outranks. */
+.board-hand .react-flow .react-flow__node,
+.board-hand .react-flow .react-flow__node *,
+.board-hand .react-flow .react-flow__edge,
+.board-hand .react-flow .react-flow__edge *,
+.board-hand .react-flow .react-flow__nodesselection-rect {
+  pointer-events: none !important;
+}
+.board-hand .react-flow .react-flow__pane {
+  cursor: grab;
+}
+.board-hand .react-flow .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+/* ---------- markdown ---------- */
+.md {
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: break-word;
+}
+.md > *:first-child {
+  margin-top: 0;
+}
+.md h1 {
+  font-size: 1.35em;
+  font-weight: 700;
+  margin: 0.8em 0 0.4em;
+}
+.md h2 {
+  font-size: 1.15em;
+  font-weight: 700;
+  margin: 0.8em 0 0.35em;
+}
+.md h3,
+.md h4 {
+  font-size: 1em;
+  font-weight: 600;
+  margin: 0.7em 0 0.3em;
+}
+.md p {
+  margin: 0.35em 0;
+}
+.md ul,
+.md ol {
+  margin: 0.35em 0;
+  padding-left: 1.4em;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md li {
+  margin: 0.15em 0;
+}
+.md li.task {
+  list-style: none;
+  margin-left: -1.2em;
+}
+.md li.task input {
+  accent-color: var(--accent);
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+/* pipe tables in a note's Preview (#808) */
+.md table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.5em 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.md th,
+.md td {
+  border: 1px solid var(--bord);
+  padding: 0.25em 0.6em;
+  text-align: left;
+  vertical-align: top;
+}
+.md th {
+  background: var(--panel2);
+  font-weight: 600;
+}
+.md blockquote {
+  margin: 0.5em 0;
+  padding: 0.1em 0.9em;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+  color: var(--muted);
+}
+.md code {
+  background: var(--panel2);
+  border: 1px solid var(--bord);
+  border-radius: 4px;
+  padding: 0.08em 0.35em;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.92em;
+}
+.md pre {
+  background: var(--panel2);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0.5em 0;
+  overflow-x: auto;
+}
+.md pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+.md a {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.md a:hover {
+  text-decoration: underline;
+}
+.md a.wikilink {
+  cursor: pointer;
+  border-bottom: 1px dashed var(--accent);
+}
+.md img {
+  max-width: 100%;
+  border-radius: 6px;
+  margin: 0.4em 0;
+}
+.md hr {
+  border: none;
+  border-top: 1px solid var(--bord);
+  margin: 0.8em 0;
+}
+
+/* ---------- rich document editor (Tiptap) ---------- */
+.richdoc .ProseMirror {
+  outline: none;
+  min-height: 100%;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: break-word;
+}
+.richdoc-full .ProseMirror {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 32px 40vh;
+  font-size: 14px;
+}
+.richdoc-mini .ProseMirror {
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+
+/*
+ * Paged mode: one continuous white sheet of page WIDTH on a grey backdrop,
+ * with the margins as padding and dashed page-break lines every printable
+ * height. A contenteditable cannot be reflowed into separate DOM pages
+ * live, so this is the honest on-screen indicator — the real pagination is
+ * done by the print/PDF engine via the @page rule (see lib/richdoc/
+ * pageSetup). Geometry comes from the --page-* custom properties the editor
+ * sets inline.
+ */
+.richdoc-paged {
+  background: var(--panel2);
+  padding: 24px 0 40vh;
+}
+.richdoc-paged .ProseMirror {
+  max-width: none;
+  width: var(--page-w);
+  /* always at least one full page tall, so an empty or short document
+     still reads as a portrait sheet rather than collapsing to its content */
+  min-height: var(--page-h);
+  margin: 0 auto;
+  box-sizing: border-box;
+  /* left/right margins as padding; the page-break lines add the vertical
+     rhythm, so top/bottom padding matches one page margin */
+  padding: var(--page-margin);
+  font-size: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--bord);
+  border-radius: 2px;
+  /* dashed rule at every page boundary: a 1px line at the end of each
+     printable-height band, starting below the top margin */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--page-content-h) - 1px),
+    var(--bord) calc(var(--page-content-h) - 1px),
+    var(--bord) var(--page-content-h)
+  );
+  background-position: left var(--page-margin);
+  background-repeat: repeat-y;
+  background-size: 100% var(--page-content-h);
+}
+/* keep blocks whole across a page break on screen, mirroring print */
+.richdoc-paged .ProseMirror table,
+.richdoc-paged .ProseMirror img,
+.richdoc-paged .ProseMirror pre,
+.richdoc-paged .ProseMirror blockquote,
+.richdoc-paged .ProseMirror .callout {
+  break-inside: avoid;
+}
+.richdoc .ProseMirror > * + * {
+  margin-top: 0.45em;
+}
+.richdoc .ProseMirror h1 {
+  font-size: 1.7em;
+  font-weight: 700;
+  margin-top: 1em;
+}
+.richdoc .ProseMirror h2 {
+  font-size: 1.35em;
+  font-weight: 700;
+  margin-top: 0.9em;
+}
+.richdoc .ProseMirror h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  margin-top: 0.8em;
+}
+.richdoc .ProseMirror h4,
+.richdoc .ProseMirror h5,
+.richdoc .ProseMirror h6 {
+  font-size: 1em;
+  font-weight: 600;
+  margin-top: 0.7em;
+}
+.richdoc .ProseMirror ul,
+.richdoc .ProseMirror ol {
+  padding-left: 1.5em;
+}
+.richdoc .ProseMirror ul {
+  list-style: disc;
+}
+.richdoc .ProseMirror ol {
+  list-style: decimal;
+}
+.richdoc .ProseMirror li + li {
+  margin-top: 0.15em;
+}
+.richdoc .ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+.richdoc .ProseMirror ul[data-type='taskList'] li {
+  display: flex;
+  gap: 8px;
+}
+.richdoc .ProseMirror ul[data-type='taskList'] li > label {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* 24 px to press, the box where it was */
+  margin: 0 -6px 0 -5px;
+  cursor: pointer;
+  user-select: none;
+}
+.richdoc .ProseMirror ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+.richdoc .ProseMirror ul[data-type='taskList'] input {
+  accent-color: var(--accent);
+}
+.richdoc .ProseMirror li[data-checked='true'] > div {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.richdoc .ProseMirror blockquote {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+  padding: 0.15em 0.9em;
+  color: var(--muted);
+}
+.richdoc .ProseMirror code {
+  background: var(--panel2);
+  border: 1px solid var(--bord);
+  border-radius: 4px;
+  padding: 0.08em 0.35em;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9em;
+}
+.richdoc .ProseMirror pre {
+  background: var(--panel2);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9em;
+}
+.richdoc .ProseMirror pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+.richdoc .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--bord);
+  margin: 1.2em 0;
+}
+.richdoc .ProseMirror a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  cursor: pointer;
+}
+.richdoc .ProseMirror img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+.richdoc .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.6em 0;
+  font-size: 0.95em;
+}
+.richdoc .ProseMirror th,
+.richdoc .ProseMirror td {
+  border: 1px solid var(--bord);
+  padding: 5px 10px;
+  vertical-align: top;
+  min-width: 3em;
+  position: relative;
+}
+.richdoc .ProseMirror th {
+  background: var(--panel2);
+  font-weight: 600;
+  text-align: left;
+}
+.richdoc .ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+.richdoc .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+.richdoc .ProseMirror .wikilink {
+  color: var(--accent-ink);
+  border-bottom: 1px dashed var(--accent);
+  cursor: pointer;
+  padding: 0 1px;
+}
+/* 33.18 - as .sheet-cell.is-active: the ring/halo pair, halo inside. This is
+   the whole of the selection feedback for an image or an embed. */
+.richdoc .ProseMirror .ProseMirror-selectednode {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 2px var(--focus-ring-halo);
+  border-radius: 6px;
+}
+
+/* callouts */
+.richdoc .ProseMirror .callout,
+.md .callout {
+  border: 1px solid var(--bord);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin: 0.5em 0;
+  background: var(--panel2);
+}
+.richdoc .ProseMirror .callout-warning {
+  border-left-color: #ffa629;
+}
+.richdoc .ProseMirror .callout-danger {
+  border-left-color: #f24822;
+}
+.richdoc .ProseMirror .callout-success {
+  border-left-color: #14ae5c;
+}
+
+/* asset embed blocks */
+.asset-embed-block {
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  margin: 0.6em 0;
+  overflow: hidden;
+  background: var(--panel);
+}
+.asset-embed-block.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.asset-embed-block .embed-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bord);
+  background: var(--panel2);
+  color: var(--muted);
+  cursor: grab;
+  font-size: 11px;
+}
+.asset-embed-block .embed-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* toolbar + menus */
+.doc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bord);
+  background: var(--panel);
+}
+/* categorised spreadsheet toolbar: labelled clusters that wrap to width */
+.sheet-toolbar {
+  gap: 0;
+  align-items: stretch;
+  row-gap: 4px;
+  /* groups wrap to width; if a single group is wider than a very narrow
+     pane, scroll rather than clip so every control stays reachable */
+  overflow-x: auto;
+}
+.tb-group {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0 7px;
+  border-right: 1px solid var(--bord);
+}
+.tb-group:last-of-type {
+  border-right: none;
+}
+.tb-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.tb-cat {
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1;
+}
+.bubble-menu,
+.block-menu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.slash-menu {
+  width: 260px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+}
+.slash-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 7px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+.slash-item.is-active {
+  background: var(--panel2);
+}
+.slash-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: var(--panel2);
+  font-size: 11px;
+  color: var(--muted);
+}
+.slash-empty {
+  padding: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- spreadsheet workspace ---------- */
+.sheet-scroll {
+  height: 100%;
+  overflow: auto;
+  outline: none;
+  background: var(--panel);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  background: var(--panel2);
+  border-right: 1px solid var(--bord);
+  border-bottom: 1px solid var(--bord);
+  cursor: pointer;
+}
+.sheet-hdr-strip-x,
+.sheet-hdr-strip-y {
+  position: sticky;
+  z-index: 20;
+  background: var(--panel2);
+}
+.sheet-hdr-strip-x {
+  top: 0;
+}
+.sheet-hdr-strip-y {
+  left: 0;
+}
+.sheet-hdr {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel2);
+  border-right: 1px solid var(--bord);
+  border-bottom: 1px solid var(--bord);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  overflow: hidden;
+}
+.sheet-hdr.is-hl {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.sheet-rz-x {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 5;
+}
+.sheet-rz-y {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 7px;
+  width: 100%;
+  cursor: row-resize;
+  z-index: 5;
+}
+.sheet-cells {
+  position: relative;
+}
+.sheet-cell {
+  position: absolute;
+  padding: 2px 5px;
+  border-right: 1px solid var(--bord);
+  border-bottom: 1px solid var(--bord);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: cell;
+}
+.sheet-cell.is-sel {
+  box-shadow: inset 0 0 0 100px var(--accent-soft);
+}
+/* 33.18 - selection is a UI-component state boundary under WCAG 1.4.11 too,
+   so it needs the measured ring/halo pair 22.6 introduced, not the bare
+   accent (2.99:1 on the light panel). It must still read as a different mark
+   from focus: focus puts its halo *outside* the ring, selection puts it
+   *inside*. A cell that is both focused and selected then shows two rings
+   rather than one thicker one. */
+.sheet-cell.is-active {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--focus-ring-halo);
+  z-index: 2;
+}
+/* The range fill is the same property, so the active cell inside a selection
+   has to name both rather than lose one. */
+.sheet-cell.is-sel.is-active {
+  box-shadow:
+    inset 0 0 0 4px var(--focus-ring-halo),
+    inset 0 0 0 100px var(--accent-soft);
+}
+.sheet-cell.is-err {
+  color: var(--danger);
+  font-weight: 600;
+  text-align: center;
+}
+.sheet-cell-input {
+  position: absolute;
+  z-index: 10;
+  padding: 2px 5px;
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  box-shadow: var(--shadow);
+}
+/* fill handle: the small square at the selection's bottom-right corner */
+.sheet-fill-handle {
+  position: absolute;
+  z-index: 3;
+  background: var(--accent);
+  border: 1px solid var(--panel);
+  border-radius: 1px;
+  cursor: crosshair;
+}
+/* dashed outline previewing where a fill drag will land */
+.sheet-fill-preview {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+.sheet-tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.sheet-tab:hover {
+  color: var(--ink);
+}
+.sheet-tab.is-active {
+  background: var(--panel);
+  border-color: var(--bord);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* mini grid on board cards + compact preview table */
+.sheet-mini {
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-mini th,
+.sheet-mini td {
+  border: 1px solid var(--bord);
+  padding: 1px 5px;
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sheet-mini thead th,
+.sheet-mini tbody th {
+  background: var(--panel2);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 9.5px;
+  text-align: center;
+  min-width: 26px;
+}
+
+/* ---------- accessibility (Phase 7) ---------- */
+/* Visible keyboard focus everywhere, without fighting mouse users.
+
+   The `box-shadow` is the halo, and the geometry is deliberate: the outline
+   sits from +1px to +3px (offset 1, width 2) and the shadow's 4px spread
+   covers 0 to +4px underneath it, so the halo shows as a 1px line on BOTH
+   sides of the ring. Whatever the ring lands on — a white panel, a yellow
+   card, the dark canvas — one of the two tones clears 3:1 against it, and
+   the other makes the pair unmistakable (22.6). */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px var(--focus-ring-halo);
+}
+/* A region is given focus so that the next Tab starts from it, and there is
+   nothing to press on it: no ring around half the window. */
+:is(main, [role='main'], [id='workspace-main'], [role='dialog']):focus-visible {
+  outline: none;
+  border-radius: revert-layer;
+  box-shadow: revert-layer;
+}
+/* A field's `:focus` border-colour change is what a MOUSE user sees; a
+   keyboard user gets the measured ring like every other control, which is
+   what "identifiable as the same affordance across all surfaces" means. The
+   border change stays underneath it. */
+.field:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--focus-ring-halo);
+}
+/* board card keyboard focus (A11Y-1): a clear, persistent ring on the
+   focused node, matched to the card radius so it reads as "this card". */
+.react-flow__node:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 5px var(--focus-ring-halo);
+}
+/* ---------- UI size stops at the canvas (14.3) ----------
+   The board is not chrome: it has its own zoom control, and its pointer math
+   compares clientX against the container's rect while its transform is in
+   unzoomed CSS px — an ancestor zoom would put those two in different units
+   and drift every drag. Undoing the zoom here keeps the canvas exactly as it
+   is today whatever the interface size, which is also the right product
+   answer: "UI size" scales the interface, and the board scales itself. */
+.react-flow {
+  zoom: calc(1 / var(--ui-scale, 1));
+}
+
+/* the source card while a keyboard link is being drawn */
+.react-flow__node.is-link-source {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    /* Stagger may delay MOTION, never CONTENT (13.5 §7). `.anim-rise` fills
+       `both` and starts at `opacity: 0`, so a collapsed duration alone leaves
+       the eighth card invisible for its 8 x 55ms delay — present, laid out and
+       unreadable. Zeroing the delay is what makes "immediately" true. */
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+/* The same collapse, asked for inside the app (14.3). The media query above
+   still covers the OS setting; this covers the preference, because someone can
+   want a calm app on a system they left alone. There is no rule the other way:
+   an OS that asked for less motion is not overruled here. */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* ---------- toasts ---------- */
+.toast-in {
+  animation: toast-in 0.18s ease-out;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- presence (Phase 7) ---------- */
+.peer-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  transition: transform 0.08s linear;
+}
+.peer-cursor-name {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.peer-selection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  border: 1.5px solid;
+  border-radius: 11px;
+  transition: transform 0.08s linear;
+}
+.peer-selection-name {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  padding: 0 5px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* comment pins on the canvas */
+.comment-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--panel);
+  border-radius: 50% 50% 50% 4px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.comment-pin.is-resolved {
+  opacity: 0.55;
+}
+.comment-pin.is-focused {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.comment-pin:hover {
+  transform: scale(1.15);
+}
+
+/* comment count badge on card headers */
+.card-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+/* ---------- code workspace ---------- */
+.code-tab {
+  display: flex;
+  /* the strip scrolls (`overflow-x-auto`); without this the tabs shrink to fit
+     instead, so a sixth open file silently squeezes the other five into
+     unreadable slivers rather than moving off the end of a scrollable strip */
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 11px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.code-tab:hover {
+  color: var(--ink);
+}
+.code-tab.is-active {
+  background: var(--panel);
+  border-color: var(--bord);
+  color: var(--ink);
+}
+
+/* ---------- a tab of a kind of document (37.14) ----------
+   The tab that is shown is filled with its kind's colour, its words white;
+   one open in the background is the same hue, dark and muted. `aria-selected`
+   says which is which as well — the colour is never the only cue. A file of
+   the project (an asset) has no kind, and keeps the strip's own look. */
+.code-tab[data-kind] {
+  background: var(--tab-off);
+  color: var(--tab-off-text);
+}
+.code-tab[data-kind]:hover {
+  color: var(--tab-off-text);
+}
+.code-tab[data-kind].is-active {
+  background: var(--tab-on);
+  border-color: var(--bord);
+  color: var(--kind-on-text);
+}
+.code-tab[data-kind] .icon-btn {
+  color: inherit;
+}
+.code-tab[data-kind] .icon-btn:hover {
+  background: rgba(127, 127, 127, 0.28);
+  color: inherit;
+}
+.code-tab[data-kind='doc'] {
+  --tab-on: var(--kind-doc-on);
+  --tab-off: var(--kind-doc-off);
+  --tab-off-text: var(--kind-doc-off-text);
+}
+.code-tab[data-kind='sheet'] {
+  --tab-on: var(--kind-sheet-on);
+  --tab-off: var(--kind-sheet-off);
+  --tab-off-text: var(--kind-sheet-off-text);
+}
+.code-tab[data-kind='present'] {
+  --tab-on: var(--kind-present-on);
+  --tab-off: var(--kind-present-off);
+  --tab-off-text: var(--kind-present-off-text);
+}
+.code-tab[data-kind='code'] {
+  --tab-on: var(--kind-code-on);
+  --tab-off: var(--kind-code-off);
+  --tab-off-text: var(--kind-code-off-text);
+}
+
+/* ---------- tab groups (37.25) ----------
+   As Chrome draws them: the group's chip before its tabs, filled with its
+   colour, and a line of that colour under them; collapsed, the chip alone.
+   `aria-expanded` on the chip says which, as well as what is shown. The line
+   is a shadow, not a border, so a group adds nothing to the strip's height. */
+[data-group-color='grey'] { --tab-group: var(--group-grey); }
+[data-group-color='blue'] { --tab-group: var(--group-blue); }
+[data-group-color='red'] { --tab-group: var(--group-red); }
+[data-group-color='yellow'] { --tab-group: var(--group-yellow); }
+[data-group-color='green'] { --tab-group: var(--group-green); }
+[data-group-color='pink'] { --tab-group: var(--group-pink); }
+[data-group-color='purple'] { --tab-group: var(--group-purple); }
+[data-group-color='cyan'] { --tab-group: var(--group-cyan); }
+[data-group-color='orange'] { --tab-group: var(--group-orange); }
+.tab-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  gap: 2px;
+  box-shadow: inset 0 -2px 0 var(--tab-group);
+}
+.tab-group-chip,
+.tab-group-name {
+  flex: none;
+  min-width: 24px;
+  min-height: 24px;
+  max-width: 10rem;
+  margin: 0 2px 2px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab-group-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--tab-group);
+  color: var(--group-text);
+  cursor: pointer;
+}
+.tab-group-name {
+  width: 8rem;
+  border: 2px solid var(--tab-group);
+  background: var(--panel);
+  color: var(--ink);
+}
+.tab-group-swatch {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tab-group);
+}
+/* where a dragged tab or group would land: a line on that side, in ink, which
+   reads on every kind's fill where the accent would not on a document's blue */
+.code-tab[data-drop='before'],
+.tab-group-chip[data-drop='before'] {
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+.code-tab[data-drop='after'],
+.tab-group-chip[data-drop='after'] {
+  box-shadow: inset -2px 0 0 var(--ink);
+}
+.tab-group[data-drop='before'] {
+  box-shadow: inset 0 -2px 0 var(--tab-group), inset 2px 0 0 var(--ink);
+}
+.tab-group[data-drop='after'] {
+  box-shadow: inset 0 -2px 0 var(--tab-group), inset -2px 0 0 var(--ink);
+}
+.tab-drop-end {
+  flex: none;
+  align-self: stretch;
+  width: 2px;
+  margin: 0 -1px;
+  background: var(--ink);
+}
+
+/* ---------- a bar that scrolls sideways says so ----------
+   Its end fades while there is more past it, so a control cut in half reads as
+   "scroll", not as broken. Driven by the scroll itself: with nothing to scroll
+   there is no timeline and no fade, and a browser without one shows no fade. */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@supports (animation-timeline: scroll(self inline)) {
+  .scroll-edges {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    animation: scroll-edges linear;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes scroll-edges {
+  0% { --fade-start: 0px; --fade-end: 24px; }
+  10%, 90% { --fade-start: 24px; --fade-end: 24px; }
+  100% { --fade-start: 24px; --fade-end: 0px; }
+}
+
+/* React Flow's credit, in the text colour the rest of the canvas uses */
+.react-flow__attribution {
+  background: var(--panel);
+}
+
+.react-flow .react-flow__attribution a {
+  display: inline-block;
+  padding: 6px 4px;
+  color: var(--muted);
+}
+/* ---------- inside an editor, its kind is the accent (37.14) ----------
+   A sheet's selected cell and its headers, a presentation's selected slide and
+   pressed tools, code's: everything the accent draws there takes the kind's
+   colour. `display: contents` wrappers in SectionViews carry the attribute, so
+   the layout is the one it was. */
+[data-kind-accent='doc'] {
+  --accent: var(--kind-doc);
+  --accent-ink: var(--kind-doc-ink);
+  --accent-soft: color-mix(in srgb, var(--kind-doc) 16%, transparent);
+}
+[data-kind-accent='sheet'] {
+  --accent: var(--kind-sheet);
+  --accent-ink: var(--kind-sheet-ink);
+  --accent-soft: color-mix(in srgb, var(--kind-sheet) 16%, transparent);
+}
+[data-kind-accent='present'] {
+  --accent: var(--kind-present);
+  --accent-ink: var(--kind-present-ink);
+  --accent-soft: color-mix(in srgb, var(--kind-present) 16%, transparent);
+}
+[data-kind-accent='code'] {
+  --accent: var(--kind-code);
+  --accent-ink: var(--kind-code-ink);
+  --accent-soft: color-mix(in srgb, var(--kind-code) 16%, transparent);
+}
+
+/* ---------- collaboration carets (Tiptap/Yjs, Phase 8) ---------- */
+.collaboration-carets__caret {
+  position: relative;
+  margin-left: -1px;
+  margin-right: -1px;
+  border-left: 1px solid;
+  border-right: 1px solid;
+  word-break: normal;
+  pointer-events: none;
+}
+.collaboration-carets__label {
+  position: absolute;
+  top: -1.35em;
+  left: -1px;
+  padding: 1px 5px;
+  border-radius: 4px 4px 4px 0;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collaboration-carets__caret {
+    transition: left 80ms ease-out;
+  }
+}
+
+/* remote selection highlight (@tiptap/y-tiptap) */
+.ProseMirror .ProseMirror-yjs-selection {
+  border-radius: 2px;
+}
+
+/* ---------- peer drag outline (transient manipulation ghost) ---------- */
+.peer-drag-outline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1.5px dashed;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .peer-drag-outline {
+    transition: transform 60ms linear;
+  }
+}
+
+/* ---------- area comments (Phase 8) ---------- */
+.comment-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1.5px solid;
+  border-radius: 8px;
+  pointer-events: auto;
+  z-index: 3;
+}
+.comment-area.is-editable {
+  cursor: grab;
+}
+.comment-area.is-focused {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.comment-area-resize {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid;
+  border-radius: 4px;
+  background: var(--panel);
+  cursor: nwse-resize;
+}
+.comment-area-draft {
+  position: absolute;
+  border: 1.5px dashed var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- entrance & handoff motion ----------
+   The global prefers-reduced-motion rule above already collapses every
+   duration declared here, so these need no reduced-motion branch of their
+   own. The JS timings that pair with them check matchMedia themselves,
+   because a timer cannot be shortened by a stylesheet. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* a drawer arrives from the edge it lives on, so where it came from — and
+   therefore where it goes back to — is never in doubt (Phase 12.2) */
+@keyframes drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes mark-hand-off {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.anim-rise {
+  animation: rise-in 340ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.anim-fade {
+  animation: fade-in 260ms ease-out both;
+}
+/* stagger a list without a component per item: each element sets --i */
+.anim-stagger {
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+/* ---------- transient surfaces ----------
+   Popovers, menus and modals arrive; they do not blink into existence. The
+   distance is deliberately small — 4px and 2% — because these surfaces open
+   under the pointer that asked for them and a longer trip reads as lag rather
+   than as polish. 130ms is below the ~150ms at which a UI stops feeling
+   instantaneous, so the motion says "this came from there" without ever being
+   something to wait for.
+
+   Direction carries the meaning: a panel that opens downward from its trigger
+   rises INTO place from just under it, one that had to flip above its trigger
+   settles down from just over it, so the animation and the geometry agree
+   about where the panel came from.
+
+   No reduced-motion branch here on purpose: the two global collapses above —
+   the OS media query and the in-app `data-motion='reduce'` — already flatten
+   every duration in this file. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes popover-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.popover-in {
+  transform-origin: top center;
+  animation: popover-in 130ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+/* for menus that open upward — the toolbar overflow, the call's device list */
+.popover-in-up {
+  transform-origin: bottom center;
+  animation: popover-in-up 130ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+/* a modal is a bigger move than a popover, so it gets a little longer; the
+   scrim fades on its own timing because a dimming that scales looks wrong */
+.modal-scrim-in {
+  animation: fade-in 140ms ease-out both;
+}
+.modal-panel-in {
+  animation: popover-in 170ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* The pointer at the anchor: a rotated square whose two outward edges keep the
+   panel's border and whose two inward edges drop it, so the arrow's interior
+   and the panel's are one surface. Its background covers the stretch of panel
+   border it sits on, which is what stops the seam from showing through. */
+.popover-arrow {
+  position: absolute;
+  height: 8px;
+  width: 8px;
+  transform: rotate(45deg);
+  background: var(--panel);
+  border: 1px solid var(--bord);
+}
+.popover-arrow[data-side='below'] {
+  top: -4px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.popover-arrow[data-side='above'] {
+  bottom: -4px;
+  border-top: 0;
+  border-left: 0;
+}
+
+/* the login → Home handoff: a cover that fades in over the login card,
+   swaps the surface underneath, then fades out onto the dashboard */
+.auth-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+.auth-cover-in {
+  animation: fade-in 200ms ease-out both;
+}
+.auth-cover-out {
+  animation: fade-out 320ms ease-in both;
+  pointer-events: none;
+}
+.auth-cover-in .auth-mark {
+  animation: mark-in 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.auth-cover-out .auth-mark {
+  animation: mark-hand-off 320ms ease-in both;
+}
+
+/* ---------- theme change ----------
+   Day ⇄ night is a crossfade, not a flip. The transition is attached only
+   while the switch runs (see lib/theme/animateTheme.ts) so nothing else in
+   the app pays for it, and the whole block sits behind no-preference:
+   without that guard its !important would out-specify the global
+   reduced-motion rule and animate for people who asked us not to. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-anim,
+  html.theme-anim *,
+  html.theme-anim *::before,
+  html.theme-anim *::after {
+    /* ease-out rather than ease: the colours commit early and settle, which
+       is the same character the View Transitions path has, so the two
+       browsers do not feel like two different products */
+    transition:
+      background-color 380ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      border-color 380ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      color 380ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      fill 380ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      stroke 380ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 380ms cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  }
+}
+/* View Transitions path: the outgoing theme stays put and the incoming one
+   is revealed by the circular clip-path animated in JS, so the two never
+   cross-fade into a washed-out midpoint. Neither pseudo-element carries an
+   animation of its own — a transform here would move the snapshot out from
+   under the clip that is revealing it. */
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The sun/moon glyph turns into the other one instead of being replaced, and
+   goes past the mark on the way: the overshoot is what makes a 15px icon
+   register as having moved at all. */
+@keyframes icon-swap {
+  0% {
+    opacity: 0;
+    transform: rotate(-150deg) scale(0.3);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(14deg) scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.theme-icon-swap {
+  display: inline-flex;
+  animation: icon-swap 460ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ---------- presenting (#244) ----------
+   One keyframe per transition. `transitionPlan` already refuses to name an
+   animation under reduced motion, so nothing here should ever run in that
+   case — the media query below is the second lock on the same door, for any
+   future caller that forgets to ask. */
+@keyframes present-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes present-slide {
+  from { opacity: 0; transform: translateX(4%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes present-scale {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes present-dissolve {
+  from { opacity: 0; filter: blur(6px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*='present-fade'],
+  [style*='present-slide'],
+  [style*='present-scale'],
+  [style*='present-dissolve'] {
+    animation: none !important;
+  }
+}

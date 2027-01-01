@@ -1,0 +1,66 @@
+import { useLocale } from './index'
+
+/** The words of the dashboard's project folders. */
+const en = {
+  folders: 'Folders',
+  newFolder: 'New folder',
+  newFolderMenu: 'New folder…',
+  createTitle: 'New folder',
+  renameTitle: 'Rename folder',
+  name: 'Name',
+  defaultName: 'Untitled folder',
+  create: 'Create folder',
+  save: 'Save',
+  open: (name: string) => `Open the folder ${name}`,
+  more: (name: string) => `More actions for the folder ${name}`,
+  menu: (name: string) => `Actions for the folder ${name}`,
+  openMenu: 'Open',
+  rename: 'Rename',
+  remove: 'Delete folder',
+  moveTo: 'Move to folder',
+  none: 'No folder',
+  allProjects: 'All projects',
+  inWorkspace: (projects: string, workspace: string) => `${projects} in ${workspace}`,
+  emptyTitle: 'This folder is empty',
+  emptyBody: 'Drag a project onto the folder, or choose “Move to folder” from the project’s menu.',
+  created: (name: string) => `Folder “${name}” created`,
+  renamed: (name: string) => `Folder renamed to “${name}”`,
+  removed: (name: string) => `Folder “${name}” deleted. Its projects are still here.`,
+  moved: (project: string, folder: string) => `“${project}” moved to ${folder}`,
+  takenOut: (project: string) => `“${project}” taken out of its folder`,
+  expand: (name: string) => `Show the projects in ${name}`,
+}
+
+const it: typeof en = {
+  folders: 'Cartelle',
+  newFolder: 'Nuova cartella',
+  newFolderMenu: 'Nuova cartella…',
+  createTitle: 'Nuova cartella',
+  renameTitle: 'Rinomina cartella',
+  name: 'Nome',
+  defaultName: 'Cartella senza nome',
+  create: 'Crea cartella',
+  save: 'Salva',
+  open: (name) => `Apri la cartella ${name}`,
+  more: (name) => `Altre azioni per la cartella ${name}`,
+  menu: (name) => `Azioni per la cartella ${name}`,
+  openMenu: 'Apri',
+  rename: 'Rinomina',
+  remove: 'Elimina cartella',
+  moveTo: 'Sposta in una cartella',
+  none: 'Nessuna cartella',
+  allProjects: 'Tutti i progetti',
+  inWorkspace: (projects, workspace) => `${projects} in ${workspace}`,
+  emptyTitle: 'Questa cartella è vuota',
+  emptyBody: 'Trascina un progetto sulla cartella, oppure scegli “Sposta in una cartella” dal menu del progetto.',
+  created: (name) => `Cartella “${name}” creata`,
+  renamed: (name) => `Cartella rinominata in “${name}”`,
+  removed: (name) => `Cartella “${name}” eliminata. I suoi progetti sono ancora qui.`,
+  moved: (project, folder) => `“${project}” spostato in ${folder}`,
+  takenOut: (project) => `“${project}” tolto dalla cartella`,
+  expand: (name) => `Mostra i progetti in ${name}`,
+}
+
+export type FolderCopy = typeof en
+export const folderCopy = { en, it }
+export const useFolderCopy = (): FolderCopy => folderCopy[useLocale()]

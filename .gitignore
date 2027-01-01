@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-desktop
+dist-mac
+dist-release
+desktop/target
+desktop/gen
+.vite
+*.local
+.env
+.env.*
+.DS_Store

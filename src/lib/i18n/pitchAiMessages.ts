@@ -1,0 +1,136 @@
+/** Lattice Pitch, AI authoring with review (43.15). */
+
+const en = {
+  eyebrow: 'AI AUTHORING',
+  title: 'Change this component',
+  lead: 'Change only the selected component.',
+  subtitle: (scene: string): string => `${scene} · Review proposed changes`,
+  pickFirst: 'Select one component on the stage, then come back here.',
+  backToEditor: 'Back to editor',
+  placeholder: 'e.g. Make the approach slower and reveal the route after the camera settles.',
+  request: 'What should change',
+  propose: 'Propose changes',
+  proposing: 'Asking for a proposal…',
+  stop: 'Stop',
+  scene: (n: number): string => `Scene ${String(n).padStart(2, '0')}`,
+  counts: (changes: number, conflicts: number): string =>
+    `${changes} ${changes === 1 ? 'change' : 'changes'} · ${conflicts} ${conflicts === 1 ? 'conflict' : 'conflicts'}`,
+  conflictTitle: (who: string): string => `${who} changed this component`,
+  someone: 'A collaborator',
+  conflictBody: (from: number, to: number): string => `The proposal was based on revision ${from}. Review against revision ${to} before applying.`,
+  readyTitle: 'Ready for your final review',
+  readyBody: 'The latest shared version is included. Only the changes listed above will be applied.',
+  discard: 'Discard',
+  resolveFirst: (n: number): string => (n === 1 ? 'Resolve conflict first' : `Resolve ${n} conflicts first`),
+  apply: (n: number): string => `Apply ${n} ${n === 1 ? 'change' : 'changes'}`,
+  nothingYet: 'Nothing is applied until you confirm the final review.',
+  othersStay: 'Your collaborator’s other edits stay in the shared presentation.',
+  reviewEyebrow: 'REVIEW CHANGES',
+  reviewHeading: (conflicts: number, changes: number): string =>
+    conflicts ? `Resolve ${conflicts} ${conflicts === 1 ? 'conflict' : 'conflicts'} before applying` : `Review ${changes} ${changes === 1 ? 'change' : 'changes'} before applying`,
+  onlyThis: (scene: string, name: string): string => `Only ${scene} / ${name} will change.`,
+  allResolved: (scene: string, name: string): string => `${scene} / ${name} · All conflicts resolved.`,
+  current: 'Current',
+  proposed: 'Proposed',
+  afterApplying: 'After applying',
+  revisionBy: (n: number, who: string): string => `Revision ${n} · ${who}`,
+  basedOn: (n: number): string => `Based on revision ${n}`,
+  reviewedAgainst: (n: number): string => `Reviewed against revision ${n}`,
+  noConflict: 'No conflict',
+  conflictWord: 'Conflict',
+  changedBoth: (field: string): string => `${field} changed in both versions`,
+  chooseValue: 'Choose a value. You will review the final changes before applying.',
+  keepCurrent: (v: string): string => `Keep current · ${v}`,
+  useProposal: (v: string): string => `Use proposal · ${v}`,
+  keptCurrent: (field: string): string => `Current ${field} kept · Conflict resolved`,
+  usedProposal: (field: string): string => `Proposed ${field} selected · Conflict resolved`,
+  newVersion: 'Applying creates a new version. You can undo your changes.',
+  changeChoice: 'Change choice',
+  keepCurrentShort: 'keep current',
+  waitingProposal: 'Write what should change and the proposal appears here, field by field, before anything is applied.',
+  applied: (n: number): string => `${n} ${n === 1 ? 'change' : 'changes'} applied. Undo brings the previous state back.`,
+  componentGone: 'The component was removed meanwhile: the proposal cannot be applied.',
+  nothingToApply: 'The current version already has these values.',
+  failed: 'No usable proposal came back. Try wording the request differently.',
+  refused: (n: number): string => `${n} proposed ${n === 1 ? 'field was' : 'fields were'} left out: not a field of this component, or not a value it can take.`,
+  readOnly: 'You can view this presentation but not change it.',
+  beforeAi: 'Before AI change',
+  /** how a field path reads */
+  field: (path: string): string => {
+    const m = /^step\.[^.]+\.timing\.(delayMs|durationMs)$/.exec(path)
+    if (m) return m[1] === 'delayMs' ? 'delay' : 'duration'
+    const last = path.split('.').slice(1).join('.')
+    return path.startsWith('step.') ? `step ${last.split('.').slice(2).join('.')}` : last
+  },
+  stepLabel: (n: number, label: string): string => `Step ${String(n).padStart(2, '0')} · ${label}`,
+  seconds: (ms: number): string => `${(ms / 1000).toFixed(1)} s`,
+}
+
+const it: typeof en = {
+  eyebrow: 'CREAZIONE CON AI',
+  title: 'Modifica questo componente',
+  lead: 'Modifica solo il componente selezionato.',
+  subtitle: (scene: string): string => `${scene} · Rivedi le modifiche proposte`,
+  pickFirst: 'Seleziona un componente sul palco, poi torna qui.',
+  backToEditor: 'Torna all’editor',
+  placeholder: 'es. Rendi l’avvicinamento più lento e mostra il percorso dopo che la camera si è fermata.',
+  request: 'Cosa deve cambiare',
+  propose: 'Proponi modifiche',
+  proposing: 'Chiedo una proposta…',
+  stop: 'Ferma',
+  scene: (n: number): string => `Scena ${String(n).padStart(2, '0')}`,
+  counts: (changes: number, conflicts: number): string =>
+    `${changes} ${changes === 1 ? 'modifica' : 'modifiche'} · ${conflicts} ${conflicts === 1 ? 'conflitto' : 'conflitti'}`,
+  conflictTitle: (who: string): string => `${who} ha modificato questo componente`,
+  someone: 'Un collaboratore',
+  conflictBody: (from: number, to: number): string => `La proposta si basa sulla revisione ${from}. Rivedila rispetto alla revisione ${to} prima di applicarla.`,
+  readyTitle: 'Pronta per la revisione finale',
+  readyBody: 'L’ultima versione condivisa è inclusa. Verranno applicate solo le modifiche elencate sopra.',
+  discard: 'Scarta',
+  resolveFirst: (n: number): string => (n === 1 ? 'Risolvi prima il conflitto' : `Risolvi prima ${n} conflitti`),
+  apply: (n: number): string => `Applica ${n} ${n === 1 ? 'modifica' : 'modifiche'}`,
+  nothingYet: 'Nulla viene applicato finché non confermi la revisione finale.',
+  othersStay: 'Le altre modifiche del collaboratore restano nella presentazione condivisa.',
+  reviewEyebrow: 'RIVEDI LE MODIFICHE',
+  reviewHeading: (conflicts: number, changes: number): string =>
+    conflicts
+      ? `Risolvi ${conflicts === 1 ? '1 conflitto' : `${conflicts} conflitti`} prima di applicare`
+      : `Rivedi ${changes === 1 ? '1 modifica' : `${changes} modifiche`} prima di applicare`,
+  onlyThis: (scene: string, name: string): string => `Cambierà solo ${scene} / ${name}.`,
+  allResolved: (scene: string, name: string): string => `${scene} / ${name} · Conflitti risolti.`,
+  current: 'Attuale',
+  proposed: 'Proposta',
+  afterApplying: 'Dopo l’applicazione',
+  revisionBy: (n: number, who: string): string => `Revisione ${n} · ${who}`,
+  basedOn: (n: number): string => `Basata sulla revisione ${n}`,
+  reviewedAgainst: (n: number): string => `Rivista sulla revisione ${n}`,
+  noConflict: 'Nessun conflitto',
+  conflictWord: 'Conflitto',
+  changedBoth: (field: string): string => `${field} è cambiato in entrambe le versioni`,
+  chooseValue: 'Scegli un valore. Rivedrai le modifiche finali prima di applicarle.',
+  keepCurrent: (v: string): string => `Tieni l’attuale · ${v}`,
+  useProposal: (v: string): string => `Usa la proposta · ${v}`,
+  keptCurrent: (field: string): string => `${field} attuale mantenuto · Conflitto risolto`,
+  usedProposal: (field: string): string => `${field} proposto scelto · Conflitto risolto`,
+  newVersion: 'Applicare crea una nuova versione. Puoi annullare le tue modifiche.',
+  changeChoice: 'Cambia scelta',
+  keepCurrentShort: 'tieni l’attuale',
+  waitingProposal: 'Scrivi cosa deve cambiare: la proposta compare qui, campo per campo, prima che venga applicato qualcosa.',
+  applied: (n: number): string => `${n} ${n === 1 ? 'modifica applicata' : 'modifiche applicate'}. Annulla riporta lo stato precedente.`,
+  componentGone: 'Il componente è stato rimosso nel frattempo: la proposta non si può applicare.',
+  nothingToApply: 'La versione attuale ha già questi valori.',
+  failed: 'Non è arrivata una proposta utilizzabile. Prova a formulare la richiesta in un altro modo.',
+  refused: (n: number): string => `${n === 1 ? '1 campo proposto è stato escluso' : `${n} campi proposti sono stati esclusi`}: non è un campo di questo componente, o non è un valore che può avere.`,
+  readOnly: 'Puoi vedere questa presentazione ma non modificarla.',
+  beforeAi: 'Prima della modifica AI',
+  field: (path: string): string => {
+    const m = /^step\.[^.]+\.timing\.(delayMs|durationMs)$/.exec(path)
+    if (m) return m[1] === 'delayMs' ? 'ritardo' : 'durata'
+    const last = path.split('.').slice(1).join('.')
+    return path.startsWith('step.') ? `passo ${last.split('.').slice(2).join('.')}` : last
+  },
+  stepLabel: (n: number, label: string): string => `Passo ${String(n).padStart(2, '0')} · ${label}`,
+  seconds: (ms: number): string => `${(ms / 1000).toFixed(1).replace('.', ',')} s`,
+}
+
+export const aiCopy = { en, it }

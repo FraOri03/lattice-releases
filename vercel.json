@@ -1,0 +1,49 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/ai/mcp" }
+  ],
+  "redirects": [
+    {
+      "source": "/download/windows",
+      "destination": "https://github.com/FraOri03/lattice-releases/releases/latest/download/Lattice-setup.exe",
+      "permanent": false
+    },
+    {
+      "source": "/download/mac",
+      "destination": "https://github.com/FraOri03/lattice-releases/releases/latest/download/Lattice.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/desktop/latest.json",
+      "destination": "https://github.com/FraOri03/lattice-releases/releases/latest/download/latest.json",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), display-capture=(self), fullscreen=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), idle-detection=(), local-fonts=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://accounts.google.com https://apis.google.com https://maps.googleapis.com https://maps.gstatic.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; connect-src 'self' data: blob: https://maps.googleapis.com https://maps.gstatic.com https://mapsresources-pa.googleapis.com https://tile.googleapis.com https://maps3d.googleapis.com https://tiles.openfreemap.org https://tiles.maps.eox.at https://servizigis.regione.emilia-romagna.it https://sitmappe.comune.bologna.it https://global.imagery.hotosm.org https://tiles.imagery.hotosm.org https://api.maptiler.com https://elevation-tiles-prod.s3.amazonaws.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.github.com https://github.com https://*.supabase.co wss://*.supabase.co https://api.liveblocks.io wss://*.liveblocks.io https://*.livekit.cloud wss://*.livekit.cloud https://*.backblazeb2.com https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/ https://*.proxy.runpod.net wss://*.proxy.runpod.net http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*"
+        }
+      ]
+    }
+  ]
+}

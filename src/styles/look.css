@@ -1,0 +1,404 @@
+/* The dashboard's look outside the dashboard: the project's sidebar, Remote
+   storage, Settings, the bar and every menu. `data-look` puts dashboard.css's
+   palette and typeface on one element, so the documents and the canvases beside
+   it keep their own: `page` also has its controls, `bar` and `menu` keep the
+   compact ones. */
+[data-look] {
+  color: var(--ink);
+}
+[data-look='bar'],
+[data-look='menu'] {
+  .btn {
+    border-radius: 999px;
+    font-weight: 650;
+  }
+}
+header[data-bar='project'] {
+  background: var(--bg);
+}
+
+/* ---------- the project's sidebar ---------- */
+.sb .btn {
+  background: var(--panel);
+  border-color: transparent;
+}
+.field.sb-search {
+  padding: 8px 14px 8px 38px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--panel);
+}
+.field.sb-search:focus {
+  border-color: var(--ink);
+}
+.sb-chip {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sb-chip:hover {
+  background: var(--dh-hover);
+  color: var(--ink);
+}
+.sb-chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.sb-h {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  margin-bottom: 2px;
+  padding-left: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sb-row {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 10px 5px 7px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 550;
+}
+/* the name is the row's button for the keyboard: as tall as the row it stands for */
+.sb-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-everywhere {
+  display: flex;
+  width: 100%;
+  min-height: 30px;
+  margin-top: 6px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.sb-everywhere:hover {
+  background: var(--dh-hover);
+  color: var(--ink);
+}
+.sb-everywhere kbd {
+  font-family: inherit;
+  font-size: 11px;
+}
+.sb-row:hover {
+  background: var(--dh-hover);
+}
+.sb-row[data-on] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.sb-n {
+  flex: none;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.sb-row[data-on] :is(.sb-n, .icon-btn:not(:hover)) {
+  color: inherit;
+}
+.sb-hint {
+  padding: 2px 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+/* a tile against the corner of the card it opens */
+[data-look] .rounded-2xl > .dh-tile {
+  border-radius: calc(var(--r-surface) - 10px);
+}
+.sb-foot {
+  flex: none;
+  margin: 6px 12px 4px;
+  padding: 5px;
+  border-radius: var(--r-surface);
+  background: var(--panel);
+}
+
+/* ---------- settings ---------- */
+.st-name {
+  padding: 0 14px 14px;
+  font-size: 20px;
+  font-stretch: 114%;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.dh-place.st-tab {
+  width: auto;
+  flex: none;
+  white-space: nowrap;
+}
+.icon-btn.st-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 10px var(--dh-side);
+}
+@media (min-width: 1024px) {
+  .icon-btn.st-close {
+    background: var(--panel2);
+    box-shadow: none;
+  }
+}
+.icon-btn.st-close:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.st-main {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 48px) clamp(20px, 4vw, 48px) 72px;
+}
+.st-main .dh-title {
+  padding-right: 40px;
+  font-size: clamp(32px, 4vw, 48px);
+}
+/* one setting: what it is on the left, what you do about it on the right */
+.st-card {
+  padding-block: 26px;
+  border-top: 1px solid var(--bord);
+}
+.st-about + div {
+  margin-top: 16px;
+}
+.st-card-title {
+  font-size: 18px;
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.st-card-body {
+  max-width: 62ch;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.st-card-body:first-child {
+  margin-top: 0;
+}
+@container (min-width: 720px) {
+  .st-card[data-split] {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: 48px;
+  }
+  .st-card[data-split] > .st-about + div {
+    margin-top: 0;
+  }
+}
+.st-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.st-choice {
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.st-choice:hover {
+  border-color: var(--ink);
+}
+.st-choice[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.st-link {
+  min-height: 24px;
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.st-link:hover {
+  text-decoration: underline;
+}
+.st-pending {
+  margin-top: 12px;
+  padding: 18px 20px;
+  border-radius: var(--r-surface);
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+/* the AI cards hold long lists of their own: a flat panel, not a split row */
+.st-main .ai-card {
+  margin-bottom: 14px;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--r-surface);
+  background: var(--dh-side);
+  --panel2: var(--panel);
+}
+.st-main .ai-card h3 {
+  font-size: 18px;
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.st-main h4 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* the panels were set in the app's small sizes, some shared with the AI
+   panel over the workspace: on a page they are read at a page's size */
+.st-main :is([class*='text-[9.5px]'], [class*='text-[10px]'], [class*='text-[10.5px]'], [class*='text-[11px]']),
+.st-guide [class*='text-[11.5px]'] {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.st-main :is([class*='text-[11.5px]'], [class*='text-[12px]'], [class*='text-[12.5px]']) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Remote storage (`storage/ui`, also the admin console's) ---------- */
+[data-look='page'] {
+  .lk-title {
+    font-size: clamp(32px, 3.6vw, 52px);
+    font-stretch: 116%;
+    font-weight: 850;
+    line-height: 1.02;
+    letter-spacing: -0.022em;
+  }
+  .lk-lead {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .lk-btn {
+    height: 38px;
+    padding-inline: 18px;
+    border-color: transparent;
+    border-radius: 999px;
+    font-weight: 650;
+  }
+  .lk-btn:hover:not(:disabled) {
+    border-color: currentColor;
+  }
+  .lk-badge,
+  .lk-filter {
+    height: 28px;
+    padding-inline: 12px;
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .lk-badge[data-tone='success'] {
+    background: #14c88a;
+    color: #141218;
+  }
+  .lk-badge[data-tone='warning'] {
+    background: #ffc21a;
+    color: #141218;
+  }
+  .lk-filter[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  .lk-search {
+    height: 38px;
+    padding-inline: 16px;
+    border-color: transparent;
+    border-radius: 999px;
+    background: var(--panel2);
+  }
+  .lk-search:focus-within {
+    border-color: var(--ink);
+  }
+  .lk-card,
+  .lk-metric {
+    border-color: transparent;
+    border-radius: var(--r-surface);
+    background: var(--dh-side);
+    --panel2: var(--panel);
+  }
+  .lk-card-title {
+    font-size: 18px;
+    font-stretch: 112%;
+    font-weight: 800;
+  }
+  .lk-metric-value {
+    font-stretch: 112%;
+    font-weight: 800;
+  }
+  .lk-notice,
+  .lk-table {
+    border-radius: var(--r-surface);
+  }
+  .lk-empty {
+    --ink: #141218;
+    --muted: #141218;
+    --panel2: #ffffff;
+    max-width: none;
+    align-items: flex-start;
+    margin-top: 12px;
+    padding: clamp(28px, 4vw, 52px);
+    border: 0;
+    border-radius: var(--r-surface);
+    background: #ffc21a;
+    text-align: left;
+  }
+  .lk-empty-title {
+    max-width: 22ch;
+    font-size: clamp(26px, 3.2vw, 42px);
+    font-stretch: 116%;
+    font-weight: 850;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .lk-empty p {
+    font-size: 15px;
+  }
+}
+/* it takes the focus when the screen opens, for a screen reader: it is not a control */
+.st-main .dh-title:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
