@@ -271,10 +271,7 @@ export interface CircleCandidate extends Circle {
   evidenceClass?: 'ambiguous' | 'reliable' | 'reviewed'
   priority?: 'primary' | 'secondary' | 'local'
   radiusFamily?: number
-  status?: ReviewStatus
 }
-
-export type ReviewStatus = 'candidate' | 'confirmed' | 'rejected'
 
 export interface ArcFit extends CircleCandidate {
   rms: number

@@ -1,4 +1,4 @@
-import { bezExtremaPoints, bezSamples, dist, type Pt, type StraightSeg } from './geom'
+import { bezExtremaPoints, bezSamples, dist, type Pt, type StraightSeg } from './geom.js'
 
 /**
  * What the construction engine reads and edits (26.17): vector items, and the
@@ -12,11 +12,10 @@ import { bezExtremaPoints, bezSamples, dist, type Pt, type StraightSeg } from '.
  * document space with **y up**, as the engine reasons, each with its absolute
  * handles (`left` comes in, `right` goes out, Illustrator's names). Whatever
  * the engine cannot read — text, images, symbols — is an `other` item, counted
- * and skipped as the plugin counted it, and still moved whole when a
- * geometrized copy snaps a small part to the grid.
+ * and skipped as the plugin counted it.
  *
- * The regularizer edits vector items in place (`regularize.ts`), so an
- * environment builds them, lets the engine work, and writes back what moved.
+ * A geometrized copy is the same items with other points (`rebuild.ts`): an
+ * environment builds them, lets the engine work, and writes back what changed.
  */
 
 /** `[left, top, right, bottom]`, y up: top ≥ bottom — Illustrator's geometric bounds. */
@@ -28,6 +27,8 @@ export interface VectorPoint {
   left: Pt
   /** The handle out of the anchor, absolute. */
   right: Pt
+  /** The geometrizer's word on whether the outline passes here without a corner; absent on what was only read. */
+  smooth?: boolean
 }
 
 /** What an item the engine cannot read is, for the sentence that says it was skipped. */
@@ -145,13 +146,13 @@ export function translateItem(item: VectorItem, dx: number, dy: number): void {
   }
 }
 
-/** A deep copy: what the regularizer edits while the source stays as it was. */
+/** A deep copy: what changes while the source stays as it was. */
 export function cloneItem<T extends VectorItem>(item: T): T {
   switch (item.kind) {
     case 'path':
       return {
         ...item,
-        points: item.points.map((p) => ({ anchor: [p.anchor[0], p.anchor[1]], left: [p.left[0], p.left[1]], right: [p.right[0], p.right[1]] })),
+        points: item.points.map((p) => ({ anchor: [p.anchor[0], p.anchor[1]], left: [p.left[0], p.left[1]], right: [p.right[0], p.right[1]], ...(p.smooth === undefined ? {} : { smooth: p.smooth }) })),
       } as T
     case 'compound':
       return { ...item, paths: item.paths.map((p) => cloneItem(p)) } as T

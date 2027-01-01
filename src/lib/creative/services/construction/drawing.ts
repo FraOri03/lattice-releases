@@ -1,6 +1,7 @@
-import { formatQuarterX, type ConstructionModel, type ConstructionShow, type QuoteMode } from './analyze'
-import { clipLineToRect, lineEndpoints, type Pt } from './geom'
-import { gridSquares, type ConstructionGrid } from './regularize'
+import { formatQuarterX, type ConstructionModel, type ConstructionShow, type QuoteMode } from './analyze.js'
+import { clipLineToRect, lineEndpoints, type Pt } from './geom.js'
+import { gridSquares, type ConstructionGrid } from './grid.js'
+import type { Bounds } from './items.js'
 
 /**
  * The construction board (26.17) — Logo Construction's `lc-draw.jsx`, as a
@@ -233,8 +234,7 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
   }
   const label = (layer: DrawLayer, x: number, y: number, text: string, size: number, ink: Ink) => layer.shapes.push({ kind: 'label', text, x, y, size, ink })
 
-  // the regularizer's own grid, across the artwork both ways: every
-  // intersection drawn is a snapping target of the geometrized copy
+  // a grid too fine for its squares: its lines, across the artwork both ways
   if (lyReference && model.constructionGrid) {
     const cg = model.constructionGrid
     const weight = (i: number, n: number) => {
@@ -312,6 +312,12 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
     }
   }
 
+  // a copy's radii, in squares of its grid, under the centre of each circle
+  if (model.radii) {
+    const size = Math.max(5, Math.min(11, model.diag * 0.016))
+    for (const r of model.radii) label(lyNotes, r.at[0], r.at[1] - mk - size * 1.1, r.text, size, 'accent')
+  }
+
   if (lyPoints) {
     const kr = Math.max(1.2, Math.min(5, model.diag * 0.006))
     for (const p of model.keyPoints) {
@@ -334,13 +340,16 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
 
   // the x-unit rulers: across the top of the mark and down its left, leaving
   // the space beneath it for a few local dimensions
+  const cells = model.constructionSquares ?? model.constructionGrid
+  // on a copy they stand on its grid, which may reach past the mark: a ruler counts the squares beside it
+  const f: Bounds = cells ? [Math.min(b[0], cells.x0), Math.max(b[1], cells.y1), Math.max(b[2], cells.x1), Math.min(b[3], cells.y0)] : b
   let rulerX: number | undefined
   if (lyModule) {
     const fsM = Math.max(6, Math.min(12, model.diag * 0.018))
     if (model.module && !model.moduleHidden) {
       const mod = model.module
       const topOffset = Math.max(fsM * 2.4, ext * 0.48)
-      const rulerBaseY = b[1] + topOffset
+      const rulerBaseY = f[1] + topOffset
       const rulerH = mod.compact ? Math.max(7, Math.min(18, model.diag * 0.022)) : mod.size
       const rulerTopY = rulerBaseY + rulerH
       const xEnd = mod.end || mod.origin + mod.ticks * mod.size
@@ -378,22 +387,22 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
       // the overall height at the left, in the same unit
       const heightInX = (b[1] - b[3]) / mod.size
       const leftOffset = Math.max(fsM * 4.4, ext * 0.48)
-      const rx = b[0] - leftOffset
+      const rx = f[0] - leftOffset
       rulerX = rx
-      const heightTicks = Math.floor(heightInX + 0.001)
+      const heightTicks = Math.floor((f[1] - f[3]) / mod.size + 0.001)
       const heightStride = Math.max(1, Math.ceil(heightTicks / 24))
-      line(lyModule, 'ruler', [rx, b[3]], [rx, b[1]], look('primary', sw, op))
+      line(lyModule, 'ruler', [rx, f[3]], [rx, f[1]], look('primary', sw, op))
       for (let i = 0; i <= heightTicks; i += heightStride) {
-        const ty = b[3] + i * mod.size
-        if (ty > b[1]) break
+        const ty = f[3] + i * mod.size
+        if (ty > f[1]) break
         const major = i === 0 || i % (heightStride * 5) === 0
         line(lyModule, 'tick', [rx, ty], [rx + rulerH * (major ? 1 : 0.62), ty], look('primary', sw * (major ? 0.9 : 0.65), op * (major ? 0.95 : 0.72)))
       }
-      line(lyModule, 'tick', [rx, b[1]], [rx + rulerH, b[1]], look('primary', sw * 0.9, op * 0.95))
+      line(lyModule, 'tick', [rx, f[1]], [rx + rulerH, f[1]], look('primary', sw * 0.9, op * 0.95))
       const verticalMetrics = model.verticalMetrics || []
       const totalMetric = verticalMetrics.filter((v) => v.kind === 'total').pop() ?? null
       // the total heads the ruler, clear of the body metrics in its middle
-      label(lyModule, rx, b[1] + fsM * 2.15, words.labels.heightTotal(totalMetric ? totalMetric.label : formatQuarterX(heightInX)), fsM * 1.05, 'primary')
+      label(lyModule, rx, f[1] + fsM * 2.15, words.labels.heightTotal(totalMetric ? totalMetric.label : formatQuarterX(heightInX)), fsM * 1.05, 'primary')
       const lanes: number[][] = [[], []]
       const claimLane = (centerY: number, textSize: number) => {
         const halfH = textSize * 0.68
@@ -430,8 +439,8 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
       // widths and gaps on rows of their own; named families keep repeated
       // brackets meaningful while a legend gives the value once
       const rowStep = Math.max(fsM * 2.1, ext * 0.17)
-      const yWidth = b[3] - rowStep
-      const yGap = b[3] - rowStep * 2.15
+      const yWidth = f[3] - rowStep
+      const yGap = f[3] - rowStep * 2.15
       const tick2 = Math.max(1.5, Math.min(6, model.diag * 0.008))
       const usedWidth: [number, number][] = []
       const usedGap: [number, number][] = []
@@ -462,7 +471,7 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
           familyLegend.push(words.labels.family(spn.familyCode, spn.label, spn.count ?? 0, spn.kind))
         }
       }
-      if (familyLegend.length > 0) label(lyModule, (b[0] + b[2]) / 2, b[3] - rowStep * 3.15, familyLegend.join('  |  '), fsM * 0.88, 'primary')
+      if (familyLegend.length > 0) label(lyModule, (f[0] + f[2]) / 2, f[3] - rowStep * 3.15, familyLegend.join('  |  '), fsM * 0.88, 'primary')
     }
   }
 
@@ -489,7 +498,7 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
     for (const pr of model.proportions) {
       if (pr.axis === 'x') {
         if (cfg.quoteMode !== 'detailed' && xRatioIndex >= 1) continue
-        const y0 = pr.edge - off - xRatioIndex * (fs2 + tick * 2)
+        const y0 = Math.min(pr.edge, f[3]) - off - xRatioIndex * (fs2 + tick * 2)
         line(lyNotes, 'dimension', [pr.aFrom, y0], [pr.bTo, y0], dim)
         line(lyNotes, 'dimension', [pr.aFrom, y0 - tick], [pr.aFrom, y0 + tick], dim)
         line(lyNotes, 'dimension', [pr.aTo, y0 - tick], [pr.aTo, y0 + tick], dim)
@@ -501,7 +510,7 @@ export function constructionDrawing(model: ConstructionModel, cfg: DrawSettings,
         // the height ruler already says the essential vertical proportions:
         // Essential leaves the ratio out, Detailed moves it to an outer lane
         if (cfg.quoteMode !== 'detailed' && model.module && !model.moduleHidden) continue
-        let x0 = pr.edge - off - yRatioIndex * (fs2 + tick * 2)
+        let x0 = Math.min(pr.edge, f[0]) - off - yRatioIndex * (fs2 + tick * 2)
         if (model.module && !model.moduleHidden && rulerX !== undefined) x0 = Math.min(x0, rulerX - fs2 * 10 - yRatioIndex * (fs2 + tick * 2))
         line(lyNotes, 'dimension', [x0, pr.aFrom], [x0, pr.bTo], dim)
         line(lyNotes, 'dimension', [x0 - tick, pr.aFrom], [x0 + tick, pr.aFrom], dim)

@@ -6,6 +6,7 @@
 
 import * as XLSX from 'xlsx'
 import type { SpreadsheetDocMeta } from '@/types/model'
+import { handOver } from '@/lib/storage/handOver'
 import { storage } from '@/lib/storage/StorageProvider'
 import { downloadBlob, downloadText, slugify } from '@/lib/download'
 import type { NumFmt, SheetData, SpreadsheetBody } from './sheetModel'
@@ -97,6 +98,8 @@ function toWorksheet(sheet: SheetData): XLSX.WorkSheet {
 }
 
 async function loadBody(meta: SpreadsheetDocMeta): Promise<SpreadsheetBody> {
+  // what was typed a moment ago is still the editor's
+  await handOver()
   return normalizeBody(await storage.getDocument(meta.id))
 }
 

@@ -34,10 +34,11 @@ Core is not, and `coreIsGeneric.test.ts` holds it to that.
 | 26.14 Performance, QA, hardening | beta | The engine meets its 25.7 budgets at 50,000 paths in a browser — an edit, a drag and a shape drawn cost what they touched, a slow whole view is drawn a slice per frame, coming back to Trace keeps the drawing — but for opening one; the eight 25.8 harnesses run against it; 310 open/close/switch cycles leave nothing behind; six failure paths each have a tested behaviour, memory pressure among them; every control named in both languages. Not `stage: stable`: the open budget and the screen-reader walk are not met. |
 | 26.15 Canvas zoom, panels | beta | Ctrl + wheel and the zoom keys zoom the drawing, never the interface; panels dragged, docked, grouped and floated where the preview says, sized from separators by pointer and keyboard, collapsed to icons, kept by the workspace. Not yet walked with a screen reader. |
 | 26.16 Color picker | beta | Color Picker Pro as the Core's picker: every model editable and kept in its own space, CMYK through the document's profile, contrast, gamut and print checks, the project's nearest swatches by CIEDE2000, the CIE 1931 diagram and the spectral responses; one step on OK; a color card in Trace. No named-system look-alikes (licensing). Not yet walked with a screen reader. |
-| 26.17 Construction | beta | Logo Construction ported line for line as a Core service and panel, held to the plugin's own suite: axes, diagonals, circles and arcs, ellipses, tangents, key points, symmetry, the x unit and proportions drawn as a board of live shapes, a geometrized copy on a square grid, a guided review kept out of the drawing — each one step. The analysis runs on the main thread. Not yet walked with a screen reader. |
+| 26.17 Construction | beta | The Core service and panel that recognise an artwork's construction: axes, diagonals, circles and arcs, ellipses, tangents, key points, symmetry, the x unit and proportions drawn as a board of live shapes, each operation one step. Brought from the Logo Construction plugin; what it geometrized with is replaced by 26.21. The analysis runs on the main thread. Not yet walked with a screen reader. |
 | 26.18 Tool families, fill and stroke | beta | Twenty-five tool buttons become fifteen: a family shows the tool last used and opens on a long press, a right click or →; fill and stroke at the rail's foot, a double click away from the color picker. Not yet walked with a screen reader. |
 | 26.19 Docks of columns | beta | Side docks of several columns, each open or as icons and sized on its own; a blue strip shows where a dragged panel would open a new column, drawn from the answer the drop applies; a layout saved before reads as one column. Not yet walked with a screen reader. |
 | 26.20 Context menus | beta | A right click is the app's: the drawing's menu with its keys and Review's reasons, a ruler's units, a panel's menu, the workspace menu; editable text and links keep the browser's. No Cut, Copy and Paste of objects yet. Not yet walked with a screen reader. |
+| 26.21 The geometrizer | beta | Lattice's own engine: any outline read as points and rebuilt from the fewest lines and arcs, made exactly tangent, symmetric and on the steps of a grid within a stated distance; a guided review in which a part is freed or given a radius or an angle; the same engine for agents over MCP. Not yet tried on a collection of real logos. |
 
 "Alpha" is the ladder's *functional* rung: it works and persists, and has not yet met every
 performance, accessibility, i18n and compatibility bar that 26.14 holds it to.
@@ -2630,10 +2631,11 @@ step to undo, where the plugin left a step per item; it saves and reopens byte f
 ## 26.17 — Construction: the artwork's geometry, recognised
 
 Code, in the Core: `services/construction/` — `geom.ts`, `items.ts`, `analyze.ts`,
-`regularize.ts`, `drawing.ts`, `review.ts`, `operations.ts`, `host.ts` — and
-`services/constructionMessages.ts`, `components/creative/construction/ConstructionPanel.tsx`. In
+`rebuild.ts` (26.21), `drawing.ts`, `review.ts`, `operations.ts`, `host.ts` — and
+`services/constructionMessages.ts`, `components/creative/construction/` (`ConstructionPanel.tsx`,
+`GeometrizePanel.tsx`, `parts.tsx`). In
 Trace: `editor/construction.ts` (the adapter and the host), `TraceConstruction.tsx`,
-`constructionOverlay.ts`, the `trace.construction` panel and its icon, `TraceEditor.constructionReview`.
+`constructionOverlay.ts`, the `trace.construction` and `trace.geometrize` panels and their icons, `TraceEditor.constructionReview`.
 Tests: `services/construction/construction.test.ts`, `drawing.test.ts`, `editor/construction.test.ts`.
 
 **Logo Construction**, the Illustrator plugin the same person made for the automatic recognition of
@@ -2642,11 +2644,13 @@ the panel as the Core's, and Trace's adapter and panel.
 
 ### The engine is the plugin's
 
-The plugin's pure half — `lc-geom`, `lc-collect`, `lc-analyze`, `lc-regularize`, the layout of
-`lc-draw` — is ported line for line, thresholds included: they are the plugin's field reports (the
+**For the analysis.** What the plugin geometrized with (`lc-regularize`, which moved anchors to the
+nearest node) was ported too and is gone since [26.21](#2621--the-geometrizer).
+
+The plugin's pure half — `lc-geom`, `lc-collect`, `lc-analyze`, the layout of `lc-draw` — is ported line for line, thresholds included: they are the plugin's field reports (the
 circle that floated above an arch, the grid invented from irregular spacing, the hooks round rounded
 terminals) and a rewrite would lose what they encode. **The plugin's own suite passes on the port**:
-every check of its `tests/node-test.js`, the same fixtures and numbers (`construction.test.ts`); its
+every check of its `tests/node-test.js` about the analysis, the same fixtures and numbers (`construction.test.ts`); its
 last four checks read its drawing module's source, and are held here by what is drawn
 (`drawing.test.ts`).
 
@@ -2666,15 +2670,35 @@ as the plugin walked page items, a compound shape read as the one shape it paint
 everything comes back the same way. A reflection keeps every
 distance, radius and test, so the board drawn above the mark in Illustrator is above it here.
 
-### The panel
+### The panels
 
-The plugin's seven steps, its controls, defaults and profiles (Logo, Icon, Letter, Illustration;
-touching an analysis setting makes it Custom), in English and Italian, operable from the keyboard:
-**Selection**; **Analyze construction** — a board drawn, nothing else changed, and past 20,000
-points it asks first; **Grid and precision** — 16 × 16 or 64 × 64, three strengths;
-**Geometrization** — a copy; **Guided review**; **Presentation**; **Output**. Its settings live for
-the session, not the mount. It is in the Essentials, Branding and Illustration workspaces, and in
-the panel catalogue of every other.
+Two since 26.21: **Construction** finds the geometry and draws it, **Geometrize** makes the copy
+([below](#what-is-asked)). They are tabs of one group in the Essentials, Branding and Illustration
+workspaces, each opens the other, and both are in the panel catalogue of every other workspace.
+Their settings live for the session, not the mount (`construction/parts.tsx`).
+
+The plugin had one panel of seven steps. Construction asks only what to show:
+
+- **Profile**: Logo, Icon, Letter, Illustration. One choice changed by hand, and none is marked.
+- **Detail**: essential, balanced or full. It was three settings, density, the way dimensions are
+  written and a tolerance, that only made sense together (`DETAIL`).
+- **Shapes to identify**: all eleven of the plugin's, under geometry, measures and references. They
+  are how a person decides what is worth seeing, so beside each is **how many the artwork has**,
+  whether it is drawn or not.
+- **Appearance**, closed until it is wanted: stroke, opacity, three colors, the board's lock.
+
+**The board follows every choice.** What was found is kept with the board that was drawn, so turning
+a shape on or off, or changing the detail or a color, changes the board there and then, in the step
+that drew it. Only the sublayers that come out different are written again, each keeping whether it
+was hidden or locked. The panel answers for the board of what is selected. If the artwork was edited
+since, the board stays as it is and the panel says to draw it again; so it does after the drawing is
+closed and reopened, because what was found is not stored.
+
+Every shape acts on a copy's board too: its rulers, dimensions and ratios count squares of its grid.
+
+Gone with the second panel: the tolerance slider, the two ways to write dimensions, dashed lines as a
+choice, "analyze again on change", "replace previous", and locking the source artwork, which the
+Layers panel does.
 
 ### What is written, and how
 
@@ -2687,22 +2711,20 @@ the panel catalogue of every other.
 - **Boards and copies are found by a mark**, `lattice.construction` in their metadata, never by
   their name: renaming one does not lose it, and a layer that happens to be called *Construction* is
   never removed. Replacing a locked board unlocks it in the same step, as the plugin did.
-- **Analyses a settings change makes fold into the last one**, so analysing again on every change
-  does not fill the history.
-- **"Lock source artwork" marks what it locks, and "Unlock" frees that and nothing else** — the
-  plugin unlocked every item in the document.
+- **A board and a copy say what they are of** (`lattice.construction.of`). Drawn or geometrized
+  again, they take the place of those of the same artwork, a part or the whole of it, and leave
+  every other mark's. Earlier copies can be kept.
+- **What a choice changes folds into the step that drew the board**, without what was put in and
+  taken out again on the way (`joined`, `model/patch.ts`): a 64 × 64 grid recolored ten times takes the history no
+  more room than once.
 - **A board is never evidence**: what is inside one is left out of a selection analysed.
 
 ### The guided review is not in the drawing
 
-The plugin drew its candidates on a review layer — the only place an Illustrator panel could draw —
-and had them selected on the artboard. Here **every candidate is a row of the panel** (Undecided,
-Confirm, Exclude, with *reliable* or *needs review* said in words), and **an overlay on the canvas**
-shows them: the grid the copy will snap to, the references dashed when ambiguous, the row in focus
-named beside its line or circle, the anchors protected (a disc) or forced (a square). Anchors are
-chosen as in the plugin, with the Direct Selection tool, and only the reviewed artwork's count.
-Preparing, deciding and cancelling change nothing anybody else sees and leave nothing to undo;
-applying is one step.
+The plugin drew its candidates on a review layer — the only place an Illustrator panel could draw.
+Here they are rows of the panel and an overlay on the canvas: preparing, deciding and cancelling
+change nothing anybody else sees and leave nothing to undo; applying is one step. What is reviewed
+since 26.21 are the lines and arcs of the result ([below](#the-review)).
 
 ### Measured (the development laptop, a development build)
 
@@ -2816,6 +2838,141 @@ rule), now including the shell's own background.
 
 - **Trace has no Cut, Copy and Paste of objects**, in a menu or by key: an object is duplicated by
   Alt + drag, or by Transform again. That is a feature, not a menu; it is in Bugfixing IV.
+
+## 26.21 — the geometrizer
+
+Code, in the Core: `services/geometrizer/` (the engine; `geometrize.ts` is its entry and says its
+steps, `system.ts` the module, `rules.ts` the rules), `services/construction/rebuild.ts` (the engine on a selection) and `review.ts`. In Trace:
+`model/construction.ts` (objects to outlines and back), `agent/` (the same for an agent). Tests and
+fixtures: `geometrizer/geometrize.test.ts`, `marks.fixture.ts`, `agent/drawing.test.ts`,
+`api/ai/traceContent.test.ts`.
+
+Until here "geometrize" took the anchors somebody had drawn and moved them to the nearest node of a
+grid. A mark with the wrong anchors kept them, an arc stayed a Bézier curve that looked like one,
+and nothing was tangent, equal or symmetric except by luck. The geometrizer does not move anchors.
+It asks **which lines and arcs draw this outline**, and then **which exact rules they can keep**.
+
+### How
+
+1. **Read.** An outline is points along it, whatever it was drawn with: four anchors or the three
+   hundred of an automatic trace. A drawing that stands a little crooked is put level.
+2. **Symmetry**, turns and axes, of the whole drawing and of each outline. One part is solved, the
+   rest is its images, so what comes out is symmetric to the last digit.
+3. **Parts.** A whole circle or ellipse first; otherwise the fewest lines and arcs that stay within
+   the distance asked, by dynamic programming over the points.
+4. **Joints.** Where the source passes without a corner, the two parts are made tangent: a
+   condition of the solver, not a handle that looks right.
+5. **The module**, the unit the mark is built with (below), or a grid asked for.
+6. **Rules**, the surest first: angles at multiples of 15°, parallel sides, equal radii, radii and
+   positions in modules, centres, slanted strokes and the gaps between them, corners on nodes. A rule goes in only if the outline can
+   still be drawn with it (Gauss–Newton on all of the outline's numbers together) and stays near
+   enough to its source. If not, it is left out and all before it stand.
+7. **Write**, with an anchor only where one means something: a joint, or an arc's quarter points.
+
+### The module is the system
+
+A module is not a grid drawn behind a mark. It is the unit everything in it is measured in: where
+the sides are, how thick a stroke is, how wide the gap beside it, a radius. So:
+
+- **It is chosen by what it builds.** Lengths, strokes and gaps of the mark propose modules; the few
+  that could measure the most of it are each tried with the real rules, and the one whose result is
+  built on it the most is kept. A fine grid measures anything by chance, and that counts against it;
+  so does moving the mark. What somebody decides of a part does not change the module.
+- **Whole modules, then halves, never finer.** In quarters a grid of 16 is a grid of 64, and says
+  nothing.
+- **Strokes and gaps are measures too.** Two sides that run beside each other, or two arcs round one
+  centre, are a width, and equal widths stay equal. A slanted stroke is measured across itself.
+- **What is symmetric by itself moves as one.** A rectangle inside a mark has its own middle; it goes
+  where both of its sides are on the module, not only the one that is solved.
+- **It says how far it got**: the share of the copy that whole modules measure, and halves, in the
+  panel and to an agent (`inModules`). A mark drawn by hand has less of it, and that is an answer.
+
+If rebuilt outlines would cross where the sources did not, the whole is made again one strength
+gentler. An outline that lines and arcs cannot draw stays as it was, and is reported so.
+
+Nothing is random and nothing is a model: the same mark gives the same copy everywhere, in the
+browser and on the server.
+
+### What is asked
+
+- **Strength**: how far an outline may end up from its source, in fractions of the mark's diagonal:
+  0.65, 1.15 or 1.9%.
+- **Grid**: the module the mark is built with, or 16, 32, 64 squares over its larger side.
+- **Radii**: in modules, or the **golden section**: each radius the largest divided by φ,
+  once or more.
+- **Symmetry** made exact, or left alone.
+- **Earlier copies** replaced, or kept.
+
+What the copy's board shows is chosen in the Construction panel. The copy is selected once it is
+made, so geometrizing again with another choice starts from the artwork it was made of, and not from
+the copy, unless somebody edited the copy since.
+
+### The review
+
+It takes the place of the settings while it is open: they made it, and they count for nothing until
+it is applied or left. The rows are the lines and arcs the copy will be made of, those no rule was found for first, each
+with the rules it keeps in words. A part can be **freed**, or given a **radius** in squares or an
+**angle** in degrees; anchors can be protected, or forced to the grid. After each decision the whole
+mark is solved again around it, and the canvas shows exactly what applying makes: green for decided,
+orange for forced, dashed for what nothing decides.
+
+### For agents
+
+Kind `trace` of the MCP server's `content_*` tools (mcp.md): an agent reads the
+parts and their rules, previews decisions, and writes a copy with its board into the drawing people
+have open. It writes beside what people drew and never over it.
+
+`model/stored.ts`, `model/paint.ts` and `model/construction.ts` hold what both sides need without
+the editor: how a shared document keeps an object, a path's plain appearance, and the copy and
+the board. That an agent's copy and board equal the panel's is a test.
+
+### Measured (the development laptop, one thread)
+
+| Artwork | Time |
+|---|---|
+| a badge of a few outlines | 0.18 s |
+| a traced G, 556 anchors | 0.20 s |
+| 120 outlines | 0.5 s |
+| 2,042 anchors | 0.4 s |
+| 360 outlines | 1.4 s |
+
+In the browser, two marks with the noise of an automatic trace went from 345 anchors to 26, with 92%
+of what could vary decided by rules and the 32 px module they had been built on found again.
+
+### Tried on real logos
+
+The fixtures are invented marks. On 2027-01-01 the engine was also run, balanced, on all 3,480 logos
+of Simple Icons (one-colour outlines; other people's trademarks, so none is in the repository), and some
+fifty results were looked at over their originals.
+
+| | |
+|---|---|
+| failed | 0 |
+| outlines on rules / rebuilt without / left as they were | 18,619 / 107 / 1,164 |
+| anchors | 230,258 → 193,264 |
+| of a mark's measures: on whole modules / halves / neither | 59% / 13% / 28% |
+| farthest from the original, of the diagonal: half of the marks / nine in ten | 0.9% / 1.3% |
+| marks with a point farther than 2% | 24 |
+| time: half / nine in ten / the slowest | 0.23 s / 0.7 s / 16 s |
+
+What it changed in the engine: before, 37% of the measures were on whole modules and 20% on quarters
+(1,711 of the logos, measured both ways). It also found that a small ellipse could shrink to nothing,
+and that **SVG import cut a path short** at an arc written tightly (`0 00.8`) or at an exponent: 250 of
+the logos arrived with a part missing. All three are fixed and have tests, with invented shapes.
+
+Where it does less: lettering and freehand marks, which are not built on modules, and narrow tips of
+crescents, which move the most.
+
+### Not done in 26.21
+
+- **Lines, arcs and whole ellipses only.** A spiral, a clothoid or a calligraphic stroke becomes
+  several arcs, or stays as it was.
+- **Optical corrections look like errors** to it: an O drawn slightly taller than an H may be brought
+  to the same height. Free that part, or use the conservative strength.
+- It runs on the main thread, and the page waits for it: a second or more for 6% of the real logos. (It is fetched only when the
+  panel is first opened.)
+- An agent cannot read text, symbols, images or compound shapes as outlines. In the panel a compound
+  shape is read as what it paints.
 
 ## Bugfixing IV (phase 36): the owner's report before production
 

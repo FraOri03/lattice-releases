@@ -201,17 +201,19 @@ export function presetsFor(modeId: string): readonly WorkspacePreset[] {
  * it loads; the preset stays one list, and each environment's version of it is
  * that list plus what the environment said.
  */
-const CONTRIBUTIONS = new Map<string, { side: 'left' | 'right' | 'bottom'; panels: readonly string[] }[]>()
+const CONTRIBUTIONS = new Map<string, { side: 'left' | 'right' | 'bottom'; panels: readonly string[]; tabbed?: boolean }[]>()
 
 export function contributeToPreset(
   modeId: string,
   presetId: string,
   side: 'left' | 'right' | 'bottom',
   panels: readonly string[],
+  /** The panels as tabs of one group, the first in front, instead of a group each. */
+  options: { tabbed?: boolean } = {},
 ): void {
   const key = `${modeId}:${presetId}`
   const list = CONTRIBUTIONS.get(key) ?? []
-  if (!list.some((c) => c.side === side && c.panels.join() === panels.join())) list.push({ side, panels })
+  if (!list.some((c) => c.side === side && c.panels.join() === panels.join())) list.push({ side, panels, ...options })
   CONTRIBUTIONS.set(key, list)
 }
 
@@ -224,12 +226,14 @@ export function layoutFromPreset(preset: WorkspacePreset, modeId: string): Panel
   const available = new Set(creativePanels.catalogueFor(modeId).map((p) => p.id))
   let layout = EMPTY_LAYOUT
   const extra = CONTRIBUTIONS.get(`${modeId}:${preset.id}`) ?? []
+  const tabs: Record<string, string> = { ...preset.tabs }
+  for (const c of extra) if (c.tabbed) for (const id of c.panels.slice(1)) tabs[id] = c.panels[0]
   for (const side of ['left', 'right', 'bottom'] as const) {
     const ids = [...preset[side], ...extra.filter((c) => c.side === side).flatMap((c) => c.panels)]
     for (const id of ids) {
       if (!available.has(id)) continue
       // a tab of another's group, where that group is on this side (36.24)
-      const host = preset.tabs?.[id]
+      const host = tabs[id]
       const group = host ? layout.docks[side].find((g) => g.panels.includes(host)) : undefined
       if (group) {
         const front = group.active

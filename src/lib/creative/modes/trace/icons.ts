@@ -28,6 +28,7 @@ import {
   IcArtboard,
   IcRegistration,
   IcConstruction,
+  IcGeometrize,
   IcObjectAlignCenterBoth,
   IcObjectDistributeTop,
   IcObjectDistributeVCenter,
@@ -103,6 +104,7 @@ export const TRACE_ICONS: Readonly<Record<string, CreativeIconComponent>> = {
   'trace.panel.color': IcRegistration as CreativeIconComponent,
   // 26.17: Construction, the geometry of the artwork
   'trace.panel.construction': IcConstruction as CreativeIconComponent,
+  'trace.panel.geometrize': IcGeometrize as CreativeIconComponent,
   'trace.align.left': IcObjectAlignLeft as CreativeIconComponent,
   'trace.align.hcenter': IcObjectAlignCenter as CreativeIconComponent,
   'trace.align.right': IcObjectAlignRight as CreativeIconComponent,

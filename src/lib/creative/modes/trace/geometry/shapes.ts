@@ -1,5 +1,5 @@
-import { KAPPA, subpathFrom, type Anchor, type PathGeometry } from './path'
-import type { Vec } from './vec'
+import { KAPPA, subpathFrom, type Anchor, type PathGeometry } from './path.js'
+import type { Vec } from './vec.js'
 
 /**
  * Live shapes (26.4): the parameters a rectangle, an ellipse, a polygon, a

@@ -4,6 +4,7 @@ import { can } from '@/lib/collab/permissions'
 import type { CollabRole } from '@/types/collab'
 import type { FolderCopy } from '@/lib/i18n/projectFolderMessages'
 import type { Project, ProjectFolder, Workspace } from '@/types/model'
+import { ActionIcon } from '@/components/ActionIcons'
 import {
   IcArchive,
   IcCopy,
@@ -43,6 +44,8 @@ export interface ProjectMenuActions {
   toggleStar: () => void
   rename: () => void
   duplicate: () => void
+  /** Into an `.ocs` file: a download, or in the program where the reader says. */
+  saveAsFile: () => void
   moveTo: (workspaceId: string) => void
   /** `null` takes it out of its folder. */
   moveToFolder: (folderId: string | null) => void
@@ -78,7 +81,7 @@ export function projectMenu({
    */
   role: CollabRole
   t: Catalog
-  /** The words of the folders, which are not in the catalogue. */
+  /** The words of the folders and of the files, which are not in the catalogue. */
   f: FolderCopy
   actions: ProjectMenuActions
 }): MenuEntry[] {
@@ -127,6 +130,7 @@ export function projectMenu({
       icon: IcCopy,
       onSelect: actions.duplicate,
     },
+    { id: 'file', label: __DESKTOP__ ? f.saveAsFile : f.downloadFile, icon: ActionIcon.Export, onSelect: actions.saveAsFile },
     { id: 'sep-2', separator: true },
     {
       // never refused: where a project is filed is this reader's own arrangement, not the project's

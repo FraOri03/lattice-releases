@@ -42,7 +42,7 @@ const en = {
     other: 'It could not be done. Try again.',
   },
   google: 'Google',
-  googleBody: 'It has no app that Lattice can connect. Gemini works in Lattice with a key of yours, which goes under “Your own keys”.',
+  googleBody: 'It has no app that Lattice can connect. Gemini works in Lattice with a key of yours, which goes in Settings, API keys.',
   googleKey: 'Get a key',
 }
 
@@ -86,7 +86,7 @@ const it: typeof en = {
     other: 'Non è stato possibile. Riprova.',
   },
   google: 'Google',
-  googleBody: 'Non ha un’app che Lattice possa collegare. Gemini funziona in Lattice con una tua chiave, che va in “Le tue chiavi”.',
+  googleBody: 'Non ha un’app che Lattice possa collegare. Gemini funziona in Lattice con una tua chiave, che va in Impostazioni, Api-key.',
   googleKey: 'Crea una chiave',
 }
 

@@ -18,6 +18,7 @@ mod door;
 mod drive;
 mod folders;
 mod models;
+mod ocs;
 #[cfg_attr(windows, path = "os/windows.rs")]
 #[cfg_attr(target_os = "macos", path = "os/mac.rs")]
 mod os;
@@ -48,6 +49,8 @@ const LAST_WRITES: Duration = Duration::from_millis(300);
 /// How long the files of a folder have to be saved before the page is left, and how often it is asked.
 const LAST_SAVES: Duration = Duration::from_secs(3);
 const ASK_EVERY: Duration = Duration::from_millis(50);
+/// A project being saved in a file is given longer: there can be a film in it.
+const LAST_FILE: Duration = Duration::from_secs(10 * 60);
 
 /// The headers the site is served with, from the one place they are written.
 fn site_headers() -> &'static [(String, String)] {
@@ -171,6 +174,11 @@ fn respond(app: &AppHandle, window: &str, request: &Request<Vec<u8>>) -> Respons
         Answer::Program(name) if name.starts_with("folders") || name.starts_with("files/") => {
             let ours = request.headers().contains_key(FROM_LATTICE);
             let said = if ours { folders::answer(app, window, &name, request) } else { None };
+            said.unwrap_or((StatusCode::NOT_FOUND, "text/plain".into(), Vec::new()))
+        }
+        Answer::Program(name) if name == "ocs" || name.starts_with("ocs/") => {
+            let ours = request.headers().contains_key(FROM_LATTICE);
+            let said = if ours { ocs::answer(app, window, &name, request) } else { None };
             said.unwrap_or((StatusCode::NOT_FOUND, "text/plain".into(), Vec::new()))
         }
         Answer::Program(name) if name.starts_with("vault-key/") => {
@@ -310,13 +318,18 @@ fn leave(window: &WebviewWindow, left: &Arc<AtomicBool>) {
     });
 }
 
-/// Ask the page whether files on the disk are still being saved (`src/desktop/diskFiles.ts`),
+/// Ask the page whether files on the disk are still being saved (`src/desktop/diskFiles.ts`, `ocsFiles.ts`),
 /// again until they are not or it is too late, and then leave it.
 fn ask_to_leave(window: &WebviewWindow, left: &Arc<AtomicBool>, answered: &Arc<AtomicBool>, late: Instant) -> tauri::Result<()> {
     let (heard, page, left) = (answered.clone(), window.clone(), left.clone());
-    window.eval_with_callback("Boolean(window.latticeIsSaving?.())", move |saving| {
+    window.eval_with_callback("window.latticeIsInFile?.() ? 'file' : window.latticeIsSaving?.() ?? false", move |saving| {
         heard.store(true, Ordering::SeqCst);
-        if saving == "true" && Instant::now() < late {
+        let until = match saving.as_str() {
+            "\"file\"" => Some(late + LAST_FILE),
+            "true" => Some(late),
+            _ => None,
+        };
+        if until.is_some_and(|until| Instant::now() < until) {
             let (page, left, heard) = (page.clone(), left.clone(), heard.clone());
             std::thread::spawn(move || {
                 std::thread::sleep(ASK_EVERY);
@@ -375,11 +388,12 @@ fn main() {
     #[cfg(target_os = "macos")]
     let builder = builder.menu(os::menu).on_menu_event(|app, event| os::pressed(app, &event.id().0));
     builder
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, from| {
             if let Some(window) = app.get_webview_window(MAIN) {
                 let _ = window.unminimize();
                 let _ = window.set_focus();
             }
+            ocs::ask_for(app, ocs::among(args.into_iter().skip(1), from.as_ref()));
         }))
         .register_asynchronous_uri_scheme_protocol(SCHEME, |context, request, answer| {
             let (app, window) = (context.app_handle().clone(), context.webview_label().to_owned());
@@ -398,6 +412,7 @@ fn main() {
         .manage(updates::Updates::default())
         .manage(drive::Drive::default())
         .manage(folders::Folders::default())
+        .manage(ocs::Files::default())
         .manage(comfy::Comfy::default())
         .manage(vault::Open::default())
         .manage(qwen::Desk::default())
@@ -410,6 +425,7 @@ fn main() {
             updates::start(app.handle());
             comfy::start(app.handle());
             apps::start(app.handle());
+            ocs::ask_for(app.handle(), ocs::among(std::env::args().skip(1), &std::env::current_dir().unwrap_or_default()));
             let start = format!("{SCHEME}://localhost/").parse()?;
             let _window = open(app.handle(), MAIN, WebviewUrl::CustomProtocol(start), None)?;
             #[cfg(feature = "probe")]
@@ -418,11 +434,19 @@ fn main() {
         })
         .build(context)
         .expect("Lattice could not start")
-        .run(|app, event| {
-            if let RunEvent::Exit = event {
+        .run(|app, event| match event {
+            RunEvent::Exit => {
                 comfy::finish(app);
+                ocs::finish(app);
                 updates::finish(app);
             }
+            // a Mac says it this way, also to a program that is open already
+            #[cfg(target_os = "macos")]
+            RunEvent::Opened { urls } => {
+                let paths = urls.iter().filter_map(|url| url.to_file_path().ok()).filter_map(|path| path.into_os_string().into_string().ok());
+                ocs::ask_for(app, ocs::among(paths, std::path::Path::new("/")));
+            }
+            _ => {}
         });
 }
 

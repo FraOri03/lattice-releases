@@ -4,6 +4,12 @@ What Lattice can import, export, edit, preview or preserve — and the fidelity 
 each. This mirrors `src/lib/registry/formatMatrix.ts`, the single source of truth that
 also backs the in-app format view (code and docs cannot drift).
 
+## A project in a file
+
+`.ocs` holds a whole project, with its boards, documents, drawings, scenes and files: ocs-format.md. It is
+saved and opened from the menu of a project and the dashboard, and *Export* in the sidebar makes one of every project. The
+`.lattice.json` file it replaces can still be imported; it had no drawings, and it replaces what is in the browser.
+
 ## Support states
 
 | State | Meaning |

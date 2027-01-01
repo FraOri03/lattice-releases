@@ -257,15 +257,32 @@ pub fn swap(file: &Path, with: &Path) -> std::io::Result<()> {
     fs::rename(with, file)
 }
 
-/// The system's own window for picking a folder. `None` when it was closed without.
-pub fn pick(window: &WebviewWindow) -> Result<Option<PathBuf>, String> {
+/// What the user is asked to pick.
+pub enum Ask<'a> {
+    Folder,
+    /// A project in a file, to open.
+    Open,
+    /// Where to put one, and the name it starts with.
+    Save(&'a str),
+}
+
+/// The system's own window for picking a folder or a file. `None` when it was closed without.
+pub fn pick(window: &WebviewWindow, ask: Ask) -> Result<Option<PathBuf>, String> {
+    let (folder, name) = (matches!(ask, Ask::Folder), if let Ask::Save(name) = ask { Some(crate::ocs::file_name(name)) } else { None });
     let (done, wait) = std::sync::mpsc::channel();
     let own = window.clone();
     // it opens from the main thread alone, and is waited for on this one
     let opened = window.run_on_main_thread(move || {
-        let asked = rfd::AsyncFileDialog::new().set_parent(&own).pick_folder();
+        let dialog = rfd::AsyncFileDialog::new().set_parent(&own);
+        let files = |dialog: rfd::AsyncFileDialog| dialog.add_filter("Lattice", &["ocs"]);
+        // three futures, of three types
+        let asked: std::pin::Pin<Box<dyn std::future::Future<Output = Option<rfd::FileHandle>> + Send>> = match name {
+            Some(name) => Box::pin(files(dialog).set_file_name(name).save_file()),
+            None if folder => Box::pin(dialog.pick_folder()),
+            None => Box::pin(files(dialog).pick_file()),
+        };
         tauri::async_runtime::spawn(async move {
-            let _ = done.send(asked.await.map(|folder| folder.path().to_owned()));
+            let _ = done.send(asked.await.map(|picked| picked.path().to_owned()));
         });
     });
     opened.map_err(|error| error.to_string())?;

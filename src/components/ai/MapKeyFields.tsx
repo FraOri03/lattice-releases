@@ -6,7 +6,7 @@ import { IcCheck, IcExternal, IcX } from '@/components/Icons'
 import { FIELD } from './parts'
 
 /**
- * Pitch's map keys in Settings → AI's keys card (#965), beside the vendors'.
+ * Pitch's map keys in Settings → API keys' card (#965), beside the vendors'.
  *
  * The owner looks for a key in one place, and this is the place every other
  * key already lives. They are kept by `lib/pitch/mapKeys` under byok's rules

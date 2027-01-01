@@ -493,7 +493,7 @@ toolbar-audit-phase-11-1.md._
   repository does not run — see creative-testing.md.
 - **The interaction harness drives tools, not the DOM.** Hit-testing, pointer capture and
   event plumbing are outside what it can see.
-- **Creative documents are not in the vault export, the dashboard or search.** They are in
+- **Creative documents are not in the dashboard or search.** They are in
   the project graph, with what they place and link (26.9, 26.13). The Core stores them in their
   own container with metadata separated from payload; the other surfaces that should list them
   have not been wired.
@@ -508,16 +508,18 @@ toolbar-audit-phase-11-1.md._
   a directory anybody can point a file manager at, and neither sees the other's work. Everything the phrase
   buys is real — it opens with no network, it saves with no network, and nothing has to
   reach a server for the work to exist — but a reader who pictures a folder of project
-  files is picturing something that does not exist yet. Two things get closest: **Export**,
-  which writes a real file the user keeps, and **Drive sync**, whose visible `/Lattice`
+  files is picturing something else. What gets closest is an **`.ocs` file** (47.4,
+  the format), one for a project: in the program it is saved, opened and saved again where the user
+  says, by hand and not as the work goes on; a browser can only download one and open a copy. It leaves out comments, versions and
+  people, it has no password even when the vault has one, and whoever edits the same file on two PCs chooses between the two:
+  they are not merged. **Drive sync**'s visible `/Lattice`
   folder is a folder on disk only for someone who has installed Google Drive for desktop.
-  Projects as files on disk are 47.4 (#1040), and the portal says all of this in place.
   The Windows program can also work on the text and code files of a folder (47.8), which are
-  then real files; a board, a drawing or a sheet is still not one. It looks at the folder every
+  then real files; a board, a drawing or a sheet there is not one. It looks at the folder every
   two seconds, reads UTF-8 text only, up to 2 MB, and never makes, renames or deletes a file there.
 - **The Windows program works alone** (`windows-program-alone` in [features.md](features.md)).
   It does what the site does since 47.3, but it does not see what a browser holds, unless
-  Drive or a shared project carries it. Drive is connected on the site, never in the program. Drive's
+  Drive, a shared project or an `.ocs` file carries it. Drive is connected on the site, never in the program. Drive's
   folder on the PC is read and never written (47.9), and only where Google Drive for desktop puts it by itself.
   It starts the ComfyUI that is on the PC (47.10): Comfy Desktop's, or one in a folder with the Python installed
   for it. One installed any other way has to be opened by hand. It knows a model by its file name, so the same model
@@ -530,7 +532,7 @@ toolbar-audit-phase-11-1.md._
   Hosted AI, collaboration and calls there have been tried with local services only
   (`npm run test:desktop:live`), not yet with the real ones. Until its installer is signed (`docs/desktop.md`, Signing) Windows warns whoever downloads it, and it
   has been tried on one Windows 11 PC only. The one for macOS (47.12) passes its walk on GitHub's Mac, and nobody has used it on a
-  Mac: the first launch, signing in, printing, ComfyUI and the three AI apps themselves are untried there.
+  Mac: the first launch, signing in, printing, project files (47.4), ComfyUI and the three AI apps themselves are untried there.
 - **A Photo-mode scene is local to the browser.** `src/store/photoStore.ts` persists one
   snapshot per project in browser storage and nowhere else: it is not part of the vault's
   Drive mirror, it is not in a realtime room, and its undo history is session-only and
@@ -685,7 +687,7 @@ ComfyUI on the user's own machine._
   refusing graphs that in fact run.
 - **The draft is local and single.** One workflow is kept at a time, per account, in this
   browser's storage. It is not project content: it is not in the vault, not synced to
-  Drive, not shared with collaborators, and it does not travel in a `.lattice.json` export.
+  Drive, not shared with collaborators, and it does not travel in an `.ocs` file.
 - **Results are held in memory for the session.** Images a run produced are fetched from
   ComfyUI and kept as object URLs so they survive the engine restarting; they are not
   written into the project. Saving one is a download, and leaving the section drops them.

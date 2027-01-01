@@ -99,6 +99,8 @@ export async function eraseLockedVault(): Promise<number> {
 async function forgetFoldersOf({ askProgram, callProgram }: typeof import('@/desktop/program')): Promise<void> {
   const { links } = await askProgram<{ links: Record<string, { path: string }> }>('folders')
   const slot = bootSlot()
+  // the files of its projects, too: they stay, and are opened again by picking them
+  for (const { path } of await askProgram<{ path: string }[]>('ocs')) await callProgram('ocs/forget', 'POST', { path })
   for (const [workspace, { path }] of Object.entries(links)) {
     if (slot ? !workspace.endsWith(`::${slot}`) : workspace.includes('::')) continue
     await callProgram('folders/none', 'POST', { workspace })

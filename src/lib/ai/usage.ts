@@ -140,7 +140,7 @@ export interface AiUsageWindowRow {
   readonly window: AiUsageWindow
   readonly costUsd: number
   readonly tokens: number
-  /** What the user typed in Settings → AI, in USD. Never read from a vendor. */
+  /** What the user typed in Settings → API keys, in USD. Never read from a vendor. */
   readonly ceilingUsd: number | null
   /** 0–1 of the declared ceiling, or `null` when there is none to divide by. */
   readonly fraction: number | null

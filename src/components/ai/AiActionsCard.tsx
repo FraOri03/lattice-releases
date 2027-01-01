@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { useStore } from '@/store/useStore'
 import { useI18n, useLocale } from '@/lib/i18n'
 import { useAiSettingsCopy } from '@/lib/i18n/aiSettingsMessages'
 import { AI_ACTION_IDS, familyOf, type AiActionId } from '@/lib/ai/actions'
@@ -225,6 +226,7 @@ export function AiActionsListCard({ model }: { model: ActionsModel }) {
   const t = useI18n()
   const copy = useAiSettingsCopy()
   const locale = useLocale()
+  const openSettings = useStore((s) => s.openSettings)
   // any number open at once: comparing two actions is what the rows are for
   const [open, setOpen] = useState<ReadonlySet<AiActionId>>(() => new Set())
   const [described, setDescribed] = useState<ReadonlySet<AiActionId>>(() => new Set())
@@ -287,6 +289,11 @@ export function AiActionsListCard({ model }: { model: ActionsModel }) {
               {isOpen && (
                 <div id={detailsId} className="flex flex-col gap-1 border-t border-bord px-3 pt-2 pb-3">
                   {a.blocked && <p className="text-[10.5px] leading-relaxed text-ink">{t.ai.blocked[a.blocked]}</p>}
+                  {a.blocked === 'no-key' && (
+                    <button type="button" className="w-fit cursor-pointer text-[10.5px] text-accent hover:underline" onClick={() => openSettings('keys')}>
+                      {t.settings.sections.keys}
+                    </button>
+                  )}
                   {/* which engine, said before the button rather than after the bill;
                       a language action's vendor is the server's decision, said above */}
                   {!row.language && <p className="text-[10.5px] text-ink">{t.ai.engineActive(t.ai.engineName[a.backend.kind])}</p>}

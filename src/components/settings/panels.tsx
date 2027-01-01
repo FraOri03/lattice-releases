@@ -678,6 +678,7 @@ function AppearancePanel() {
  * the AI seam's strings, cost tables and job model in order to render.
  */
 const AiSettings = lazy(() => import('@/components/ai/AiSettings'))
+const ApiKeys = lazy(() => import('@/components/ai/ApiKeys'))
 
 const ProgramPanel = __DESKTOP__ ? lazy(() => import('@/desktop/ProgramPanel')) : null
 const EncryptionCard = lazy(() => import('./EncryptionCard'))
@@ -1069,7 +1070,10 @@ function SecurityPanel() {
     setForgetting(true)
     try {
       syncEngine.stop()
-      if (__DESKTOP__) await import('@/desktop/folders').then((folders) => folders.forgetFolders()).catch(console.error)
+      if (__DESKTOP__) {
+        await import('@/desktop/folders').then((folders) => folders.forgetFolders()).catch(console.error)
+        await import('@/desktop/ocsFiles').then((files) => files.forgetFiles()).catch(console.error)
+      }
       const result = await forgetThisDevice()
       if (result.blocked.length) {
         // the only outcome with a reader still on the page to tell
@@ -1562,6 +1566,12 @@ export function SettingsPanel({ section }: { section: SettingsSection }) {
       return (
         <Suspense fallback={null}>
           <AiSettings />
+        </Suspense>
+      )
+    case 'keys':
+      return (
+        <Suspense fallback={null}>
+          <ApiKeys />
         </Suspense>
       )
     case 'program':

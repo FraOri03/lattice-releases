@@ -1,5 +1,5 @@
 import { storage } from '@/lib/storage/StorageProvider'
-import type { StorageProvider } from '@/lib/storage/StorageProvider'
+import type { LocalStorageProvider, StorageProvider } from '@/lib/storage/StorageProvider'
 import {
   checkEnvelope,
   compareSchema,
@@ -282,7 +282,7 @@ export function gateSchemas(
  * An in-memory {@link StorageProvider}, exported because three separate test
  * files needed one and the fourth would have written a fourth.
  */
-export function memoryStorageProvider(): StorageProvider {
+export function memoryStorageProvider(): LocalStorageProvider {
   const blobs = new Map<string, Blob>()
   const docs = new Map<string, unknown>()
   return {
@@ -308,9 +308,13 @@ export function memoryStorageProvider(): StorageProvider {
     async deleteDocument(id) {
       docs.delete(id)
     },
+    async keys(of) {
+      return [...(of === 'blobs' ? blobs : docs).keys()]
+    },
     async clear() {
       blobs.clear()
       docs.clear()
     },
+    close() {},
   }
 }

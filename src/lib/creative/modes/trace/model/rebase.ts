@@ -101,13 +101,18 @@ function recordFields(patch: TracePatch, into: Recorded = { objects: new Map(), 
         })
       }
       break
-    case 'remove':
-      for (const id of patch.ids) {
+    case 'remove': {
+      const gone = new Set(patch.ids)
+      // and what the same step had put inside: a remove names only its roots
+      const isGone = (id: string | null): boolean => id !== null && (gone.has(id) || isGone(into.objects.get(id)?.parent?.parentId ?? null))
+      for (const [id, f] of into.objects) if (f.inserted && isGone(id)) gone.add(id)
+      for (const id of gone) {
         const f = at(id)
         delete f.inserted
         f.removed = true
       }
       break
+    }
     case 'setTransform':
       for (const e of patch.entries) at(e.id).transform = e.transform
       break

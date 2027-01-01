@@ -1,6 +1,6 @@
-# Features — Phase 9 (P1)
+# Features
 
-New and changed capabilities from the Phase 9 P1 pass (issues #8–#11). The full product feature inventory is in the README; this page is the focused index for what landed here.
+What Lattice does, with the evidence for each. The README is the short version, [limitations](limitations.md) is what is missing, and the whole list is the [ledger](#portal-claim-ledger-phase-231) below. First, what came with phase 9 (issues #8–#11).
 
 ## Accessibility (#8)
 
@@ -106,8 +106,8 @@ or when an environment that production does not open is shown without saying so.
   phase; AI provider costs and operational limits still apply.
 - `windows-program` — Lattice as a program for Windows 11, with every tool inside and no
   network needed, an installer, updates that ask first, the PC's performance in the
-  sidebar and a folder of the PC for each workspace, whose text and code files are edited
-  in place. It works live with others, with hosted AI and calls, as the site
+  sidebar, projects saved in `.ocs` files and opened with a double click (47.4), and a folder
+  of the PC for each workspace, whose text and code files are edited in place. It works live with others, with hosted AI and calls, as the site
   does, and reads Drive's files from the folder of Google Drive for desktop, when the user
   says so. What it lacks is `windows-program-alone`. See desktop.md.
 
@@ -141,7 +141,7 @@ or when an environment that production does not open is shown without saying so.
 
 ### Stated limits — claims the portal makes *against* itself
 
-- `alpha-status` — no release has been cut. [limitations.md § Project maturity](limitations.md)
+- `alpha-status` — every version is an alpha, the released programs included. [limitations.md § Project maturity](limitations.md)
 - `no-mobile` — [limitations.md § Storage & platform](limitations.md)
 - `board-resize-and-sections-need-a-pointer` — the two board gestures that still have no
   keyboard route: resizing a card (a React Flow resize handle) and dropping one into a
@@ -165,9 +165,9 @@ or when an environment that production does not open is shown without saying so.
   stopped being true with [pitch-motion.md](pitch-motion.md).
   [limitations.md § Editing surfaces](limitations.md)
 - `windows-program-alone` — the Windows program does what the site does (47.3), but it does not see
-  what a browser holds unless Drive or a shared project carries it. In both, "the work is on your machine" means localStorage and IndexedDB
-  rather than a folder in a file manager, except for the text and code files opened from a
-  workspace's folder in the Windows program (47.8); the `/Lattice` folder Drive sync writes into is on
+  what a browser holds unless Drive, a shared project or an `.ocs` file carries it. In both, "the work is on your machine" means localStorage and IndexedDB
+  rather than a folder in a file manager, except for a project saved in an `.ocs` file (47.4), by hand, and the text and code
+  files opened from a workspace's folder in the Windows program (47.8); the `/Lattice` folder Drive sync writes into is on
   disk only for someone running Google Drive for desktop.
   [limitations.md § Storage & platform](limitations.md)
 - `photo-scene-local-only` — `src/store/photoStore.ts` persists scenes per project in the
@@ -205,9 +205,9 @@ or when an environment that production does not open is shown without saying so.
   not planned. What a deployment may still do is cap what an account spends on
   hosted AI — an operational limit, not a price.
 - **Infrastructure & Resources** — phase 27 (#511); provider-neutral compute,
-  S3-compatible/B2 storage and model/resource management are **not yet built**.
+  S3-compatible/B2 storage and model/resource management are built, at alpha, and mostly
+  tested against fakes.
   It has no portal claim of its own on purpose: this block names capabilities a
-  person would use, and the storage-backed ones (inputs over 3 MB, results that
-  survive a closed tab) arrive as `needs-backend` claims when they ship
+  person would use, and the storage-backed one is `deployment-storage`, above
   (27.5.6, #581). See
   architecture/infrastructure-resources.md.

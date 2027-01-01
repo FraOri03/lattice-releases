@@ -1,4 +1,4 @@
-import type { CreativeColor } from './color'
+import type { CreativeColor } from './color.js'
 
 /**
  * The typographic style model of the suite (26.8): character attributes,

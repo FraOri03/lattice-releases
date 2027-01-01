@@ -355,7 +355,7 @@ function Shell({
   }, [bridge, modeId, ownsControls, runCommand])
 
   // a panel asks for another — Links for Assets (36.25), a layer's row for its properties: the shell opens it in this workspace, or brings it to the front where it is open
-  useEffect(() => onPanelRequest((request) => shellLayout.reveal(target, request.panelId)), [target])
+  useEffect(() => onPanelRequest((request) => shellLayout.reveal(target, request.panelId, request.beside)), [target])
 
   // the degradation policy, applied while a creative environment is open (26.14)
   useEffect(() => creativeMemory.watch(), [])

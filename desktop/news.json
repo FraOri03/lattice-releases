@@ -1,6 +1,7 @@
 {
-  "version": "0.47.13",
+  "version": "0.47.4",
   "en": [
+    "A project can be a file: save it where you like, open it with a double click, give it to somebody.",
     "Lattice for macOS too: one program for Apple’s chips and Intel’s.",
     "A new installer: one window, one button, no administrator.",
     "A folder of your PC for each workspace: its text and code files are edited where they are.",
@@ -12,6 +13,7 @@
     "ChatGPT, Claude and Qwen, the apps, can work in your projects: a button for each, in Settings."
   ],
   "it": [
+    "Un progetto può essere un file: lo salvi dove vuoi, lo apri con un doppio clic, lo dai a qualcuno.",
     "Lattice anche per macOS: un solo programma per i chip Apple e Intel.",
     "Un nuovo installer: una finestra, un bottone, nessun amministratore.",
     "Una cartella del PC per ogni spazio di lavoro: i file di testo e codice si modificano dove sono.",

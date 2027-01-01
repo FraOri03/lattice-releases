@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { mapSlices } from '../model/slices'
 import { CreativeSession } from '../../../core/session'
 import { creativeDocuments, DamagedPayloadError, type CreativeDocumentStore } from '../../../core/persistence'
@@ -266,6 +267,7 @@ export class ForgeEditor {
   private saving: Promise<void> | null = null
   private savedVersion = 0
   private disposed = false
+  private readonly unasked = savesWhenAsked(() => (this.saving || this.autosave.dirtySince !== null ? this.saveNow() : undefined))
   private suspended = false
   private fitted = false
   private readonly docs: CreativeDocumentStore
@@ -743,6 +745,7 @@ export class ForgeEditor {
     if (this.session && this.autosave.dirtySince !== null) await this.saveNow()
     if (this.saving) await this.saving
     this.disposed = true
+    this.unasked()
     this.shared?.release()
     this.shared = null
     if (this.tilesTimer) clearTimeout(this.tilesTimer)

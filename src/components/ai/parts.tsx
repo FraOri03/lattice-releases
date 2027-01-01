@@ -611,7 +611,7 @@ export function AiLimitField({
  * What a vendor's key means: where it is kept, who is billed, and — for the
  * vendors it applies to — what it is not.
  *
- * The sentences under the key field, and, in Settings → AI, the keys card's
+ * The sentences under the key field, and, in Settings → API keys, the keys card's
  * description: one component so the two can never say different things.
  */
 export function ByokNotes({ provider }: { provider: ByokProviderMeta }) {
@@ -661,7 +661,7 @@ export function ByokField({
   onChange?: () => void
   /**
    * Print what this key's storage, billing and limits mean under the field.
-   * Settings → AI turns it off: there the same sentences are the keys card's
+   * Settings → API keys turns it off: there the same sentences are the keys card's
    * description, one control away, and the field is left as a field.
    */
   notes?: boolean

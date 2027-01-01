@@ -1,9 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { vaultStorage } from '@/lib/storage/vaultStorage'
-import type { CodeDocMeta, NoteDoc, RichDocMeta, VaultExport } from '@/types/model'
-import { blobToDataUrl } from '@/lib/media'
-import { storage } from '@/lib/storage/StorageProvider'
+import type { CodeDocMeta, NoteDoc, RichDocMeta } from '@/types/model'
 import { vaultKey } from '@/lib/storage/vaultScope'
 import { EMPTY_SESSION, openTab, tabFromSlots } from '@/lib/tabs/tabSession'
 import { registerAssetFacts } from '@/lib/assets/AssetRegistry'
@@ -252,63 +250,6 @@ registerAssetFacts({
     if (asset && !asset.sha256) useStore.getState().patchAsset(id, { sha256 })
   },
 })
-
-/**
- * Build a fully self-contained project file: vault metadata plus every
- * asset binary (base64) and every rich document body. Async because
- * payloads stream out of the StorageProvider.
- */
-export async function exportVaultFull(): Promise<VaultExport> {
-  const s = useStore.getState()
-  const assetData: Record<string, string> = {}
-  for (const id of Object.keys(s.assets)) {
-    const blob = await storage.getBlob(id)
-    if (blob) assetData[id] = await blobToDataUrl(blob)
-  }
-  const docData: Record<string, unknown> = {}
-  for (const id of Object.keys(s.docs)) {
-    const body = await storage.getDocument(id)
-    if (body) docData[id] = body
-  }
-  const codeData: Record<string, string> = {}
-  for (const id of Object.keys(s.codeDocs)) {
-    const source = await storage.getDocument(id)
-    if (typeof source === 'string') codeData[id] = source
-  }
-  const sheetData: Record<string, unknown> = {}
-  for (const id of Object.keys(s.sheetDocs)) {
-    const body = await storage.getDocument(id)
-    if (body) sheetData[id] = body
-  }
-  const presentData: Record<string, unknown> = {}
-  for (const id of Object.keys(s.presentDocs)) {
-    const body = await storage.getDocument(id)
-    if (body) presentData[id] = body
-  }
-  return {
-    app: 'lattice',
-    version: 8,
-    exportedAt: Date.now(),
-    workspaces: s.workspaces,
-    activeWorkspaceId: s.activeWorkspaceId,
-    folders: s.folders,
-    boards: s.boards,
-    boardOrder: s.boardOrder,
-    notes: s.notes,
-    assets: s.assets,
-    assetData,
-    docs: s.docs,
-    docData,
-    codeDocs: s.codeDocs,
-    codeData,
-    sheetDocs: s.sheetDocs,
-    sheetData,
-    presentDocs: s.presentDocs,
-    presentData,
-    projects: s.projects,
-    activeProjectId: s.activeProjectId,
-  }
-}
 
 const WIKILINK_RE = /\[\[([^\]]+)\]\]/g
 

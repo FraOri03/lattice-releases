@@ -1,4 +1,4 @@
-import type { CharacterAttributes, ParagraphAttributes } from './typeStyles'
+import type { CharacterAttributes, ParagraphAttributes } from './typeStyles.js'
 
 /**
  * Styled text, as a list of spans (26.8) — the content model of every text

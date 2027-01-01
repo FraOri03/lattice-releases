@@ -32,6 +32,9 @@ export interface StorageProvider {
  * is no connection on the other end to let go of.
  */
 export interface LocalStorageProvider extends StorageProvider {
+  /** The names of everything kept in one of the two: what a project's file is made from (`lib/ocs`). */
+  keys(of: 'blobs' | 'docs'): Promise<string[]>
+
   /**
    * Drop the connection to the database.
    *

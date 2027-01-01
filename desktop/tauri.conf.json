@@ -12,6 +12,17 @@
     "publisher": "Lattice",
     "homepage": "https://lattice-apps.com",
     "shortDescription": "Lattice",
+    "fileAssociations": [
+      {
+        "ext": ["ocs"],
+        "name": "Lattice project",
+        "description": "Lattice project",
+        "mimeType": "application/vnd.lattice.ocs+zip",
+        "role": "Editor",
+        "rank": "Owner",
+        "exportedType": { "identifier": "com.lattice-apps.ocs", "conformsTo": ["public.data"] }
+      }
+    ],
     "windows": {
       "nsis": {
         "installMode": "currentUser",

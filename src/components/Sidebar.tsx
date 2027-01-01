@@ -1,8 +1,8 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { notTrashed } from '@/lib/entities/entityLabel'
-import { useStore, exportVaultFull, type SidebarFilter } from '@/store/useStore'
+import { useStore, type SidebarFilter } from '@/store/useStore'
 import type { Board, VaultExport } from '@/types/model'
-import { downloadText } from '@/lib/download'
+import { isOcsName } from '@/lib/ocs/format'
 import { env } from '@/lib/env'
 import { formatBytes } from '@/lib/media'
 import {
@@ -45,6 +45,7 @@ const ResourceMeters = lazy(() => import('@/components/sidebar/ResourceMeters'))
 const SidebarMeters = __DESKTOP__ ? lazy(() => import('@/desktop/SidebarMeters')) : null
 // the files of the workspace's folder on this PC: the program only too (47.8)
 const FolderFiles = __DESKTOP__ ? lazy(() => import('@/desktop/FolderFiles')) : null
+const OcsMenu = __DESKTOP__ ? lazy(() => import('@/desktop/OcsMenu')) : null
 const CreativeFiles = lazy(() => import('@/components/sidebar/CreativeFiles'))
 
 /** The sidebar is a fixed width: unlike the inspector it is not resizable. */
@@ -340,6 +341,7 @@ export function Sidebar() {
   const onImportVaultFile = async (file: File | null) => {
     if (!file) return
     try {
+      if (isOcsName(file.name)) return await (await import('@/lib/ocs/actions')).openFiles([file])
       const data = JSON.parse(await file.text()) as VaultExport
       const ok = await confirmDialog({
         title: sb.vault.replaceTitle,
@@ -361,10 +363,11 @@ export function Sidebar() {
   const onExportVault = async () => {
     setExporting(true)
     try {
-      const vault = await exportVaultFull()
-      downloadText('vault.lattice.json', JSON.stringify(vault), 'application/json')
+      await (await import('@/lib/ocs/actions')).downloadProjects()
       const { activityLog } = await import('@/lib/collab/ActivityLogService')
       activityLog.log(activeProjectId, 'export', sb.vault.exported)
+    } catch (err) {
+      toast.error(sb.vault.exportFailed, err instanceof Error ? err.message : undefined)
     } finally {
       setExporting(false)
     }
@@ -417,6 +420,11 @@ export function Sidebar() {
 
       {/* project switcher */}
       <ProjectSwitcher />
+      {OcsMenu && (
+        <Suspense fallback={<div className="mb-2 h-7" />}>
+          <OcsMenu inProject />
+        </Suspense>
+      )}
 
       {/* search */}
       <div className="px-3 pb-2.5">
@@ -769,7 +777,7 @@ export function Sidebar() {
         <input
           ref={vaultInput}
           type="file"
-          accept="application/json,.json"
+          accept=".ocs,application/json,.json"
           hidden
           onChange={(e) => {
             void onImportVaultFile(e.target.files?.[0] ?? null)

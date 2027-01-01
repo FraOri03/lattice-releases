@@ -85,7 +85,7 @@ export function FluxGeneratePanel({ editor, readOnly }: { editor: FluxEditor; re
           {account && (
             <>
               <Note>{w.needsKeyBody}</Note>
-              <Primary label={w.openSettings} onClick={() => openSettings('ai')} />
+              <Primary label={w.openSettings} onClick={() => openSettings('keys')} />
             </>
           )}
         </Section>

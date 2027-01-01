@@ -3,6 +3,8 @@ import { useStore } from '@/store/useStore'
 import { useUiStore } from '@/store/useUiStore'
 import { useSyncStore } from '@/lib/sync/syncStore'
 import { useI18n } from '@/lib/i18n'
+import { useFolderCopy } from '@/lib/i18n/projectFolderMessages'
+import { detached } from '@/lib/async/detached'
 import { announce } from '@/lib/a11y/announcer'
 import { useModal } from '@/lib/ui/focusTrap'
 import { PROJECT_ICONS } from '@/lib/projects/ProjectRegistry'
@@ -43,6 +45,7 @@ export function NewProjectDialog({
   workspaceId?: string
 } = {}) {
   const t = useI18n()
+  const f = useFolderCopy()
   const iconName = useWorkspaceIconName()
   const open = useUiStore((s) => s.newProjectOpen)
   const setOpen = useUiStore((s) => s.setNewProjectOpen)
@@ -55,6 +58,7 @@ export function NewProjectDialog({
 
   const panel = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [icon, setIcon] = useState<string>(PROJECT_ICONS[1])
@@ -270,6 +274,30 @@ export function NewProjectDialog({
 
         {/* in a low window the fields scroll and the two buttons stay */}
         <div className="sticky -bottom-5 -mx-5 -mb-5 flex justify-end gap-2 border-t border-bord bg-panel px-5 pt-3 pb-5">
+          {/* the other way to have a project here: one that somebody saved (47.4) */}
+          <button
+            className="mr-auto min-h-8 cursor-pointer text-[12px] font-medium text-accent hover:underline"
+            onClick={() => {
+              if (!__DESKTOP__) return fileRef.current?.click()
+              onClose()
+              void import('@/desktop/ocsFiles').then((files) => files.opening(files.pickFile)()).catch(detached('ocs'))
+            }}
+          >
+            {f.openFile}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".ocs"
+            hidden
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? [])
+              e.target.value = ''
+              if (!files.length) return
+              onClose()
+              void import('@/lib/ocs/actions').then(({ openFiles }) => openFiles(files)).catch(detached('ocs'))
+            }}
+          />
           <button className="btn" onClick={onClose}>
             {t.newProject.cancel}
           </button>

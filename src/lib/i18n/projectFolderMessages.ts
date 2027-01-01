@@ -1,6 +1,6 @@
 import { useLocale } from './index'
 
-/** The words of the dashboard's project folders. */
+/** The words of the dashboard's project folders, and of its files. */
 const en = {
   folders: 'Folders',
   newFolder: 'New folder',
@@ -29,6 +29,9 @@ const en = {
   moved: (project: string, folder: string) => `“${project}” moved to ${folder}`,
   takenOut: (project: string) => `“${project}” taken out of its folder`,
   expand: (name: string) => `Show the projects in ${name}`,
+  downloadFile: 'Download as a file (.ocs)',
+  saveAsFile: 'Save as a file (.ocs)…',
+  openFile: 'Open an .ocs file…',
 }
 
 const it: typeof en = {
@@ -59,6 +62,9 @@ const it: typeof en = {
   moved: (project, folder) => `“${project}” spostato in ${folder}`,
   takenOut: (project) => `“${project}” tolto dalla cartella`,
   expand: (name) => `Mostra i progetti in ${name}`,
+  downloadFile: 'Scarica come file (.ocs)',
+  saveAsFile: 'Salva come file (.ocs)…',
+  openFile: 'Apri un file .ocs…',
 }
 
 export type FolderCopy = typeof en

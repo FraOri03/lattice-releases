@@ -63,7 +63,7 @@ import type { ComputeInput } from '../infra/compute.js'
  *
  * ## The user's own key is relayed, never used from here
  *
- * A RunPod credential the user typed into Settings → AI is read from the
+ * A RunPod credential the user typed into Settings → API keys is read from the
  * vault and sent with the request, to be used once and dropped. RunPod is
  * still not called from the browser, and for a better reason than symmetry
  * with OpenAI and Anthropic: its API sends no CORS headers for a web origin,

@@ -11,6 +11,8 @@ export interface PanelRequest {
   panelId: string
   /** What the panel is to show, by its own id: an asset, an artboard. */
   reveal?: string
+  /** Where it was not open: as a tab beside this one, the panel that asks. */
+  beside?: string
 }
 
 const listeners = new Set<(request: PanelRequest) => void>()

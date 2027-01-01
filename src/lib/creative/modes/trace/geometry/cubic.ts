@@ -1,7 +1,7 @@
-import type { Matrix } from '../../../object/transform'
-import type { Rect } from '../../../object/bounds'
-import { bracketRoot, inUnitInterval, solveCubic, solveQuadratic } from './roots'
-import { distanceSq, type Vec } from './vec'
+import type { Matrix } from '../../../object/transform.js'
+import type { Rect } from '../../../object/bounds.js'
+import { bracketRoot, inUnitInterval, solveCubic, solveQuadratic } from './roots.js'
+import { distanceSq, type Vec } from './vec.js'
 
 /**
  * The cubic Bézier segment — the one curve primitive of the Trace engine (26.1).

@@ -330,6 +330,48 @@ export function touchedIds(patch: TracePatch): string[] {
   return [...out]
 }
 
+/**
+ * Two patches as one, without what the first put in and the second takes out
+ * again: a board drawn over and over in one step of the history (26.21) is
+ * then as large as what it leaves, and not as everything it ever was.
+ */
+export function joined(first: TracePatch, then: TracePatch): TracePatch {
+  const both = { op: 'batch' as const, patches: [first, then] }
+  const steps = both.patches.flatMap((p) => (p.op === 'batch' ? p.patches : [p]))
+  const from = first.op === 'batch' ? first.patches.length : 1
+  // moved objects are not where they were inserted: then nothing is worked out
+  if (!steps.slice(from).some((p) => p.op === 'remove') || steps.some((p) => p.op === 'reparent' || p.op === 'batch')) return both
+  const inserted = new Map<string, TraceObject>()
+  /** For each step, what of it is taken back later. */
+  const lost = new Map<TracePatch, Set<string>>()
+  const home = new Map<string, TracePatch>()
+  for (const p of steps) {
+    if (p.op === 'insert') {
+      for (const o of p.objects) {
+        inserted.set(o.id, o)
+        home.set(o.id, p)
+      }
+    } else if (p.op === 'remove') {
+      const gone = new Set(p.ids)
+      const isGone = (id: string | null): boolean => id !== null && (gone.has(id) || isGone(inserted.get(id)?.parentId ?? null))
+      for (const id of [...inserted.keys()]) if (isGone(id)) gone.add(id)
+      for (const id of gone) {
+        const at = home.get(id)
+        if (!at || !inserted.delete(id)) continue
+        lost.set(at, (lost.get(at) ?? new Set()).add(id))
+        if (p.ids.includes(id)) lost.set(p, (lost.get(p) ?? new Set()).add(id))
+      }
+    }
+  }
+  if (!lost.size) return both
+  const left = steps.map((p): TracePatch => {
+    const out = lost.get(p)
+    if (!out) return p
+    return p.op === 'insert' ? { op: 'insert', objects: p.objects.filter((o) => !out.has(o.id)) } : p.op === 'remove' ? { op: 'remove', ids: p.ids.filter((id) => !out.has(id)) } : p
+  })
+  return batch(left) ?? { op: 'batch', patches: [] }
+}
+
 /** A batch, flattened one level, with empty steps dropped. `null` when nothing is left. */
 export function batch(patches: readonly (TracePatch | null | undefined)[]): TracePatch | null {
   const steps: TracePatch[] = []

@@ -501,9 +501,11 @@ export function openPanel(layout: PanelLayout, panelId: string): PanelLayout {
  * An unknown panel is left alone rather than thrown at: the request came from
  * a surface that does not know which panels this environment registers.
  */
-export function revealPanel(layout: PanelLayout, panelId: string): PanelLayout {
+export function revealPanel(layout: PanelLayout, panelId: string, beside?: string): PanelLayout {
   if (!creativePanels.get(panelId)) return layout
-  const opened = openPanel(layout, panelId)
+  // opened from another panel it belongs with: a tab of that one's group (26.21)
+  const host = beside && !locate(layout, panelId) ? locate(layout, beside) : null
+  const opened = host && host.where !== 'floating' ? dock(layout, panelId, host.where, { groupId: host.groupId }) : openPanel(layout, panelId)
   const at = locate(opened, panelId)
   if (!at) return opened
   const next = clone(opened)

@@ -5,7 +5,7 @@ import { useMyRole } from '@/lib/collab/useCollab'
 import { useOnline } from '@/lib/net/useOnline'
 import { useI18n } from '@/lib/i18n'
 import { aiSurfaceState } from '@/lib/ai/availability'
-import { BYOK_PROVIDERS, BYOK_PROVIDER_IDS, byokVendorLabel, hasRunPodCredential } from '@/lib/ai/byok'
+import { hasRunPodCredential } from '@/lib/ai/byok'
 import { consentHistory } from '@/lib/ai/consent'
 import { deploymentTakesReferences } from '@/lib/ai/registry'
 import { INPUT_RETENTION_GRACE_MS, RESULT_RETENTION_MS } from '@/lib/infra/storagePolicy'
@@ -14,11 +14,9 @@ import { useAiCapabilities } from '@/lib/ai/useAiCapabilities'
 import { useProjectAiPolicy } from '@/lib/ai/projectPolicyClient'
 import { hasHostedAiBackend } from '@/lib/env'
 import { aiHistory, clearAiHistory } from '@/lib/ai/history'
-import { AI_USAGE_PROVIDERS } from '@/lib/ai/usage'
 import { Card } from '@/components/settings/panels'
-import { AiConsentRow, AiHistoryRow, AiLimitField, ByokField, ByokNotes } from './parts'
+import { AiConsentRow, AiHistoryRow } from './parts'
 import { AiEngineSettings } from './AiEngineSettings'
-import { MapKeyFields, MapKeyNotes } from './MapKeyFields'
 import { AiCard } from './AiCard'
 import { AiActionsListCard, AiCostsCard, AiPrivacyCard, buildActionsModel } from './AiActionsCard'
 
@@ -34,9 +32,9 @@ const AiApps = __DESKTOP__ ? lazy(() => import('@/desktop/AiApps')) : null
  * The board panel used to hold all of this, and the result was a surface
  * where "how much have I got left" was four screens above the fold. The two
  * kinds of information have different lifetimes: an allowance changes while
- * you work and belongs over the workspace, and an engine address, a vendor
- * key, a licence and a retention policy are read carefully once and then left
- * alone. This is where the second kind lives.
+ * you work and belongs over the workspace, and an engine address, a licence
+ * and a retention policy are read carefully once and then left alone. This is
+ * where the second kind lives; the keys are next door, in `ApiKeys`.
  *
  * Nothing here is a summary of what the panel says — the panel no longer says
  * it. What a job carries, where it goes, who is billed and what may be done
@@ -47,8 +45,8 @@ const AiApps = __DESKTOP__ ? lazy(() => import('@/desktop/AiApps')) : null
  *
  * It was, as a nested block on the AI row, and it outgrew it: a row that
  * answers "what does this deployment talk to" cannot also carry twelve
- * actions, three key fields, a consent log and a project's history without
- * becoming the panel this section exists to relieve.
+ * actions, a consent log and a project's history without becoming the panel
+ * this section exists to relieve.
  *
  * Lazily loaded from `panels.tsx`. The settings screen mounts on every page
  * load and must not drag the cost tables, the catalogue and the providers in
@@ -61,7 +59,7 @@ export default function AiSettings() {
   const signedIn = !!account && account.providers.includes('google')
   const role = useMyRole()
   const projectId = useStore((s) => s.activeProjectId)
-  // keys, consent and the engine preference live in storage rather than in a
+  // consent, the history and the engine preference live in storage rather than in a
   // store: this is what re-reads them after a field here has changed one
   const [revision, bump] = useState(0)
   void revision
@@ -103,7 +101,6 @@ export default function AiSettings() {
     estimateWhy: t.ai.estimateWhy,
     tokenEstimateWhy: t.ai.tokenEstimateWhy,
   })
-  const keyProviders = BYOK_PROVIDER_IDS.map((id) => BYOK_PROVIDERS[id])
 
   return (
     <>
@@ -121,67 +118,6 @@ export default function AiSettings() {
           <AiApps signedIn={!!account && !account.providers.includes('mock')} />
         </Suspense>
       )}
-
-      {/* what each key means is the card's description: one control away, said once per vendor */}
-      <AiCard
-        title={t.ai.keysTitle}
-        description={
-          <>
-            {keyProviders.map((provider) => (
-              <div key={provider.id} className="flex flex-col gap-1">
-                <p className="text-[13px] leading-[19.5px] font-semibold text-ink">{byokVendorLabel(provider)}</p>
-                <ByokNotes provider={provider} />
-              </div>
-            ))}
-            <div className="flex flex-col gap-1">
-              <MapKeyNotes />
-            </div>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          {keyProviders.map((provider) => (
-            <ByokField key={provider.id} provider={provider} notes={false} onChange={() => bump((n) => n + 1)} />
-          ))}
-          {/* Pitch's map keys (#965): every key the owner holds, in one card */}
-          <MapKeyFields />
-        </div>
-      </AiCard>
-
-      {/*
-        * The ceilings the panel's windowed bars are drawn against.
-        *
-        * Under the keys rather than above them, because a limit is a thing you
-        * set for a key you have already added. Only providers that declare
-        * windows appear — today that is Claude alone, and the list is derived
-        * rather than hard-coded so a second one needs no change here.
-        */}
-      <AiCard
-        title={t.ai.limitsTitle}
-        description={
-          <>
-            <p className="text-[11px] leading-[17.88px] text-muted">{t.ai.limitsBody}</p>
-            <p className="text-[10.5px] leading-[17.06px] text-muted">{t.ai.limitsNotApi}</p>
-          </>
-        }
-      >
-        <div className="space-y-3">
-          {AI_USAGE_PROVIDERS.filter((provider) => provider.windows?.length).map((provider) => (
-            <div key={provider.id} className="space-y-1.5">
-              <span className="block text-[11.5px] font-medium">{provider.label}</span>
-              {provider.windows?.map((window) => (
-                <AiLimitField
-                  key={window}
-                  provider={provider.id}
-                  window={window}
-                  label={t.ai.limitsLabel(t.ai.creditsWindow[window])}
-                  onChange={() => bump((n) => n + 1)}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </AiCard>
 
       {/* 37.21: said once where it is the same, then a row each — see AiActionsCard */}
       <AiCostsCard model={model} />

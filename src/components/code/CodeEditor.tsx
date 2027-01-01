@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { useEffect, useRef, useState } from 'react'
 import Editor, { type OnMount } from '@monaco-editor/react'
 import { MonacoBinding } from 'y-monaco'
@@ -216,13 +217,17 @@ function CollabCodeEditor({
     const observer = (_e: unknown, tx: { origin: unknown }) => {
       if (tx.origin === binding) locallyDirty = true
       window.clearTimeout(saveTimer)
-      saveTimer = window.setTimeout(() => {
-        const silent = !locallyDirty
-        locallyDirty = false
-        persistCodeContent(codeId, yText.toString(), { silent })
-      }, 600)
+      saveTimer = window.setTimeout(save, 600)
+    }
+    const save = () => {
+      window.clearTimeout(saveTimer)
+      saveTimer = undefined
+      const silent = !locallyDirty
+      locallyDirty = false
+      persistCodeContent(codeId, yText.toString(), { silent })
     }
     yText.observe(observer)
+    const unasked = savesWhenAsked(() => saveTimer && save())
 
     // presence: active file + cursor line
     const m = useStore.getState().codeDocs[codeId]
@@ -241,6 +246,7 @@ function CollabCodeEditor({
     )
 
     cleanupRef.current = () => {
+      unasked()
       window.clearTimeout(saveTimer)
       // flush the latest merged state before unbinding
       persistCodeContent(codeId, yText.toString(), { silent: !locallyDirty })
@@ -331,12 +337,16 @@ function CheckoutCodeEditor({
 
   // flush unsaved edits + release the lock when the editor unmounts
   useEffect(() => {
+    const save = () => {
+      if (pending.current === null) return
+      window.clearTimeout(saveTimer.current)
+      persistCodeContent(codeId, pending.current)
+      pending.current = null
+    }
+    const unasked = savesWhenAsked(save)
     return () => {
-      if (pending.current !== null) {
-        window.clearTimeout(saveTimer.current)
-        persistCodeContent(codeId, pending.current)
-        pending.current = null
-      }
+      unasked()
+      save()
       if (!mini) {
         realtimeDocumentSync.releaseLock(codeId)
         presenceService.setEditing(undefined)

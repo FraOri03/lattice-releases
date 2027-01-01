@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { nid } from '@/lib/id'
 import { CreativeSession } from '../../../core/session'
 import { creativeDocuments, DamagedPayloadError, type CreativeDocumentStore } from '../../../core/persistence'
@@ -129,6 +130,7 @@ export class FluxEditor {
   private saving: Promise<void> | null = null
   private savedVersion = 0
   private disposed = false
+  private readonly unasked = savesWhenAsked(() => (this.saving || this.autosave.dirtySince !== null ? this.saveNow() : undefined))
   private suspended = false
   private fitted = false
   private lastMerge: { key: string; entryId: string; at: number } | null = null
@@ -385,6 +387,7 @@ export class FluxEditor {
     if (this.saving) await this.saving
     this.agent.skip()
     this.disposed = true
+    this.unasked()
     this.shared?.release()
     this.shared = null
     if (this.saveTimer) clearTimeout(this.saveTimer)

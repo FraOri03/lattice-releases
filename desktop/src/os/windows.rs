@@ -16,7 +16,7 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
     ICoreWebView2Profile2, ICoreWebView2Settings4, ICoreWebView2_13, COREWEBVIEW2_BROWSING_DATA_KINDS_GENERAL_AUTOFILL,
 };
 use webview2_com::{ClearBrowsingDataCompletedHandler, WindowCloseRequestedEventHandler};
-use windows::core::{Interface, HSTRING, PCWSTR};
+use windows::core::{w, Interface, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{CloseHandle, LocalFree, ERROR_CANCELLED, ERROR_SUCCESS, HANDLE, HLOCAL, HWND};
 use windows::Win32::Security::Cryptography::{CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB};
 use windows::Win32::Storage::FileSystem::{
@@ -32,7 +32,8 @@ use windows::Win32::System::JobObjects::{
 };
 use windows::Win32::System::Registry::{RegCloseKey, RegOpenKeyExW, HKEY, HKEY_CLASSES_ROOT, KEY_READ};
 use windows::Win32::System::Threading::{OpenThread, ResumeThread, TerminateProcess, CREATE_NO_WINDOW, CREATE_SUSPENDED, THREAD_SUSPEND_RESUME};
-use windows::Win32::UI::Shell::{FileOpenDialog, IFileOpenDialog, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH};
+use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+use windows::Win32::UI::Shell::{FileOpenDialog, FileSaveDialog, IFileDialog, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH};
 
 /// The address of the page. The vault belongs to it: it can never change.
 pub const ORIGIN: &str = "http://lattice.localhost";
@@ -176,15 +177,33 @@ pub fn swap(file: &Path, with: &Path) -> std::io::Result<()> {
     swapped.or_else(|_| fs::rename(with, file).map_err(Into::into)).map_err(|error: windows::core::Error| std::io::Error::from(error))
 }
 
-/// Windows' own window for picking a folder. `None` when it was closed without.
-pub fn pick(window: &WebviewWindow) -> Result<Option<PathBuf>, String> {
+/// What the user is asked to pick.
+pub enum Ask<'a> {
+    Folder,
+    /// A project in a file, to open.
+    Open,
+    /// Where to put one, and the name it starts with.
+    Save(&'a str),
+}
+
+/// Windows' own window for picking a folder or a file. `None` when it was closed without.
+pub fn pick(window: &WebviewWindow, ask: Ask) -> Result<Option<PathBuf>, String> {
     let window = window.clone();
+    let (folder, name) = (matches!(ask, Ask::Folder), if let Ask::Save(name) = ask { Some(crate::ocs::file_name(name)) } else { None });
     // it wants a thread of its own, set up its way
     std::thread::spawn(move || unsafe {
         let ready = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let picked = (|| {
-            let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
-            dialog.SetOptions(dialog.GetOptions()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)?;
+            let kind = if name.is_some() { &FileSaveDialog } else { &FileOpenDialog };
+            let dialog: IFileDialog = CoCreateInstance(kind, None, CLSCTX_INPROC_SERVER)?;
+            dialog.SetOptions(dialog.GetOptions()? | FOS_FORCEFILESYSTEM | if folder { FOS_PICKFOLDERS } else { Default::default() })?;
+            if !folder {
+                dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: w!("Lattice (*.ocs)"), pszSpec: w!("*.ocs") }])?;
+                dialog.SetDefaultExtension(w!("ocs"))?;
+            }
+            if let Some(name) = &name {
+                dialog.SetFileName(&HSTRING::from(name.as_str()))?;
+            }
             dialog.Show(window.hwnd().ok().map(|own| HWND(own.0)))?;
             let name = dialog.GetResult()?.GetDisplayName(SIGDN_FILESYSPATH)?;
             let path = name.to_string();

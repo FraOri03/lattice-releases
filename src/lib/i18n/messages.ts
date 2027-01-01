@@ -1150,7 +1150,7 @@ export const en = {
       'Tabs of this browser already edit together; other devices sync through Google Drive. Realtime across devices is switched on by whoever runs this installation of Lattice.',
     publicLinks: 'Public links',
     publicLinksBody:
-      'Sharing with people is role-based and server-enforced: invite them above and the realtime backend rejects anything their role does not allow. Truly public no-login links need an anonymous read-only viewer, which is not built yet — until then, share a copy instead: documents export to HTML/PDF/DOCX, presentations to PDF/PPTX, and the whole vault to a .lattice.json file. Nothing is ever exposed publicly by default.',
+      'Sharing with people is role-based and server-enforced: invite them above and the realtime backend rejects anything their role does not allow. Truly public no-login links need an anonymous read-only viewer, which is not built yet — until then, share a copy instead: documents export to HTML/PDF/DOCX, presentations to PDF/PPTX, and a whole project to an .ocs file. Nothing is ever exposed publicly by default.',
     rolesHeading: 'Roles',
   },
 
@@ -2338,19 +2338,20 @@ export const en = {
       exporting: 'Packing…',
       exportLabel: 'Export vault to file',
       exportHint:
-        'Export — download the whole vault (all projects, boards, notes, assets) as one file',
+        'Export — download every project, with its files, as one .ocs file',
       import: 'Import',
       importLabel: 'Import vault from file',
-      importHint: 'Import — open a .lattice.json project file',
+      importHint: 'Import — open an .ocs file, or an old .lattice.json one',
       replaceTitle: 'Replace the whole vault?',
       replaceBody:
-        'Importing a project file replaces ALL current boards, notes, documents ' +
-        'and assets in this browser.',
+        'This is a file from before .ocs: it replaces ALL current boards, notes, ' +
+        'documents and assets in this browser.',
       replaceConfirm: 'Replace everything',
       imported: 'Vault imported',
       importFailed: 'Import failed',
       unreadable: 'Could not read that file.',
-      exported: 'Exported the vault as a project file',
+      exported: 'Exported every project as a file',
+      exportFailed: 'Export failed',
     },
   },
 
@@ -2439,7 +2440,8 @@ export const en = {
       notifications: 'Notifications',
       security: 'Security',
       connections: 'Connected apps',
-      ai: 'AI and API keys',
+      ai: 'AI',
+      keys: 'API keys',
       storage: 'Storage and sync',
       developer: 'Developer',
     },
@@ -2450,7 +2452,8 @@ export const en = {
       notifications: 'Which events reach you, and where.',
       security: 'Sessions, devices and what protects the vault.',
       connections: 'The services Lattice talks to, and what each one gets.',
-      ai: 'Which engine runs an action, whose key pays for it, and what you may do with what comes back.',
+      ai: 'Which engine runs an action, what it costs, and what you may do with what comes back.',
+      keys: 'The keys of your own accounts, and the limits you set.',
       storage: 'Where your work lives and whether it is leaving this browser.',
       developer: 'Build information and keyboard shortcuts.',
     },
@@ -2860,7 +2863,7 @@ export const en = {
       'not-configured': 'No backend on this deployment runs this action.',
       'not-hosted':
         'The hosted worker has no workflow for this action: no model with a licence this product can ship was found for it. A key of your own would not change that.',
-      'no-key': 'Add your own key below and this runs on your account.',
+      'no-key': 'Add your own key in Settings → API keys and this runs on your account.',
       offline: 'This device is offline and this action needs the network.',
       'sign-in': 'Sign in with Google — hosted jobs are run against an account.',
       'local-unavailable':
@@ -2870,7 +2873,7 @@ export const en = {
       role: 'Your role in this project does not include running AI actions.',
       'model-unavailable':
         'The model this action needs is not available on the backend that would run it.',
-      off: 'AI is switched off in Settings → AI and API keys. Nothing runs and nothing is sent until you turn it back on.',
+      off: 'AI is switched off in Settings → AI. Nothing runs and nothing is sent until you turn it back on.',
       'policy-action':
         'This project’s AI policy does not allow this action. Whoever runs the project can change that in its sharing settings.',
       'policy-hosted':
@@ -3059,23 +3062,7 @@ export const en = {
       'third-party': 'A vendor you added a key for',
     },
     /* bring your own key */
-    /* ---- a ceiling the user declares, because no vendor publishes one ---- */
-
-    /**
-     * The other half of the panel's refusal to invent a limit.
-     *
-     * `usage.ts` will not draw a bar against a ceiling nobody published, which
-     * is right and leaves somebody who *does* know their own limit unable to
-     * say so. These are the fields where they say it — and the second sentence
-     * is the one this feature owes: the five-hour and weekly windows ration a
-     * Claude *subscription*, not an API key, so what this buys is the same way
-     * of reasoning about spend rather than a reading of anybody's meter.
-     */
-    limitsTitle: 'Your own limits',
-    limitsBody:
-      'Lattice knows what it spent on the key you added and nothing about that key’s balance at the vendor, so it will not draw a bar against a ceiling nobody published. Put your own number here and the two Claude bars fill against it.',
-    limitsNotApi:
-      'The five-hour and weekly windows are how a Claude subscription is rationed, not an API key — nothing here reads a meter at Anthropic. Nothing is ever refused because of a number you set: it changes what the bars mean, not what runs.',
+    /* ---- a ceiling the user declares; the card's own words are in aiSettingsMessages ---- */
     limitsLabel: (window: string) => `${window}, in USD`,
     limitsPlaceholder: 'No limit',
     limitsClear: 'Clear',
@@ -4766,7 +4753,7 @@ export const it: Catalog = {
       'Le schede di questo browser modificano già insieme; gli altri dispositivi si sincronizzano con Google Drive. Il tempo reale tra dispositivi lo attiva chi gestisce questa installazione di Lattice.',
     publicLinks: 'Link pubblici',
     publicLinksBody:
-      'La condivisione con le persone è basata sui ruoli e applicata dal server: invitale qui sopra e il backend realtime rifiuta tutto ciò che il loro ruolo non consente. I veri link pubblici senza login richiedono un visualizzatore anonimo in sola lettura, non ancora realizzato — nel frattempo condividi una copia: i documenti si esportano in HTML/PDF/DOCX, le presentazioni in PDF/PPTX e l’intero vault in un file .lattice.json. Nulla è mai esposto pubblicamente per impostazione predefinita.',
+      'La condivisione con le persone è basata sui ruoli e applicata dal server: invitale qui sopra e il backend realtime rifiuta tutto ciò che il loro ruolo non consente. I veri link pubblici senza login richiedono un visualizzatore anonimo in sola lettura, non ancora realizzato — nel frattempo condividi una copia: i documenti si esportano in HTML/PDF/DOCX, le presentazioni in PDF/PPTX e un intero progetto in un file .ocs. Nulla è mai esposto pubblicamente per impostazione predefinita.',
     rolesHeading: 'Ruoli',
   },
 
@@ -5736,19 +5723,20 @@ export const it: Catalog = {
       exporting: 'Preparazione…',
       exportLabel: 'Esporta il vault su file',
       exportHint:
-        'Esporta — scarica tutto il vault (progetti, board, note, risorse) in un solo file',
+        'Esporta — scarica tutti i progetti, con i loro file, in un solo file .ocs',
       import: 'Importa',
       importLabel: 'Importa il vault da file',
-      importHint: 'Importa — apri un file di progetto .lattice.json',
+      importHint: 'Importa — apri un file .ocs, o uno vecchio .lattice.json',
       replaceTitle: 'Sostituire tutto il vault?',
       replaceBody:
-        'Importare un file di progetto sostituisce TUTTE le board, le note, i ' +
+        'È un file di prima degli .ocs: sostituisce TUTTE le board, le note, i ' +
         'documenti e le risorse presenti in questo browser.',
       replaceConfirm: 'Sostituisci tutto',
       imported: 'Vault importato',
       importFailed: 'Importazione fallita',
       unreadable: 'Non sono riuscito a leggere quel file.',
-      exported: 'Vault esportato come file di progetto',
+      exported: 'Tutti i progetti esportati in un file',
+      exportFailed: 'Esportazione fallita',
     },
   },
   palette: {
@@ -5819,7 +5807,8 @@ export const it: Catalog = {
       notifications: 'Notifiche',
       security: 'Sicurezza',
       connections: 'App collegate',
-      ai: 'AI e Api-key',
+      ai: 'AI',
+      keys: 'Api-key',
       storage: 'Archiviazione e sync',
       developer: 'Sviluppo',
     },
@@ -5830,7 +5819,8 @@ export const it: Catalog = {
       notifications: 'Quali eventi ti raggiungono, e dove.',
       security: 'Sessioni, dispositivi e cosa protegge il vault.',
       connections: 'I servizi con cui Lattice parla, e cosa riceve ciascuno.',
-      ai: 'Quale motore esegue un’azione, con la chiave di chi, e cosa puoi fare con quello che torna indietro.',
+      ai: 'Quale motore esegue un’azione, quanto costa, e cosa puoi fare con quello che torna indietro.',
+      keys: 'Le chiavi dei tuoi account, e i limiti che ti dai.',
       storage: 'Dove vive il tuo lavoro e se sta uscendo da questo browser.',
       developer: 'Informazioni di build e scorciatoie da tastiera.',
     },
@@ -6215,7 +6205,7 @@ export const it: Catalog = {
       'not-configured': 'Nessun backend di questo deployment esegue questa azione.',
       'not-hosted':
         'Il worker ospitato non ha un workflow per questa azione: non è stato trovato un modello con una licenza distribuibile da questo prodotto. Una chiave tua non cambierebbe le cose.',
-      'no-key': 'Aggiungi una chiave tua qui sotto e l’azione gira sul tuo account.',
+      'no-key': 'Aggiungi una chiave tua in Impostazioni → Api-key e l’azione gira sul tuo account.',
       offline: 'Questo dispositivo è offline e l’azione ha bisogno della rete.',
       'sign-in': 'Accedi con Google — i lavori ospitati girano su un account.',
       'local-unavailable':
@@ -6225,7 +6215,7 @@ export const it: Catalog = {
       role: 'Il tuo ruolo in questo progetto non comprende l’esecuzione di azioni AI.',
       'model-unavailable':
         'Il modello richiesto da questa azione non è disponibile sul backend che la eseguirebbe.',
-      off: 'L’AI è spenta in Impostazioni → AI e Api-key. Non viene eseguito né inviato niente finché non la riaccendi.',
+      off: 'L’AI è spenta in Impostazioni → AI. Non viene eseguito né inviato niente finché non la riaccendi.',
       'policy-action':
         'La policy AI di questo progetto non consente questa azione. Chi gestisce il progetto può cambiarla nelle impostazioni di condivisione.',
       'policy-hosted':
@@ -6339,11 +6329,6 @@ export const it: Catalog = {
       deployment: 'Il backend GPU di questo deployment',
       'third-party': 'Un fornitore per cui hai aggiunto una chiave',
     },
-    limitsTitle: 'I tuoi limiti',
-    limitsBody:
-      'Lattice sa quanto ha speso con la chiave che hai aggiunto e non sa niente del saldo di quella chiave presso il fornitore, quindi non disegna una barra contro un tetto che nessuno pubblica. Metti qui il tuo numero e le due barre di Claude si riempiono su quello.',
-    limitsNotApi:
-      'Le finestre di 5 ore e settimanali sono il modo in cui viene razionato un abbonamento Claude, non una chiave API: qui non si legge nessun contatore di Anthropic. Un numero che imposti non rifiuta mai niente — cambia cosa significano le barre, non cosa viene eseguito.',
     limitsLabel: (window) => `${window}, in USD`,
     limitsPlaceholder: 'Nessun tetto',
     limitsClear: 'Azzera',

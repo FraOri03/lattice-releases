@@ -381,6 +381,12 @@ export const IcActivity = (p: P) => (
     <path d="M3 12h4l2.5-7 5 14 2.5-7h4" />
   </S>
 )
+export const IcKey = (p: P) => (
+  <S {...p}>
+    <circle cx="7.5" cy="16.5" r="4.5" />
+    <path d="M10.7 13.3L20 4M16 8l3 3M13 11l2 2" />
+  </S>
+)
 export const IcLock = (p: P) => <IcPanelsObjectLock size={15} {...p} />
 export const IcUnlock = (p: P) => <IcPanelsObjectUnlock size={15} {...p} />
 export const IcCopy = (p: P) => (

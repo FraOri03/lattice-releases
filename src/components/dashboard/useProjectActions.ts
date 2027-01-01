@@ -1,3 +1,4 @@
+import { detached } from '@/lib/async/detached'
 import { useCallback, useState } from 'react'
 import { useStore } from '@/store/useStore'
 import { useUiStore } from '@/store/useUiStore'
@@ -171,6 +172,11 @@ export function useProjectActions(project: Project): {
           toast.success(t.announcements.projectDuplicated(name))
         })()
       },
+      saveAsFile: () =>
+        void (__DESKTOP__
+          ? import('@/desktop/ocsFiles').then((files) => files.saveProject(project.id, true))
+          : import('@/lib/ocs/actions').then((files) => files.downloadProject(project.id))
+        ).catch(detached('ocs')),
       moveTo: moveToWorkspace,
       moveToFolder,
       newFolder: () => useFolderDialog.setState({ open: { projectId: project.id } }),

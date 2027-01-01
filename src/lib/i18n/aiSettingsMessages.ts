@@ -1,7 +1,7 @@
 import { useLocale } from './index'
 
 /**
- * The copy of Settings → AI's cards and guide: kept out of `messages.ts`,
+ * The copy of Settings → AI's and Settings → API keys' cards and guide: kept out of `messages.ts`,
  * which is on the first load, because Settings loads on demand.
  */
 
@@ -31,6 +31,16 @@ const en = {
     'Each row says where the action runs, what it is estimated to cost and whether it can start now. Open a row to see why it cannot, which engine runs it and where its result would land.',
   guidePrivacyBody:
     'For each group of actions: what leaves this device, who receives it and on what terms. What is the same for all of them is said once.',
+  /**
+   * The ceilings a user declares, because no vendor publishes one. The second
+   * sentence is the one this feature owes: the five-hour and weekly windows
+   * ration a Claude *subscription*, not an API key.
+   */
+  limitsTitle: 'Your own limits',
+  limitsBody:
+    'Lattice knows what it spent on the key you added and nothing about that key’s balance at the vendor, so it will not draw a bar against a ceiling nobody published. Put your own number here and the two Claude bars fill against it.',
+  limitsNotApi:
+    'The five-hour and weekly windows are how a Claude subscription is rationed, not an API key — nothing here reads a meter at Anthropic. Nothing is ever refused because of a number you set: it changes what the bars mean, not what runs.',
   /**
    * The map studio's two keys (#965), in the keys card with the vendors' ones:
    * the owner looks for every key in one place. They follow byok's rules, kept
@@ -76,6 +86,11 @@ const it: typeof en = {
     'Ogni riga dice dove gira l’azione, quanto costa a stima e se può partire adesso. Apri una riga per vedere perché non parte, quale motore la esegue e dove finirebbe il risultato.',
   guidePrivacyBody:
     'Per ogni gruppo di azioni: cosa esce da questo dispositivo, chi lo riceve e a quali condizioni. Ciò che è uguale per tutte è detto una volta sola.',
+  limitsTitle: 'I tuoi limiti',
+  limitsBody:
+    'Lattice sa quanto ha speso con la chiave che hai aggiunto e non sa niente del saldo di quella chiave presso il fornitore, quindi non disegna una barra contro un tetto che nessuno pubblica. Metti qui il tuo numero e le due barre di Claude si riempiono su quello.',
+  limitsNotApi:
+    'Le finestre di 5 ore e settimanali sono il modo in cui viene razionato un abbonamento Claude, non una chiave API: qui non si legge nessun contatore di Anthropic. Un numero che imposti non rifiuta mai niente — cambia cosa significano le barre, non cosa viene eseguito.',
   mapKeys: {
     heading: 'Mappe in Pitch',
     google: 'Google Maps — città 3D',

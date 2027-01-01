@@ -1,7 +1,5 @@
 import * as Y from 'yjs'
-import type { CreativeObjectFlags } from '../../../object/node'
 import { childrenOf, treeFromObjects, updateObjects } from '../../../object/tree'
-import type { Matrix } from '../../../object/transform'
 import type { PathGeometry, Subpath } from '../geometry/path'
 import { isValidShape, shapeGeometry } from '../geometry/shapes'
 import { applyTracePatch, applyTracePatchStep, subtree, touchedIds, type TracePatch } from './patch'
@@ -9,7 +7,10 @@ import { normalizeRich, type TextSpan } from '../../../services/richText'
 import { cleanTypeStyles, type TypeStyles } from '../../../services/typeStyles'
 import { bindDocument } from './patch'
 import { deepEqual } from './diff'
+import { DOCUMENT, OBJECTS, SYMBOLS, canonicalJson, charsOf, encodeSubpath, extrasOf, keysOf, readBase, readSubpaths, subpathRegister, writeBase, withNulls, writeSubpaths, writeText, type YObject } from './stored'
 import { mergeOverride, overrideFromParts, overrideParts, sparseOverride } from './overrides'
+
+export { canonicalJson }
 
 function hasRemove(patch: TracePatch): boolean {
   return patch.op === 'remove' || (patch.op === 'batch' && patch.patches.some(hasRemove))
@@ -107,52 +108,6 @@ function flatOverrides(overrides: Readonly<Record<string, SymbolOverride>> | und
   return out
 }
 
-const OBJECTS = 'trace.objects'
-const DOCUMENT = 'trace.document'
-const SYMBOLS = 'trace.symbols'
-
-type YObject = Y.Map<unknown>
-
-const KNOWN_OBJECT_KEYS = new Set([
-  'id',
-  'parentId',
-  'order',
-  'name',
-  'transform',
-  'flags',
-  'metadata',
-  'references',
-  'schema',
-  'domain',
-])
-
-function encodeSubpath(sp: Subpath): { c: boolean; p: number[]; k: string } {
-  return { c: sp.closed, p: sp.pts.slice(), k: sp.kinds }
-}
-
-/**
- * A subpath is a one-key `Y.Map` — a **register**. Replacing its value is a
- * last-writer-wins write, which is the defined behaviour for two people editing
- * the same subpath. Storing the value straight in the array instead would make
- * a replacement a delete plus an insert, and two concurrent replacements would
- * then merge into *two* subpaths — a duplicate neither author drew.
- */
-function subpathRegister(sp: Subpath): Y.Map<unknown> {
-  const register = new Y.Map<unknown>()
-  register.set('v', encodeSubpath(sp))
-  return register
-}
-
-function decodeSubpath(raw: unknown): Subpath {
-  const value = raw instanceof Y.Map ? raw.get('v') : raw
-  const v = (value ?? {}) as { c?: unknown; p?: unknown; k?: unknown }
-  return {
-    closed: v.c === true,
-    pts: Array.isArray(v.p) ? (v.p as number[]).slice() : [],
-    kinds: typeof v.k === 'string' ? v.k : '',
-  }
-}
-
 function subpathEquals(a: Subpath, b: Subpath): boolean {
   if (a.closed !== b.closed || a.kinds !== b.kinds || a.pts.length !== b.pts.length) return false
   for (let i = 0; i < a.pts.length; i++) if (a.pts[i] !== b.pts[i]) return false
@@ -176,41 +131,6 @@ function domainWithoutGeometry(domain: TraceDomain): Record<string, unknown> {
 /* ------------------------------------------------------------------ */
 /* Text content, as a Y.Text (26.8)                                     */
 /* ------------------------------------------------------------------ */
-
-type Chars = { ch: string; key: string; a: Record<string, unknown> }[]
-
-function charsOf(content: readonly TextSpan[]): Chars {
-  const out: Chars = []
-  for (const span of content) {
-    const a = (span.attributes ?? {}) as Record<string, unknown>
-    const key = canonicalJson(a)
-    for (const ch of span.insert) out.push({ ch, key, a })
-  }
-  return out
-}
-
-/** Every attribute key a span list uses: an insertion clears the ones it has not got. */
-function keysOf(...lists: Chars[]): Set<string> {
-  const keys = new Set<string>()
-  for (const list of lists) for (const c of list) for (const k of Object.keys(c.a)) keys.add(k)
-  return keys
-}
-
-function withNulls(a: Record<string, unknown>, keys: Set<string>): Record<string, unknown> {
-  const out: Record<string, unknown> = {}
-  for (const k of keys) out[k] = k in a ? a[k] : null
-  return out
-}
-
-function writeText(ytext: Y.Text, content: readonly TextSpan[]): void {
-  const chars = charsOf(content)
-  const keys = keysOf(chars)
-  let at = 0
-  for (const span of content) {
-    ytext.insert(at, span.insert, withNulls((span.attributes ?? {}) as Record<string, unknown>, keys))
-    at += span.insert.length
-  }
-}
 
 /**
  * Write the difference between two contents: the unchanged ends stay, a
@@ -265,29 +185,11 @@ function readText(ytext: unknown): TextSpan[] {
   )
 }
 
-function extrasOf(object: TraceObject): Record<string, unknown> {
-  const extras: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(object)) if (!KNOWN_OBJECT_KEYS.has(k)) extras[k] = v
-  return extras
-}
-
 function writeObject(ymap: YObject, object: TraceObject): void {
-  ymap.set('p', object.parentId)
-  ymap.set('o', object.order)
-  ymap.set('t', [...object.transform])
-  ymap.set('n', object.name)
-  ymap.set('f', { ...object.flags })
-  ymap.set('m', {
-    metadata: object.metadata,
-    references: object.references,
-    schema: object.schema,
-    extras: extrasOf(object),
-  })
+  writeBase(ymap, object)
   ymap.set('d', domainWithoutGeometry(object.domain))
   if (object.domain.type === 'trace.path') {
-    const g = new Y.Array<unknown>()
-    g.push(object.domain.geometry.subpaths.map(subpathRegister))
-    ymap.set('g', g)
+    writeSubpaths(ymap, object.domain.geometry.subpaths)
   }
   if (object.domain.type === 'trace.text') {
     const x = new Y.Text()
@@ -415,12 +317,9 @@ function updateObject(ymap: YObject, before: TraceObject, after: TraceObject): v
 function decodeObject(id: string, ymap: YObject): TraceObject | null {
   const d = ymap.get('d') as Record<string, unknown> | undefined
   if (!d || typeof d.type !== 'string') return null
-  const m = (ymap.get('m') as { metadata?: unknown; references?: unknown; schema?: unknown; extras?: unknown }) ?? {}
   let domain = { ...d } as unknown as TraceDomain
   if (d.type === 'trace.path') {
-    const g = ymap.get('g')
-    const subpaths = g instanceof Y.Array ? g.toArray().map(decodeSubpath) : []
-    domain = { ...(d as object), geometry: { subpaths } as PathGeometry } as TraceDomain
+    domain = { ...(d as object), geometry: { subpaths: readSubpaths(ymap) } as PathGeometry } as TraceDomain
     // a live shape's geometry is its parameters' (26.4): two people changing
     // one and the other at once must not leave them disagreeing
     const shape = (d as { shape?: unknown }).shape
@@ -455,25 +354,7 @@ function decodeObject(id: string, ymap: YObject): TraceObject | null {
     const { overrides: _stale, ...rest } = d as Record<string, unknown>
     domain = (Object.keys(overrides).length ? { ...rest, overrides } : rest) as unknown as TraceDomain
   }
-  const transform = ymap.get('t')
-  return {
-    ...((m.extras as Record<string, unknown>) ?? {}),
-    id,
-    parentId: (ymap.get('p') as string | null) ?? null,
-    order: (ymap.get('o') as string) ?? 'V',
-    name: (ymap.get('n') as string) ?? '',
-    transform: (Array.isArray(transform) && transform.length === 6 ? transform : [1, 0, 0, 1, 0, 0]) as unknown as Matrix,
-    flags: (ymap.get('f') as CreativeObjectFlags) ?? {
-      hidden: false,
-      excludeFromExport: false,
-      locked: false,
-      hitTestable: true,
-    },
-    metadata: (m.metadata as TraceObject['metadata']) ?? {},
-    references: (m.references as TraceObject['references']) ?? [],
-    schema: typeof m.schema === 'number' ? m.schema : 1,
-    domain,
-  }
+  return readBase(id, ymap, domain)
 }
 
 export interface RemoteChange {
@@ -858,18 +739,6 @@ export class TraceCrdt {
       }),
     )
   }
-}
-
-/** JSON with object keys sorted, so two equal values always print the same. */
-export function canonicalJson(value: unknown): string {
-  return JSON.stringify(value, (_key, v: unknown) => {
-    if (!v || typeof v !== 'object' || Array.isArray(v)) return v
-    const sorted: Record<string, unknown> = {}
-    for (const k of Object.keys(v as Record<string, unknown>).sort()) {
-      sorted[k] = (v as Record<string, unknown>)[k]
-    }
-    return sorted
-  })
 }
 
 /**

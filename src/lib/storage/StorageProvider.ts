@@ -76,6 +76,10 @@ class IndexedDbStorageProvider implements LocalStorageProvider {
     await asPromise((await this.store(DOCS, 'readwrite')).delete(id))
   }
 
+  async keys(of: 'blobs' | 'docs'): Promise<string[]> {
+    return (await asPromise((await this.store(of, 'readonly')).getAllKeys())).map(String)
+  }
+
   async clear(): Promise<void> {
     await asPromise((await this.store(BLOBS, 'readwrite')).clear())
     await asPromise((await this.store(DOCS, 'readwrite')).clear())

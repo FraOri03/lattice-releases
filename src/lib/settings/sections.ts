@@ -10,8 +10,9 @@
  * "Storage and sync" in a different place depending on who was asked.
  *
  * `ai` is its own leaf rather than a block nested under `connections`: it
- * holds the keys, the engine, the per-action disclosures and the consent log,
- * and a panel that deep is not a detail of a row in another one.
+ * holds the engine, the per-action disclosures and the consent log, and a
+ * panel that deep is not a detail of a row in another one. `keys` was the
+ * middle of it until the two together were too long to look through.
  *
  * Pure on purpose — no React, no store — so ordering and validation can be
  * asserted without a DOM, the way `lib/layout/tiers` and `lib/nav/navUrl` are.
@@ -25,6 +26,7 @@ export type SettingsSection =
   | 'security'
   | 'connections'
   | 'ai'
+  | 'keys'
   | 'storage'
   /** The Windows program's own (47.6); the site has no such section. */
   | 'program'
@@ -39,6 +41,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   'security',
   'connections',
   'ai',
+  'keys',
   'storage',
   ...(__DESKTOP__ ? (['program'] as const) : []),
   'developer',

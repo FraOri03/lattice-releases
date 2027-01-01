@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { nid } from '@/lib/id'
 import type { ConstructionReviewView } from './construction'
 import { CreativeSession } from '../../../core/session'
@@ -56,6 +57,7 @@ import {
   batch,
   bindDocument,
   invertTracePatch,
+  joined,
   touchedIds,
   type TracePatch,
 } from '../model/patch'
@@ -642,6 +644,7 @@ export class TraceEditor {
   private readonly listeners = new Set<() => void>()
   private saveTimer: ReturnType<typeof setTimeout> | null = null
   private disposed = false
+  private readonly unasked = savesWhenAsked(() => (this.autosave.dirtySince !== null ? this.saveNow() : undefined))
   /** Left with the drawing kept (26.14): see `suspend`. */
   private suspended = false
   private readonly store: CreativeDocumentStore
@@ -1455,6 +1458,7 @@ export class TraceEditor {
     if (this.saveTimer) clearTimeout(this.saveTimer)
     if (this.session && this.autosave.dirtySince !== null) await this.saveNow()
     this.disposed = true
+    this.unasked()
     this.unsubscribePalette()
     this.unsubscribeSymbols()
     this.unsubscribeLibrary()
@@ -1575,11 +1579,12 @@ export class TraceEditor {
       !this.history.future.some((e) => e.origin === this.author)
     const id = folds ? last.id : nid('ctx')
     if (folds) {
+      const whole = foldPatches(last.patch as TracePatch, patch)
       const merged = {
         ...last,
-        patch: foldPatches(last.patch as TracePatch, patch),
+        patch: whole,
         inverse: foldPatches(inverse, last.inverse as TracePatch, true),
-        objectIds: [...new Set([...last.objectIds, ...touchedIds(patch)])],
+        objectIds: touchedIds(whole),
         at: this.now(),
       }
       this.history = { past: [...this.history.past.slice(0, -1), { ...merged, bytes: estimateBytes(merged.patch) + estimateBytes(merged.inverse) }], future: this.history.future }
@@ -3142,7 +3147,8 @@ export class TraceEditor {
  * text's whole domain, so the run's patch is its last keystroke — folded into
  * the insert that made the text, when it did — and its inverse is the first
  * keystroke's: keeping every intermediate copy would grow a run by the
- * whole text per keystroke. Anything else is kept as a batch.
+ * whole text per keystroke. Anything else is kept as a batch, without what one
+ * step put in and the next took out.
  */
 function foldPatches(first: TracePatch, then: TracePatch, inverse = false): TracePatch {
   // for an inverse the order is reversed: `first` undoes the newer step
@@ -3155,11 +3161,11 @@ function foldPatches(first: TracePatch, then: TracePatch, inverse = false): Trac
     // undoing the run: undo back to before its first step
     if (o && n && o.id === n.id) return older
     if (older.op === 'remove' && n && older.ids.length === 1 && older.ids[0] === n.id) return older
-    return { op: 'batch', patches: [first, then] }
+    return joined(first, then)
   }
   if (o && n && o.id === n.id) return newer
   if (older.op === 'insert' && n && older.objects.length === 1 && older.objects[0].id === n.id) {
     return { op: 'insert', objects: [{ ...older.objects[0], domain: n.domain }] }
   }
-  return { op: 'batch', patches: [first, then] }
+  return joined(first, then)
 }

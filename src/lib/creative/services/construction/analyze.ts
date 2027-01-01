@@ -16,11 +16,10 @@ import {
   type Cluster,
   type LineCluster,
   type Pt,
-  type ReviewStatus,
   type StraightSeg,
-} from './geom'
-import type { Bounds, Box, ComponentBox, CurvePath, CurveSeg, ShapeRecord } from './items'
-import type { ConstructionGrid } from './regularize'
+} from './geom.js'
+import type { Bounds, Box, ComponentBox, CurvePath, CurveSeg, ShapeRecord } from './items.js'
+import type { ConstructionGrid } from './grid.js'
 
 /**
  * The construction analysis (26.17) — Logo Construction's `lc-analyze.jsx`:
@@ -92,6 +91,20 @@ export interface ConstructionShow {
   spacingRuler: boolean
 }
 
+export const EVERYTHING: ConstructionShow = {
+  axes: true,
+  diagonals: true,
+  circles: true,
+  ellipses: true,
+  tangents: true,
+  intersections: true,
+  bbox: true,
+  proportions: true,
+  handles: true,
+  modularGrid: true,
+  spacingRuler: true,
+}
+
 export interface AnalysisSettings {
   /** 0.2 – 2: a multiplier on the scale-relative base tolerance. */
   tolerance: number
@@ -113,7 +126,6 @@ export interface DiagonalLine extends LineCluster {
   evidenceClass?: 'ambiguous' | 'reliable' | 'reviewed'
   role?: 'primary' | 'secondary' | 'local'
   drawMode?: 'full' | 'local'
-  status?: ReviewStatus
 }
 
 export interface EllipseFit {
@@ -219,14 +231,22 @@ export interface ConstructionModel {
   moduleHidden?: boolean
   handles?: { a: Pt; h: Pt }[]
   componentBoxes?: ComponentBox[]
-  /** The grid the regularizer snaps to — drawn as lines. */
+  /** A geometrized copy's grid, drawn as lines: where its squares would be too many to draw one by one. */
   constructionGrid?: ConstructionGrid
   /** The same grid drawn as its squares, on a geometrized copy's board. */
   constructionSquares?: ConstructionGrid
   /** The rectangle a diagonal drawn in full is clipped to. */
   diagonalClip?: ConstructionGrid
-  /** What a guided review decided about anchors. */
-  reviewConstraints?: { protectedPoints: Pt[]; forcedPoints: Pt[] } | null
+  /** A copy's radii in squares of its grid, each where its circle's centre is. */
+  radii?: { at: Pt; text: string }[]
+}
+
+/** What the geometrizer finds in an artwork as it is drawn: exact where the analysis of its anchors is a guess. */
+export interface Recognised {
+  circles: CircleCandidate[]
+  ellipses: EllipseFit[]
+  diagonals: DiagonalLine[]
+  symmetry: { v: boolean; h: boolean }
 }
 
 /** What `build` reads of a snapshot: a test can hand it no more than that. */
@@ -1088,8 +1108,8 @@ export function baseTolerance(diag: number, tolerance: number): number {
   return clamp(diag * 0.006 * tolerance, 0.5, 24)
 }
 
-/** The construction model of a snapshot. */
-export function buildModel(snap: AnalysisSnapshot, cfg: AnalysisSettings): ConstructionModel {
+/** The construction model of a snapshot, on what the geometrizer recognised when it is at hand, in a module that is known or else looked for. */
+export function buildModel(snap: AnalysisSnapshot, cfg: AnalysisSettings, seen: Recognised | null = null, module?: ModuleInfo): ConstructionModel {
   // [L, T, R, B], y up: T above B
   const b: Bounds = snap.bounds ? [snap.bounds[0], snap.bounds[1], snap.bounds[2], snap.bounds[3]] : [0, 0, 0, 0]
   const w = b[2] - b[0]
@@ -1138,15 +1158,15 @@ export function buildModel(snap: AnalysisSnapshot, cfg: AnalysisSettings): Const
     model.hLines = pickAxisLines(yClusters, [b[1], b[3], cy], tolBase, D)
   }
 
-  if (cfg.show.diagonals) model.diagonals = detectDiagonals(snap, tolBase, D, diag)
+  if (cfg.show.diagonals) model.diagonals = seen ? seen.diagonals : detectDiagonals(snap, tolBase, D, diag)
 
   if (cfg.show.circles || cfg.show.ellipses) {
-    const cd = detectCircles(snap, tolBase, D, diag)
+    const cd = seen ?? detectCircles(snap, tolBase, D, diag)
     model.circles = cfg.show.circles ? cd.circles : []
     model.ellipses = cfg.show.ellipses ? cd.ellipses : []
     // centres snapped to the clusters only where the snapped circle still explains the arc
     const snapTol = tolBase * 2
-    model.circles = model.circles.map((c) => snapCircleIfCoherent(c, xClusters, yClusters, snapTol, tolBase))
+    if (!seen) model.circles = model.circles.map((c) => snapCircleIfCoherent(c, xClusters, yClusters, snapTol, tolBase))
   }
 
   // the drawn lines' positions, for tangents and key points
@@ -1157,13 +1177,16 @@ export function buildModel(snap: AnalysisSnapshot, cfg: AnalysisSettings): Const
   if (cfg.show.intersections) model.keyPoints = detectKeyPoints(snap, vVals, hVals, tolBase, D.keyPointCap)
 
   // symmetry about the box's centre
-  const symPts = snap.anchors.concat(snap.extrema)
-  if (symmetryScore(symPts, 'v', cx, tolBase * 1.5) >= 0.86) model.symmetry.v = true
-  if (symmetryScore(symPts, 'h', cy, tolBase * 1.5) >= 0.86) model.symmetry.h = true
+  if (seen) model.symmetry = { ...seen.symmetry }
+  else {
+    const symPts = snap.anchors.concat(snap.extrema)
+    if (symmetryScore(symPts, 'v', cx, tolBase * 1.5) >= 0.86) model.symmetry.v = true
+    if (symmetryScore(symPts, 'h', cy, tolBase * 1.5) >= 0.86) model.symmetry.h = true
+  }
 
   // the x unit's square grid and the dimensions in it
   if (cfg.show.modularGrid || cfg.show.spacingRuler) {
-    model.module = detectModule(snap, model, tolBase, diag)
+    model.module = module ?? detectModule(snap, model, tolBase, diag)
     // still computed when not drawn: the spacing labels use it
     if (!cfg.show.modularGrid) model.moduleHidden = true
     if (cfg.show.spacingRuler) model.spacing = buildSpacing(snap, model.module, tolBase, quoteMode)

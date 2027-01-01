@@ -618,8 +618,9 @@ export const TRACE_ARTBOARDS_PANEL = 'trace.artboards'
 export const TRACE_GUIDES_PANEL = 'trace.guides'
 /** Colour and print: the document's colour, proofing, the output preview (26.11). */
 export const TRACE_COLOR_PANEL = 'trace.color'
-/** Construction: the artwork's geometry recognised, drawn and geometrized (26.17). */
+/** Construction: the artwork's geometry recognised and drawn (26.17); Geometrize: a copy of it on exact lines and arcs (26.21). */
 export const TRACE_CONSTRUCTION_PANEL = 'trace.construction'
+export const TRACE_GEOMETRIZE_PANEL = 'trace.geometrize'
 /** Align, as Illustrator's panel: icon buttons, one click each (36.21). */
 export const TRACE_ALIGN_PANEL = 'trace.align'
 /** The status bar's collaboration slot (26.13). */
@@ -682,8 +683,9 @@ export function installTrace(): void {
   registerConstructionCatalogue()
   if (!creativePanels.get(TRACE_CONSTRUCTION_PANEL)) {
     creativePanels.register({ id: TRACE_CONSTRUCTION_PANEL, scope: 'mode', modeId: TRACE_MODE_ID, labelKey: 'construction.panel', iconId: 'trace.panel.construction', home: 'right', defaultSize: 320, minSize: 260 })
+    creativePanels.register({ id: TRACE_GEOMETRIZE_PANEL, scope: 'mode', modeId: TRACE_MODE_ID, labelKey: 'construction.geometrize.panel', iconId: 'trace.panel.geometrize', home: 'right', defaultSize: 320, minSize: 260 })
   }
-  for (const preset of ['essentials', 'branding', 'illustration']) contributeToPreset(TRACE_MODE_ID, preset, 'right', [TRACE_CONSTRUCTION_PANEL])
+  for (const preset of ['essentials', 'branding', 'illustration']) contributeToPreset(TRACE_MODE_ID, preset, 'right', [TRACE_CONSTRUCTION_PANEL, TRACE_GEOMETRIZE_PANEL], { tabbed: true })
   // 36.21: Align, a panel of icon buttons as Illustrator's — where layout work is done
   if (!creativePanels.get(TRACE_ALIGN_PANEL)) {
     creativePanels.register({ id: TRACE_ALIGN_PANEL, scope: 'mode', modeId: TRACE_MODE_ID, labelKey: 'trace.align.panel', iconId: 'trace.align.left', home: 'right', defaultSize: 190, minSize: 170 })

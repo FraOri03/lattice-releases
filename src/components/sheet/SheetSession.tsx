@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import {
   createContext,
   useCallback,
@@ -379,6 +380,7 @@ export function SheetSessionProvider({
 
   // flush unsaved edits when the session unmounts or the doc switches
   useEffect(() => flush, [flush])
+  useEffect(() => savesWhenAsked(flush), [flush])
 
   const schedule = useCallback(
     (next: SpreadsheetBody, theirs = false) => {

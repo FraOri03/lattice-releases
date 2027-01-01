@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '@/store/useStore'
 import { useI18n, useLocale } from '@/lib/i18n'
 import { aiCopy } from '@/lib/i18n/pitchAiMessages'
-import { useAiFormCopy } from '@/lib/i18n/aiFormMessages'
 import { useOnline } from '@/lib/net/useOnline'
 import { useOptionalAccount } from '@/lib/auth/AccountProvider'
 import { useMyRole } from '@/lib/collab/useCollab'
@@ -72,7 +71,6 @@ export function AiMode({ meta, deck, scene, sceneNumber, component, readOnly, on
   const t = useI18n()
   const locale = useLocale()
   const tx = aiCopy[locale]
-  const formCopy = useAiFormCopy().editor
   const online = useOnline()
   const account = useOptionalAccount()
   const signedIn = !!account && account.providers.includes('google')
@@ -92,6 +90,7 @@ export function AiMode({ meta, deck, scene, sceneNumber, component, readOnly, on
   useEffect(() => () => run.current?.abort(), [])
 
   const availability = aiAvailability('pitch-patch', { online, signedIn, role, policy })
+  const noKey = availability.blocked === 'no-key'
   const body = deck.body
   const target = proposal ? body?.scenes.find((s) => s.id === proposal.sceneId) : scene
   const now = useMemo(() => (target && proposal ? componentView(target, proposal.componentId) : null), [target, proposal])
@@ -238,11 +237,10 @@ export function AiMode({ meta, deck, scene, sceneNumber, component, readOnly, on
         </div>
         {readOnly && <p className="text-[13px] text-muted">{tx.readOnly}</p>}
         {availability.blocked && (
-          // the settings' own sentence says the key goes "below", where here there is nothing
-          <p className="text-[12px] leading-relaxed text-muted">{availability.blocked === 'no-key' ? formCopy.needsKey : t.ai.blocked[availability.blocked]}</p>
+          <p className="text-[12px] leading-relaxed text-muted">{t.ai.blocked[availability.blocked]}</p>
         )}
         {availability.blocked && (
-          <button className="w-fit text-[12px] text-accent hover:underline" onClick={() => useStore.getState().openSettings('ai')}>{t.ai.openAiSettings}</button>
+          <button className="w-fit text-[12px] text-accent hover:underline" onClick={() => useStore.getState().openSettings(noKey ? 'keys' : 'ai')}>{noKey ? t.settings.sections.keys : t.ai.openAiSettings}</button>
         )}
         {availability.runnable && <AiDisclosureNote availability={availability} />}
         {asking && availability.consent && <AiConsentCard subject={availability.consent} onGranted={() => void start()} onDeclined={() => setAsking(false)} />}

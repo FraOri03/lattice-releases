@@ -183,7 +183,7 @@ export const onboardingEn = {
         body: 'A project exports to one readable file. That copy is yours.',
       },
     ],
-    localFirstCaveat: 'In a browser tab, “on this device” means that browser’s storage; in the program, storage of its own. Neither is a folder in your file manager, and by themselves they do not see each other’s work.',
+    localFirstCaveat: 'In a browser tab, “on this device” means that browser’s storage; in the program, storage of its own. Neither is a folder in your file manager, and by themselves they do not see each other’s work. Save a project as an .ocs file to keep it where you like, or to take it from one to the other.',
     program: {
       windows: 'Download for Windows',
       mac: 'Download for macOS',
@@ -564,7 +564,7 @@ export const onboardingIt: typeof onboardingEn = {
         body: 'Un progetto si esporta in un unico file leggibile. Quella copia è tua.',
       },
     ],
-    localFirstCaveat: 'In una scheda del browser, «su questo dispositivo» vuol dire nell’archivio di quel browser; nel programma, in un archivio suo. Nessuno dei due è una cartella del computer, e da soli l’uno non vede il lavoro dell’altro.',
+    localFirstCaveat: 'In una scheda del browser, «su questo dispositivo» vuol dire nell’archivio di quel browser; nel programma, in un archivio suo. Nessuno dei due è una cartella del computer, e da soli l’uno non vede il lavoro dell’altro. Salva un progetto come file .ocs per tenerlo dove vuoi, o per portarlo dall’uno all’altro.',
     program: {
       windows: 'Scarica per Windows',
       mac: 'Scarica per macOS',

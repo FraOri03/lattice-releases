@@ -30,6 +30,7 @@ import { IcClock, IcHome, IcMail, IcStar, IcTrash, IcUsers } from '@/components/
 
 // the folder on this PC the workspace works in: the Windows program only (47.8)
 const FolderPicker = __DESKTOP__ ? lazy(() => import('@/desktop/FolderPicker')) : null
+const OcsMenu = __DESKTOP__ ? lazy(() => import('@/desktop/OcsMenu')) : null
 
 const ICON: Record<Destination, typeof IcHome> = {
   home: IcHome,
@@ -162,6 +163,11 @@ export function DashboardNav() {
         {FolderPicker && (
           <Suspense fallback={<div className="mt-1 h-[38px]" />}>
             <FolderPicker />
+          </Suspense>
+        )}
+        {OcsMenu && (
+          <Suspense fallback={<div className="mt-1 h-[38px]" />}>
+            <OcsMenu />
           </Suspense>
         )}
       </div>

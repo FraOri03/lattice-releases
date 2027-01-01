@@ -121,7 +121,7 @@ impl Line {
 
     /// `Err` is for the person: the app shows it.
     async fn ask(&self, message: &str) -> Result<Option<Value>, String> {
-        const AGAIN: &str = "In Lattice, open Settings, AI and API keys, and connect this app again.";
+        const AGAIN: &str = "In Lattice, open Settings, AI, and connect this app again.";
         // read each time: connecting again is enough, and the app stays open
         let token = token(&self.folder, &self.app, "secret").ok_or_else(|| format!("This app is not connected to Lattice. {AGAIN}"))?;
         let mut asked = self

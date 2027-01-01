@@ -7,6 +7,7 @@ import { importAdapterFor } from '@/lib/convert/ConversionService'
 import { isCodeExt, langForExt } from '@/lib/code/languages'
 import { useStore } from '@/store/useStore'
 import { useUiStore } from '@/store/useUiStore'
+import { isOcsName } from '@/lib/ocs/format'
 import { openZipSafely, readEntry, UnsafeArchiveError } from './safeZip'
 import type { AssetDoc, CardData, CardType } from '@/types/model'
 import { detached } from '@/lib/async/detached'
@@ -301,8 +302,12 @@ export async function importFile(file: File): Promise<ImportOutcome> {
   }
 }
 
-export async function importFiles(files: File[]): Promise<ImportOutcome[]> {
+export async function importFiles(all: File[]): Promise<ImportOutcome[]> {
   const out: ImportOutcome[] = []
+  // a project is not a file of this one: it opens as another, and says so itself
+  const files = all.filter((f) => !isOcsName(f.name))
+  if (files.length < all.length) await (await import('@/lib/ocs/actions')).openFiles(all.filter((f) => isOcsName(f.name)))
+  if (!files.length) return out
   const setProgress = useUiStore.getState().setImportProgress
   try {
     // multi-file 3D bundles: main files adopt companions from the batch

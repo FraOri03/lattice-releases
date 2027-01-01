@@ -1,9 +1,10 @@
 import type { ConstructionCatalog } from '../constructionMessages'
 import type { DrawStats } from './drawing'
-import type { ReviewStatus } from './geom'
 import type { Preflight, Skipped } from './items'
-import type { ConstructionConfig, ConstructionFailureCode, GeometrizeStats } from './operations'
-import type { Strength } from './regularize'
+import type { ConstructionConfig, ConstructionFailureCode, Found, GeometrizeStats } from './operations'
+import type { GeometrizeSettings } from './rebuild'
+import type { ReviewPart } from './review'
+import type { Decision } from '../geometrizer/types'
 
 /**
  * What the Construction panel asks of an environment (26.17) — the part of
@@ -19,7 +20,7 @@ export type HostFailureCode =
   | 'NO_REVIEW'
   /** Protect or force with no anchor of the reviewed artwork selected. */
   | 'NO_ANCHOR_SELECTION'
-  /** The reviewed artwork was deleted since the review was prepared. */
+  /** The reviewed artwork was deleted or changed since the review was prepared. */
   | 'REVIEW_GONE'
   /** The drawing refused the edit: something locked was in the way. */
   | 'REFUSED'
@@ -37,7 +38,7 @@ export interface HostAnalysis {
   stats: DrawStats
   points: number
   paths: number
-  skipped: Skipped
+  skipped: Skipped | undefined
   truncated: boolean
 }
 
@@ -50,53 +51,56 @@ export interface HostGeometrize {
 
 export interface HostReviewStart {
   ok: true
-  diagonals: number
-  circles: number
-  reliable: number
-  ambiguous: number
-}
-
-export interface ReviewRef {
-  kind: 'circle' | 'diagonal'
-  index: number
-}
-
-export interface ReviewRow extends ReviewRef {
-  status: ReviewStatus
-  ambiguous: boolean
+  /** Lines and arcs to review, and those no rule holds. */
+  parts: number
+  free: number
 }
 
 export interface ReviewState {
-  rows: ReviewRow[]
+  parts: ReviewPart[]
   protectedPoints: number
   forcedPoints: number
-  highlight: ReviewRef | null
+  /** The part in focus, by its id. */
+  highlight: string | null
+}
+
+/** The board on the canvas that the settings answer to. */
+export interface BoardState {
+  /** How many of each shape the artwork has, drawn or not. */
+  found: Found
+  /** The artwork changed since: the board stays as it was until it is drawn again. */
+  stale: boolean
 }
 
 export interface ConstructionHost {
   /** Points and paths in the selection, before a heavy analysis. */
   preflight(): (Preflight & { ok: true }) | HostFailure
-  /** Analyse the selection and draw its board. `auto`: an analysis made again by a settings change — it folds into the last one. */
-  analyze(cfg: ConstructionConfig, words: ConstructionCatalog, options?: { auto?: boolean }): HostAnalysis | HostFailure
-  /** A geometrized copy of the selection, on its own layer, with its board. */
-  geometrize(cfg: ConstructionConfig, strength: Strength, divisions: 16 | 64, words: ConstructionCatalog): HostGeometrize | HostFailure
-  /** Prepare a guided review of the selection; `words` name its references on the canvas. */
-  reviewStart(cfg: ConstructionConfig, strength: Strength, divisions: 16 | 64, words: ConstructionCatalog): HostReviewStart | HostFailure
+  /** Analyse the selection and draw its board. */
+  analyze(cfg: ConstructionConfig, words: ConstructionCatalog): HostAnalysis | HostFailure
+  /** The last board drawn here, a copy's included; null when there is none, or it is no longer in the drawing. */
+  board(): BoardState | null
+  /** Bring that board to the settings, in the step that drew it. Nothing when there is none, or it is stale. */
+  redraw(cfg: ConstructionConfig, words: ConstructionCatalog): void
+  /** A geometrized copy of the selection, on its own layer, with its board. Of the last copy made, its source again. */
+  geometrize(cfg: ConstructionConfig, settings: GeometrizeSettings, words: ConstructionCatalog): HostGeometrize | HostFailure
+  /** Prepare a guided review of the selection; `words` name its parts on the canvas. */
+  reviewStart(cfg: ConstructionConfig, settings: GeometrizeSettings, words: ConstructionCatalog): HostReviewStart | HostFailure
   /** The review in progress, or null. */
   review(): ReviewState | null
-  reviewDecide(ref: ReviewRef, decision: ReviewStatus): void
-  /** Show one reference on the canvas — the row in focus — or none. */
-  reviewHighlight(ref: ReviewRef | null): void
+  /** Decide about a part, or take its decision back; the mark is solved again. */
+  reviewDecide(id: string, decision: Decision | null): void
+  /** Show one part on the canvas — the row in focus — or none. */
+  reviewHighlight(id: string | null): void
   /** Record the selected anchors of the reviewed artwork as protected, or forced to the grid. */
   reviewCapture(mode: 'protect' | 'force'): { ok: true; added: number; protectedPoints: number; forcedPoints: number } | HostFailure
   /** Make the reviewed copy. */
   reviewApply(cfg: ConstructionConfig, words: ConstructionCatalog): HostGeometrize | HostFailure
   reviewCancel(): void
-  /** Remove every board and geometrized copy this panel made. */
-  clear(words: ConstructionCatalog): { ok: true; removed: number } | HostFailure
-  /** Unlock what "Lock source artwork" locked. */
-  unlock(words: ConstructionCatalog): { ok: true; unlocked: number } | HostFailure
-  /** A length in the document's unit, for the average correction. */
+  /** What there is to remove: boards, and geometrized copies. */
+  made(): { boards: number; copies: number }
+  /** Remove every board; or every copy, each with its board. */
+  clear(what: 'boards' | 'copies', words: ConstructionCatalog): { ok: true; removed: number } | HostFailure
+  /** A length in the document's unit. */
   formatLength(value: number): string
   /** The review changed, or the selection did. */
   subscribe(fn: () => void): () => void

@@ -203,6 +203,16 @@ export const IcConstruction = (p: P) => (
   </S>
 )
 
+/** Geometrize (26.21): a side and an arc that meet on the nodes of a grid. */
+export const IcGeometrize = (p: P) => (
+  <S {...p}>
+    <path d="M4 4h16v16H4zM12 4v16M4 12h16" opacity=".45" />
+    <path d="M4 20V12a8 8 0 0 1 8-8h8" />
+    <rect x="2.6" y="10.6" width="2.8" height="2.8" />
+    <rect x="10.6" y="2.6" width="2.8" height="2.8" />
+  </S>
+)
+
 /** Create Outlines (26.8): a letter as an outline with anchors. */
 export const IcCreateOutlines = (p: P) => (
   <S {...p}>

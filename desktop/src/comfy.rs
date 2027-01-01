@@ -165,7 +165,7 @@ pub fn answer(app: &AppHandle, window: &str, name: &str, request: &Request<Vec<u
             rest(app, Phase::Stopped);
         }
         (&Method::POST, "comfy/pick") => {
-            let picked = os::pick(&app.get_webview_window(window)?).ok()?;
+            let picked = os::pick(&app.get_webview_window(window)?, os::Ask::Folder).ok()?;
             let Some(folder) = picked else { return Some(view(app)) };
             if in_folder(&folder).is_none() {
                 return Some(json!({ "none": folder }));

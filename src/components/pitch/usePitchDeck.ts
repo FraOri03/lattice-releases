@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '@/store/useStore'
 import { storage } from '@/lib/storage/StorageProvider'
@@ -380,6 +381,7 @@ export function usePitchDeck(meta: PresentationDocMeta): PitchDeck {
   )
 
   useEffect(() => () => flush(), [flush])
+  useEffect(() => savesWhenAsked(flush), [flush])
 
   const schedule = useCallback(
     (body: PitchBody) => {

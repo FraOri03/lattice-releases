@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { useCallback, useEffect, useState } from 'react'
 import { vaultLocal } from '@/lib/storage/vaultLocal'
 import { vaultKey } from '@/lib/storage/vaultScope'
@@ -246,10 +247,12 @@ export function useScene(projectId: string, sceneId: string, readOnly: boolean) 
     }
     document.addEventListener('visibilitychange', hide)
     window.addEventListener('pagehide', flush)
+    const unasked = savesWhenAsked(flush)
     return () => {
       unsubscribe()
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('pagehide', flush)
+      unasked()
       flush()
     }
   }, [store, sceneId])

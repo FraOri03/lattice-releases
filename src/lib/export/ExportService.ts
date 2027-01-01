@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/core'
 import type { RichDocMeta } from '@/types/model'
+import { handOver } from '@/lib/storage/handOver'
 import { storage } from '@/lib/storage/StorageProvider'
 import { EMPTY_DOC } from '@/lib/richdoc/docjson'
 import { DocxAdapter, OdtAdapter, RtfAdapter } from '@/lib/convert/ConversionService'
@@ -41,6 +42,8 @@ export async function exportDocument(
   meta: RichDocMeta,
   format: ExportFormat,
 ): Promise<void> {
+  // what was typed a moment ago is still the editor's
+  await handOver()
   const body = ((await storage.getDocument(meta.id)) as JSONContent) ?? EMPTY_DOC
   const name = slugify(meta.title)
 

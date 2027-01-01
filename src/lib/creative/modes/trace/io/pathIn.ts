@@ -1,6 +1,6 @@
-import { applyToPoint, type Matrix } from '../../../object/transform'
-import type { Anchor, PathGeometry } from '../geometry/path'
-import { subpathFrom } from '../geometry/path'
+import { applyToPoint, type Matrix } from '../../../object/transform.js'
+import type { Anchor, PathGeometry } from '../geometry/path.js'
+import { subpathFrom } from '../geometry/path.js'
 
 /**
  * Paths coming in (26.12): the drawing commands other formats speak — move,
@@ -216,11 +216,11 @@ export function parsePathData(d: string, b: PathBuilder): PathBuilder {
   let cmd = ''
   const num = (): number | null => {
     const t = tokens[i]
-    if (t === undefined || /[A-Za-z]/.test(t)) return null
+    if (t === undefined || /^[A-Za-z]/.test(t)) return null
     i++
     return Number(t)
   }
-  // an arc's flags may be written together with what follows ("a10 10 0 01 20 20")
+  // an arc's flags may be written together with what follows ("a10 10 0 01 20 20", "a5 5 0 00.8.2")
   const flag = (): boolean | null => {
     const t = tokens[i]
     if (t === undefined) return null
@@ -228,7 +228,7 @@ export function parsePathData(d: string, b: PathBuilder): PathBuilder {
       i++
       return t === '1'
     }
-    if (/^[01]\d/.test(t)) {
+    if (/^[01][\d.]/.test(t)) {
       tokens[i] = t.slice(1)
       return t[0] === '1'
     }
@@ -236,7 +236,7 @@ export function parsePathData(d: string, b: PathBuilder): PathBuilder {
   }
   while (i < tokens.length) {
     const t = tokens[i]
-    if (/[A-Za-z]/.test(t)) {
+    if (/^[A-Za-z]/.test(t)) {
       cmd = t
       i++
       if (cmd === 'Z' || cmd === 'z') {

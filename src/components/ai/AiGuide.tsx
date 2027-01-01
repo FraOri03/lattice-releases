@@ -4,9 +4,9 @@ import { useAiSettingsCopy } from '@/lib/i18n/aiSettingsMessages'
 import { IcCommonChevronDown } from '@/components/lattice-glyphs/common'
 
 /**
- * The Lattice AI guide: the column beside Settings → AI that says, entry by
- * entry, what each card of the section is about. "Apri una voce per
- * approfondire."
+ * The Lattice AI guide: the column beside Settings → AI and Settings → API
+ * keys that says, entry by entry, what each card of the open section is about.
+ * "Apri una voce per approfondire."
  *
  * It says nothing the cards' own descriptions do not — the entries are written
  * from the same sentences, so what the guide and the card say about the engine,
@@ -14,20 +14,20 @@ import { IcCommonChevronDown } from '@/components/lattice-glyphs/common'
  * while you read the section, not behind a control on a card you have not
  * found yet.
  *
- * Lazily loaded by `SettingsScreen`: the section is one of ten, and the guide
- * is only drawn for this one.
+ * Lazily loaded by `SettingsScreen`: the guide is only drawn for these two.
  */
-export default function AiGuide() {
+export default function AiGuide({ section }: { section: 'ai' | 'keys' }) {
   const t = useI18n()
   const copy = useAiSettingsCopy()
   const id = useId()
   // one at a time: the column is narrow, and an entry is read, not compared
   const [open, setOpen] = useState<string | null>(null)
 
-  const entries: { key: string; title: string; body: string[] }[] = [
-    { key: 'engine', title: t.ai.engineTitle, body: [t.ai.engineBody] },
+  const entries: { key: string; title: string; body: string[] }[] = section === 'keys' ? [
     { key: 'keys', title: t.ai.keysTitle, body: [t.ai.keysBody, t.ai.keyBilled, t.ai.keyNotSubscription] },
-    { key: 'limits', title: t.ai.limitsTitle, body: [t.ai.limitsBody, t.ai.limitsNotApi] },
+    { key: 'limits', title: copy.limitsTitle, body: [copy.limitsBody, copy.limitsNotApi] },
+  ] : [
+    { key: 'engine', title: t.ai.engineTitle, body: [t.ai.engineBody] },
     {
       key: 'costs',
       title: t.ai.actionsCardTitle,

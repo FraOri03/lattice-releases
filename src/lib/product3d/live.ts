@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { SharedDocument } from '@/lib/creative/services/sharedDocument'
 import { creativeImages } from '@/lib/creative/services/images'
 import { creativeDocuments } from '@/lib/creative/core/persistence'
@@ -82,7 +83,7 @@ export class LiveProduct {
     })
     const hide = () => document.visibilityState === 'hidden' && void this.flush()
     document.addEventListener('visibilitychange', hide)
-    this.release = [off, () => document.removeEventListener('visibilitychange', hide)]
+    this.release = [off, savesWhenAsked(() => this.flush()), () => document.removeEventListener('visibilitychange', hide)]
     const shared = new SharedDocument<ProductDoc>(
       {
         projectId: this.projectId,

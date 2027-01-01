@@ -1,20 +1,11 @@
-import { buildModel, type AnalysisSettings, type ConstructionModel, type ConstructionShow, type Density, type QuoteMode } from './analyze'
-import type { ConstructionStyle, DrawSettings } from './drawing'
-import { cloneItem, handleThreshold, selectionBounds, snapshot, type Skipped, type Snapshot, type VectorItem } from './items'
-import {
-  allDiagonals,
-  applyToItems,
-  buildGrid,
-  gridSquares,
-  primitiveSummary,
-  refineCircles,
-  targets,
-  targetsFromSquares,
-  type ConstructionGrid,
-  type RegularizeStats,
-  type Strength,
-} from './regularize'
-import { filterReliablePrimitives, filterReviewCircles, filterReviewDiagonals, type ReviewSession } from './review'
+import { buildModel, EVERYTHING, type AnalysisSettings, type ConstructionModel, type ConstructionShow, type Density, type QuoteMode } from './analyze.js'
+import type { ConstructionStyle, DrawSettings } from './drawing.js'
+import { handleThreshold, selectionBounds, snapshot, type Skipped, type Snapshot, type VectorItem } from './items.js'
+import type { ConstructionGrid } from './grid.js'
+import { artwork, boardModel, gridOf, optionsOf, rebuilt, recognise, type GeometrizeSettings, type Strength } from './rebuild.js'
+import { openReview, type ReviewSession } from './review.js'
+import { geometrize } from '../geometrizer/geometrize.js'
+import type { GeometrizeResult, OutlineState } from '../geometrizer/types.js'
 
 /**
  * What the construction panel does (26.17) — the orchestration of Logo
@@ -25,18 +16,19 @@ import { filterReliablePrimitives, filterReviewCircles, filterReviewDiagonals, t
  *
  * Analysis and geometrization stay separate operations, as the plugin made
  * them: analysing changes nothing and draws a board; geometrizing builds a
- * copy and leaves the source untouched — and runs its own complete analysis,
- * whatever the analysis checkboxes say, because what the board shows must
- * never switch off the evidence a copy is built on.
+ * copy and leaves the source untouched, whatever the analysis checkboxes say:
+ * they choose what its board shows, never what it is built on.
+ *
+ * Everything there is to find is found each time, and the checkboxes choose
+ * from it (`boardOf`): a shape that is off still says how many there are, and
+ * turning it on draws it without looking at the artwork again.
  */
 
 export interface ConstructionOutput {
-  /** Remove the previous board before drawing a new one. */
-  replacePrevious: boolean
-  /** Lock the analysed artwork. */
-  lockSource: boolean
+  /** Leave the copies made of the same artwork before, instead of replacing them. */
+  keepCopies: boolean
   /** Lock the board. */
-  lockResult: boolean
+  lockBoard: boolean
 }
 
 export interface ConstructionConfig extends AnalysisSettings {
@@ -67,7 +59,7 @@ export function defaultConfig(): ConstructionConfig {
       spacingRuler: false,
     },
     style: { strokeWidth: 0.5, opacity: 65, dashedSecondary: true, colorPrimary: '#00A0D2', colorSecondary: '#9AA3AB', colorAccent: '#DC1E1E' },
-    output: { replacePrevious: true, lockSource: false, lockResult: false },
+    output: { keepCopies: false, lockBoard: false },
     maxPoints: 15000,
   }
 }
@@ -76,10 +68,24 @@ export type PresetId = 'logo' | 'icon' | 'letterform' | 'illustration'
 
 export const PRESET_IDS: readonly PresetId[] = ['logo', 'icon', 'letterform', 'illustration']
 
+/**
+ * How much a board says, as one choice: the plugin asked for a density, how
+ * the dimensions are written and a tolerance, which only made sense together —
+ * few shapes with every dimension, or many found with a wide tolerance, is not
+ * a board anybody reads. These are the three its own profiles were.
+ */
+export const DETAIL: Record<Density, { quoteMode: QuoteMode; tolerance: number }> = {
+  minimal: { quoteMode: 'essential', tolerance: 1.4 },
+  balanced: { quoteMode: 'essential', tolerance: 1.0 },
+  detailed: { quoteMode: 'detailed', tolerance: 0.8 },
+}
+
+export function withDetail(cfg: ConstructionConfig, density: Density): ConstructionConfig {
+  return { ...cfg, density, ...DETAIL[density] }
+}
+
 export interface Preset {
   density: Density
-  quoteMode: QuoteMode
-  tolerance: number
   show: ConstructionShow
 }
 
@@ -87,26 +93,18 @@ export interface Preset {
 export const PRESETS: Record<PresetId, Preset> = {
   logo: {
     density: 'balanced',
-    quoteMode: 'essential',
-    tolerance: 1.0,
     show: { axes: true, diagonals: true, circles: true, ellipses: true, tangents: false, intersections: false, bbox: false, proportions: false, handles: false, modularGrid: true, spacingRuler: true },
   },
   icon: {
     density: 'minimal',
-    quoteMode: 'essential',
-    tolerance: 1.4,
     show: { axes: true, diagonals: false, circles: true, ellipses: true, tangents: true, intersections: false, bbox: true, proportions: false, handles: false, modularGrid: false, spacingRuler: false },
   },
   letterform: {
     density: 'detailed',
-    quoteMode: 'detailed',
-    tolerance: 0.8,
     show: { axes: true, diagonals: true, circles: true, ellipses: true, tangents: true, intersections: true, bbox: true, proportions: true, handles: false, modularGrid: true, spacingRuler: true },
   },
   illustration: {
     density: 'balanced',
-    quoteMode: 'essential',
-    tolerance: 1.2,
     show: { axes: true, diagonals: false, circles: true, ellipses: true, tangents: false, intersections: false, bbox: true, proportions: false, handles: false, modularGrid: false, spacingRuler: false },
   },
 }
@@ -114,14 +112,14 @@ export const PRESETS: Record<PresetId, Preset> = {
 /** A configuration with a profile's analysis settings — presentation and output are left as they were. */
 export function withPreset(cfg: ConstructionConfig, id: PresetId): ConstructionConfig {
   const p = PRESETS[id]
-  return { ...cfg, density: p.density, quoteMode: p.quoteMode, tolerance: p.tolerance, show: { ...p.show } }
+  return { ...withDetail(cfg, p.density), show: { ...p.show } }
 }
 
 /** Which profile a configuration's analysis settings are, if any — otherwise it is custom. */
 export function presetOf(cfg: ConstructionConfig): PresetId | null {
   for (const id of PRESET_IDS) {
     const p = PRESETS[id]
-    if (p.density !== cfg.density || p.quoteMode !== cfg.quoteMode || p.tolerance !== cfg.tolerance) continue
+    if (p.density !== cfg.density || DETAIL[p.density].quoteMode !== cfg.quoteMode || DETAIL[p.density].tolerance !== cfg.tolerance) continue
     if ((Object.keys(p.show) as (keyof ConstructionShow)[]).every((k) => p.show[k] === cfg.show[k])) return id
   }
   return null
@@ -148,9 +146,54 @@ function limitsFor(sel: readonly VectorItem[], cfg: ConstructionConfig): { snaps
   return { snapshot: snap }
 }
 
+/** What the checkboxes leave of everything that was found, and how it is drawn. */
+export function boardOf(all: ConstructionModel, cfg: ConstructionConfig): { model: ConstructionModel; draw: DrawSettings } {
+  const { show } = cfg
+  const none = { primary: [], secondary: [] }
+  const model: ConstructionModel = {
+    ...all,
+    vLines: show.axes ? all.vLines : none,
+    hLines: show.axes ? all.hLines : none,
+    diagonals: show.diagonals ? all.diagonals : [],
+    circles: show.circles ? all.circles : [],
+    ellipses: show.ellipses ? all.ellipses : [],
+    tangents: show.tangents ? all.tangents : [],
+    keyPoints: show.intersections ? all.keyPoints : [],
+    proportions: show.proportions ? all.proportions : [],
+    moduleHidden: !show.modularGrid,
+    spacing: show.spacingRuler ? all.spacing : [],
+    ...(all.radii ? { radii: show.spacingRuler && show.circles ? all.radii : [] } : {}),
+  }
+  return { model, draw: { show, style: cfg.style, quoteMode: cfg.quoteMode } }
+}
+
+/** What there is of each shape in the artwork, shown or not, as a board writes it; empty where there is nothing to count. */
+export type Found = Record<keyof ConstructionShow, string>
+
+export function foundIn(all: ConstructionModel): Found {
+  const n = (list: readonly unknown[] | undefined) => String(list?.length ?? 0)
+  const { vLines: v, hLines: h } = all
+  return {
+    axes: String(v.primary.length + v.secondary.length + h.primary.length + h.secondary.length),
+    diagonals: n(all.diagonals),
+    circles: n(all.circles),
+    ellipses: n(all.ellipses),
+    tangents: n(all.tangents),
+    intersections: n(all.keyPoints),
+    bbox: '',
+    modularGrid: all.module ? all.module.widthLabel : '0',
+    spacingRuler: String(all.spacing.length + (all.radii?.length ?? 0)),
+    proportions: n(all.proportions),
+    handles: n(all.handles),
+  }
+}
+
 export interface AnalysisOutcome {
   ok: true
+  /** What is drawn. */
   model: ConstructionModel
+  /** What was found. */
+  all: ConstructionModel
   snapshot: Snapshot
   draw: DrawSettings
 }
@@ -159,127 +202,120 @@ export interface AnalysisOutcome {
 export function analyzeSelection(sel: readonly VectorItem[], cfg: ConstructionConfig): AnalysisOutcome | ConstructionFailure {
   const got = limitsFor(sel, cfg)
   if (!('snapshot' in got)) return got
-  const model = buildModel(got.snapshot, cfg)
-  model.handles = got.snapshot.handles
-  return { ok: true, model, snapshot: got.snapshot, draw: { show: cfg.show, style: cfg.style, quoteMode: cfg.quoteMode } }
+  const b = got.snapshot.bounds
+  // past the point limit the snapshot has only part of the drawing, and the two would not agree
+  const seen = b && !got.snapshot.truncated ? recognise(sel, cfg, Math.hypot(b[2] - b[0], b[1] - b[3])) : null
+  const all = buildModel(got.snapshot, { ...cfg, show: EVERYTHING }, seen)
+  all.handles = got.snapshot.handles
+  return { ok: true, ...boardOf(all, cfg), all, snapshot: got.snapshot }
 }
 
-/** The analysis geometrization makes for itself: every kind of evidence, whatever the board shows. */
-function evidenceSettings(cfg: ConstructionConfig): ConstructionConfig {
-  return {
-    ...cfg,
-    show: { ...cfg.show, axes: true, diagonals: true, circles: true, ellipses: true, tangents: true, intersections: true, bbox: true, modularGrid: true, spacingRuler: false },
-  }
-}
-
-/** The primitives a copy is built on, and the grid's snap targets. */
-function primitivesFor(snap: Snapshot, cfg: ConstructionConfig, divisions: 16 | 64): { model: ConstructionModel; grid: ConstructionGrid; squareTargets: ReturnType<typeof targets> } {
-  const model = buildModel(snap, evidenceSettings(cfg))
-  model.componentBoxes = snap.componentBoxes
-  const grid = buildGrid(model, divisions)
-  // snap coordinates read back from the squares' corners, as the plugin did
-  const squareTargets = targetsFromSquares(gridSquares(grid), grid)
-  // curves take part only through reliable, coherent circles, similar radii made equal first
-  model.circles = refineCircles(model.circles, squareTargets, model.tolBase, grid)
-  model.diagonals = allDiagonals(snap, model.diag, grid)
-  return { model, grid, squareTargets }
-}
-
-export interface GeometrizeStats extends RegularizeStats {
-  primitiveReliable: number
-  primitiveAmbiguous: number
+/** What making a copy did, for the sentence that says it. */
+export interface GeometrizeStats {
+  /** Outlines rebuilt with rules, without any, and left as they were. */
+  geometrized: number
+  rebuilt: number
+  kept: number
+  anchorsBefore: number
+  anchorsAfter: number
+  lines: number
+  arcs: number
+  /** Whole circles and ellipses. */
+  rounds: number
+  /** How much of what could vary a rule decides, 0 – 1. */
+  ruled: number
+  /** The farthest the copy gets from its source, in the document's units. */
+  off: number
+  /** One square of the grid, and how many cover the mark. */
+  module: number
+  gridCols: number
+  gridRows: number
+  /** The grid is the mark's own module, and not one laid over it. */
+  moduleFound: boolean
+  /** How much of the copy whole modules measure, and how much halves, 0 – 1. */
+  moduleWhole: number
+  moduleHalf: number
+  turns: number
+  axes: number
+  /** It was made more gently than asked, or its outlines would have crossed. */
+  eased: boolean
   reviewProtected?: number
   reviewForced?: number
+  reviewDecided?: number
+}
+
+export function statsOf(result: GeometrizeResult, asked: Strength): GeometrizeStats {
+  const count = (state: OutlineState) => result.outlines.filter((o) => o.state === state).length
+  const figures = result.outlines.flatMap((o) => o.figures)
+  return {
+    geometrized: count('geometrized'),
+    rebuilt: count('rebuilt'),
+    kept: count('kept'),
+    anchorsBefore: result.outlines.reduce((n, o) => n + o.anchorsBefore, 0),
+    anchorsAfter: result.outlines.reduce((n, o) => n + o.anchorsAfter, 0),
+    lines: figures.filter((f) => f.kind === 'line').length,
+    arcs: figures.filter((f) => f.kind === 'arc').length,
+    rounds: figures.filter((f) => f.kind === 'circle' || f.kind === 'ellipse').length,
+    ruled: result.ruled,
+    off: result.off,
+    module: result.grid.size,
+    gridCols: result.grid.cols,
+    gridRows: result.grid.rows,
+    moduleFound: result.grid.found,
+    moduleWhole: result.grid.whole,
+    moduleHalf: result.grid.half,
+    turns: result.symmetry.turns,
+    axes: result.symmetry.axes.length,
+    eased: result.fidelity !== asked,
+  }
 }
 
 export interface GeometrizeOutcome {
   ok: true
-  /** The selection's items, copied and regularized — the same shape, item for item. */
+  /** The selection's items with their outlines rebuilt — the same items, other anchors. */
   copies: VectorItem[]
+  result: GeometrizeResult
   stats: GeometrizeStats
   grid: ConstructionGrid
-  strength: Strength
-  /** The copy's own board: its square grid and the structure that survived. */
+  /** The copy's own board: its grid, and the lines and circles it is made of. */
   resultModel: ConstructionModel
+  /** Everything there is to draw on it. */
+  all: ConstructionModel
   draw: DrawSettings
 }
 
-/**
- * "Geometrize selected copy": a regularized copy and the board of the copy —
- * re-analysed, not the source's board, so its diagonals and circles describe
- * the transformed geometry and share its grid's intersections. With a review,
- * its decisions; without, the reliable primitives only.
- */
-export function geometrizeSelection(
-  sel: readonly VectorItem[],
-  cfg: ConstructionConfig,
-  strength: Strength,
-  divisions: 16 | 64,
-  review: ReviewSession | null = null,
-): GeometrizeOutcome | ConstructionFailure {
-  const got = limitsFor(sel, cfg)
-  if (!('snapshot' in got)) return got
-  const snap = got.snapshot
-  const { model, grid, squareTargets } = primitivesFor(snap, cfg, divisions)
-  if (review) {
-    model.reviewConstraints = { protectedPoints: review.protectedPoints, forcedPoints: review.forcedPoints }
-    model.circles = filterReviewCircles(model.circles, model, review)
-    model.diagonals = filterReviewDiagonals(model.diagonals, model.diag, review)
-  } else {
-    model.circles = filterReliablePrimitives(model.circles)
-    model.diagonals = filterReliablePrimitives(model.diagonals)
-  }
-  const copies = sel.map((item) => cloneItem(item))
-  const regularized = applyToItems(copies, model, strength, grid, squareTargets)
-
-  // the copy analysed again, at the source's scale
-  const resultSnap = snapshot(copies, snap.limits)
-  const evidence = evidenceSettings(cfg)
-  const resultModel = buildModel(resultSnap, evidence)
-  resultModel.constructionSquares = grid
-  resultModel.circles = refineCircles(resultModel.circles, squareTargets, resultModel.tolBase, grid)
-  resultModel.diagonals = allDiagonals(resultSnap, resultModel.diag, grid)
-  const summary = primitiveSummary(resultModel)
-  const stats: GeometrizeStats = { ...regularized, primitiveReliable: summary.reliable, primitiveAmbiguous: summary.ambiguous }
-  if (review) {
-    resultModel.circles = filterReviewCircles(resultModel.circles, resultModel, review)
-    resultModel.diagonals = filterReviewDiagonals(resultModel.diagonals, resultModel.diag, review)
-    stats.reviewProtected = review.protectedPoints.length
-    stats.reviewForced = review.forcedPoints.length
-  } else {
-    resultModel.circles = filterReliablePrimitives(resultModel.circles)
-    resultModel.diagonals = filterReliablePrimitives(resultModel.diagonals)
-  }
-  resultModel.diagonalClip = grid
-  // the exact grid snapped to, and only the structure that still helps on a clean board
-  resultModel.vLines = { primary: [], secondary: [] }
-  resultModel.hLines = { primary: [], secondary: [] }
-  resultModel.keyPoints = []
-  resultModel.tangents = []
-  resultModel.proportions = []
-  resultModel.spacing = []
-  resultModel.moduleHidden = true
-  return {
-    ok: true,
-    copies,
-    stats,
-    grid,
-    strength,
-    resultModel,
-    draw: { show: { ...cfg.show, bbox: false }, style: cfg.style, quoteMode: cfg.quoteMode },
-  }
+/** Everything a copy's board can show: what the geometrizer made it of, and its measures in squares of its grid. */
+export function copyModel(copies: readonly VectorItem[], result: GeometrizeResult, cfg: ConstructionConfig): ConstructionModel {
+  const bounds = selectionBounds(copies)
+  const snap = snapshot(copies, { maxPoints: cfg.maxPoints, handleThr: bounds ? handleThreshold(bounds) : 0, maxShapePtsForSampling: 0 })
+  return boardModel(result, snap, cfg)
 }
 
-/** "Prepare guided review": every candidate reference, each a decision to make. */
-export function startReview(sel: readonly VectorItem[], cfg: ConstructionConfig, strength: Strength, divisions: 16 | 64): { ok: true; session: ReviewSession } | ConstructionFailure {
+/**
+ * "Geometrize selected copy": the artwork rebuilt by the geometrizer
+ * (`geometrizer/`) and the board of the copy — its grid, the circles its arcs
+ * are of, its slanted sides, its symmetry's axes. With a review, what the
+ * review solved.
+ */
+export function geometrizeSelection(sel: readonly VectorItem[], cfg: ConstructionConfig, settings: GeometrizeSettings, review: ReviewSession | null = null): GeometrizeOutcome | ConstructionFailure {
   const got = limitsFor(sel, cfg)
   if (!('snapshot' in got)) return got
-  const { model, grid } = primitivesFor(got.snapshot, cfg, divisions)
-  const summary = primitiveSummary({ circles: model.circles, diagonals: model.diagonals })
-  for (const c of model.circles) c.status = 'candidate'
-  for (const d of model.diagonals) d.status = 'candidate'
-  return {
-    ok: true,
-    session: { strength, divisions, grid, tolBase: model.tolBase, circles: model.circles, diagonals: model.diagonals, protectedPoints: [], forcedPoints: [], summary },
+  const result = review ? review.result : geometrize(artwork(sel), optionsOf(settings))
+  const copies = rebuilt(sel, result)
+  const all = copyModel(copies, result, cfg)
+  const { model: resultModel, draw } = boardOf(all, cfg)
+  const stats = statsOf(result, (review?.settings ?? settings).strength)
+  if (review) {
+    stats.reviewProtected = review.protectedPoints.length
+    stats.reviewForced = review.forcedPoints.length
+    stats.reviewDecided = Object.keys(review.decisions).length
   }
+  return { ok: true, copies, result, stats, grid: gridOf(result.grid), resultModel, all, draw }
+}
+
+/** "Prepare guided review": every line and arc the copy would be made of, each open to a decision. */
+export function startReview(sel: readonly VectorItem[], cfg: ConstructionConfig, settings: GeometrizeSettings): { ok: true; session: ReviewSession } | ConstructionFailure {
+  const got = limitsFor(sel, cfg)
+  if (!('snapshot' in got)) return got
+  return { ok: true, session: openReview(sel, settings) }
 }

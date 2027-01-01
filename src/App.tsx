@@ -123,6 +123,8 @@ const ProgramSignIn = lazy(() => import('@/components/account/ProgramSignIn').th
 const ProgramCards = __DESKTOP__ ? lazy(() => import('@/desktop/ProgramCards')) : null
 // and its files of a folder, kept with the disk (47.8)
 const DiskFollower = __DESKTOP__ ? lazy(() => import('@/desktop/DiskFollower')) : null
+// and the files projects are saved in (47.4): only past the sign-in, which decides whose vault a file opens in
+const OcsFollower = __DESKTOP__ ? lazy(() => import('@/desktop/OcsFollower')) : null
 const CollabPanel = lazy(() => import('@/components/collab/CollabPanel').then((m) => ({ default: m.CollabPanel })))
 
 /** What is on screen only while `open`, and is fetched the first time it is. */
@@ -827,6 +829,11 @@ function AppShell() {
           once, and a returning user lands where they asked to. Renders
           nothing; it is mounted here so it outlives the surface switch. */}
       <OnboardingBoot />
+      {OcsFollower && (
+        <Suspense fallback={null}>
+          <OcsFollower />
+        </Suspense>
+      )}
       {/* phase 42 — the first-run path and the guide centre; a separate chunk
           that is only fetched once something asks for it */}
       <GuideLayer />

@@ -79,6 +79,12 @@ export class SealedStore implements LocalStorageProvider {
     return this.inTurn('docs', id, () => this.under.deleteDocument(id))
   }
 
+  /** Names are in clear. The writes on their way come first, as they do for a read. */
+  async keys(of: 'blobs' | 'docs'): Promise<string[]> {
+    await Promise.allSettled(this.writes.values())
+    return this.under.keys(of)
+  }
+
   async clear(): Promise<void> {
     await Promise.allSettled(this.writes.values())
     return this.under.clear()

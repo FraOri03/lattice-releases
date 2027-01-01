@@ -22,7 +22,7 @@ export class ProgramRefusal extends Error {
 }
 
 /** Ask with an address of its own (`query`) or with something to hand over (`body`). */
-export async function callProgram(name: string, method: Method, query: Record<string, string> = {}, body?: string): Promise<Response> {
+export async function callProgram(name: string, method: Method, query: Record<string, string> = {}, body?: string | Uint8Array<ArrayBuffer>): Promise<Response> {
   const asked = new URLSearchParams(query).toString()
   const answer = await fetch(`/program/${name}${asked && `?${asked}`}`, { method, headers: OURS, ...(body === undefined ? {} : { body }) })
   if (answer.ok) return answer

@@ -149,6 +149,8 @@ of it. Like any request, it shows an address on the network to the site and to G
 Program stops it. Signed in (47.2), it also asks what the site would, with the same account; the session is kept on the
 PC, encrypted by Windows. The key of an encrypted vault (48.6) is sealed by Windows too, and sent nowhere. On a Mac both are sealed with a key in the Keychain. The readings of the PC's performance (47.6) never leave the program. Drive's
 folder on the PC (47.9) is looked for so it can be offered, read only after a yes, and never written.
+A project saved in an `.ocs` file (47.4) goes where the user says and nowhere else. Anybody who has the file can read it. The
+members, the addresses of people, comments, tokens and keys are not in it (what is left out).
 ComfyUI (47.10) is started only after a yes, and what goes to it stays on the PC. The models it lacks come from the
 sites that publish them, Hugging Face and GitHub, and only when one is asked for; those sites see a request like any other.
 

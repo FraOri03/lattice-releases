@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { Company, type CompanyOptions } from './company'
 import { asReviewed } from './review'
 import { versionDue, withVersions } from './versions'
@@ -153,6 +154,7 @@ export class FolioEditor {
   private saving: Promise<void> | null = null
   private savedVersion = 0
   private disposed = false
+  private readonly unasked = savesWhenAsked(() => (this.saving || this.autosave.dirtySince !== null ? this.saveNow() : undefined))
   private suspended = false
   private fitted = false
   /** Columns were set since the panels were last told. */
@@ -403,6 +405,7 @@ export class FolioEditor {
     if (this.session && this.autosave.dirtySince !== null) await this.saveNow()
     if (this.saving) await this.saving
     this.disposed = true
+    this.unasked()
     this.company.end()
     if (this.saveTimer) clearTimeout(this.saveTimer)
     if (this.settleTimer) clearTimeout(this.settleTimer)

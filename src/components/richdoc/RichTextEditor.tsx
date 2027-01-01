@@ -1,3 +1,4 @@
+import { savesWhenAsked } from '@/lib/storage/handOver'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JSONContent } from '@tiptap/core'
 import { EditorContent, useEditor } from '@tiptap/react'
@@ -297,7 +298,7 @@ function EditorInner({
 
   // Flush pending changes when the editor unmounts (tab switch, card close…)
   useEffect(() => {
-    return () => {
+    const save = () => {
       if (saveTimer.current !== undefined) {
         window.clearTimeout(saveTimer.current)
         saveTimer.current = undefined
@@ -307,6 +308,11 @@ function EditorInner({
         if (ed && !ed.isDestroyed) persistDocContent(docId, ed.getJSON(), local ? { edit: editAt(ed, user.name) } : { silent: true })
       }
       docSaveState.mark(docId, false)
+    }
+    const unasked = savesWhenAsked(save)
+    return () => {
+      unasked()
+      save()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docId, persistDocContent])

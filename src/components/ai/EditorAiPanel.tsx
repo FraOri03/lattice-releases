@@ -56,6 +56,7 @@ export default function EditorAiPanel({ editor, title, read }: EditorAiProps) {
   const actions = EDITOR_ACTIONS[editor].map((id) => aiAvailability(id, { online, signedIn, role, policy }))
   // Said once each: an editor's actions are usually refused for the same reason.
   const refusals = [...new Set(actions.flatMap((a) => a.blocked ?? []))]
+  const onlyKey = refusals.every((why) => why === 'no-key')
   const asked = actions.find((a) => a.actionId === asking)
 
   const start = async (actionId: AiActionId) => {
@@ -106,12 +107,11 @@ export default function EditorAiPanel({ editor, title, read }: EditorAiProps) {
         </button>
       ))}
       {refusals.map((why) => (
-        // The settings' own sentence says the key goes "below", where here there is nothing.
-        <p key={why} className="text-[10.5px] leading-relaxed text-muted">{why === 'no-key' ? e.needsKey : t.ai.blocked[why]}</p>
+        <p key={why} className="text-[10.5px] leading-relaxed text-muted">{t.ai.blocked[why]}</p>
       ))}
       {refusals.length > 0 && (
-        <button type="button" className="w-fit cursor-pointer text-[10.5px] text-accent hover:underline" onClick={() => openSettings('ai')}>
-          {t.ai.openAiSettings}
+        <button type="button" className="w-fit cursor-pointer text-[10.5px] text-accent hover:underline" onClick={() => openSettings(onlyKey ? 'keys' : 'ai')}>
+          {onlyKey ? t.settings.sections.keys : t.ai.openAiSettings}
         </button>
       )}
       {actions[0].runnable && <AiDisclosureNote availability={actions[0]} />}

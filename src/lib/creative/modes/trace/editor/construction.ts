@@ -1,52 +1,49 @@
 import { nid } from '@/lib/id'
-import { newObjectId, orderBetween, orderKeysAfter } from '../../../object/node'
-import { ancestorsOf, childrenOf, effectiveFlags, nextOrderIn, worldTransform } from '../../../object/tree'
-import { applyToPoint, compose, IDENTITY, invert, rotation, translation, type Matrix, type Point } from '../../../object/transform'
-import type { Rect } from '../../../object/bounds'
-import { fromHex, srgb, type CreativeColor } from '../../../services/color'
-import { formatMeasure } from '../../../services/rulers'
-import { richFromPlain } from '../../../services/richText'
+import { ancestorsOf, childrenOf, nextOrderIn, worldTransform } from '../../../object/tree'
+import { orderBetween } from '../../../object/node'
+import { applyToPoint } from '../../../object/transform'
+import { formatMeasure, fromUnit } from '../../../services/rulers'
 import {
   analyzeSelection,
+  boardOf,
   captureAnchors,
   constructionDrawing,
+  copyModel,
   decide,
+  foundIn,
   geometrizeSelection,
   preflight as census,
+  reviewOf,
   reviewOverlay,
+  reviewParts,
   startReview,
   type ConstructionConfig,
   type ConstructionDrawing,
+  type ConstructionModel,
   type ConstructionStyle,
-  type ConstructionWords,
-  type DrawShape,
-  type Ink,
+  type Decision,
+  type DrawLayer,
+  type GeometrizeSettings,
   type Pt,
   type ReviewOverlay,
   type ReviewSession,
-  type ReviewStatus,
-  type Strength,
-  type StrokeLook,
-  type VectorItem,
-  type VectorPath,
+  type SublayerId,
 } from '../../../services/construction'
-import type { ConstructionHost, HostFailure, HostGeometrize, ReviewRef, ReviewState } from '../../../services/construction/host'
-import { constructionWords, strengthWord, type ConstructionCatalog } from '../../../services/constructionMessages'
-import { anchorAt, anchorCount, subpathFrom, type Anchor, type AnchorKind, type PathGeometry, type Subpath } from '../geometry/path'
-import { shapeGeometry, type ShapeParams } from '../geometry/shapes'
-import { basicAppearance } from '../model/appearance'
-import { compoundResult, isCompoundShape } from '../model/compound'
-import { groupObject, layerObject, pathObject, textObject } from '../model/document'
-import { applyTracePatch, batch, subtree, type TracePatch } from '../model/patch'
+import type { BoardState, ConstructionHost, HostFailure, HostGeometrize, ReviewState } from '../../../services/construction/host'
+import { constructionWords, partMeasure, partName, strengthWord, type ConstructionCatalog } from '../../../services/constructionMessages'
+import { anchorAt, anchorCount } from '../geometry/path'
+import { compoundResult } from '../model/compound'
+import { boardLayer, boardObjects, constructionRole, constructionSources, geometrizedObjects, madeOf, markedOf, up, vectorItems, withinOf, type Reading } from '../model/construction'
+import { layerObject } from '../model/document'
+import { applyTracePatch, batch, type TracePatch } from '../model/patch'
 import { objectSelection, touchedObjects } from '../model/selection'
-import type { Appearance, PathDomain, TraceObject, TracePayload, TraceTree } from '../model/types'
+import type { TraceObject, TracePayload } from '../model/types'
 import { touchesLocked } from './structure'
-import { cloneDomain } from './transform'
 import type { TraceEditor } from './editor'
 
 /**
- * Construction in Trace (26.17): the Core's construction engine — Logo
- * Construction, the Illustrator plugin — on a Trace drawing.
+ * Construction in Trace (26.17, 26.21): the Core's construction analysis and
+ * its geometrizer on a Trace drawing.
  *
  * ## Coordinates
  *
@@ -65,9 +62,15 @@ import type { TraceEditor } from './editor'
  * a layer of copies under it. Both are marked in their metadata
  * (`lattice.construction`) rather than recognised by name, so renaming one
  * does not lose it and a layer that happens to be called "Construction" is
- * never removed. "Lock source artwork" marks what it locks, and "Unlock" frees
- * that and nothing else — where the plugin unlocked every item in the
- * document.
+ * never removed. Each says what artwork it was made of: made again, it takes
+ * the place of that one and leaves every other mark's alone.
+ *
+ * ## The board follows the settings
+ *
+ * In Illustrator a panel could only draw a board again. Here what was found is
+ * kept (`Drawn`), so a shape turned on or off, a color or a width changes the
+ * board that is there (`redraw`), inside the step that drew it. If the artwork
+ * was edited since, the board is left as it was and the panel says so.
  *
  * ## The guided review is not in the drawing
  *
@@ -78,405 +81,6 @@ import type { TraceEditor } from './editor'
  * nothing to undo; applying it is one step, like geometrizing.
  */
 
-/** The metadata key a board, a geometrized copy and a locked source carry. */
-export const CONSTRUCTION_KEY = 'lattice.construction'
-
-export type ConstructionRole = 'board' | 'geometrized' | 'source'
-
-export function constructionRole(o: TraceObject | undefined): ConstructionRole | null {
-  const v = o?.metadata.custom?.[CONSTRUCTION_KEY]
-  return v === 'board' || v === 'geometrized' || v === 'source' ? v : null
-}
-
-function marked(o: TraceObject, role: ConstructionRole | null): TraceObject['metadata'] {
-  const custom = { ...(o.metadata.custom ?? {}) }
-  if (role) custom[CONSTRUCTION_KEY] = role
-  else delete custom[CONSTRUCTION_KEY]
-  return { ...o.metadata, custom }
-}
-
-/** Inside a board — a construction line is never construction evidence. */
-function inBoard(tree: TraceTree, id: string): boolean {
-  return constructionRole(tree.objects[id]) === 'board' || ancestorsOf(tree, id).some((a) => constructionRole(a) === 'board')
-}
-
-/* ------------------------------------------------------------------ */
-/* Coordinates                                                         */
-/* ------------------------------------------------------------------ */
-
-const up = (p: Point): Pt => [p.x, -p.y]
-const down = (p: Pt): Point => ({ x: p[0], y: -p[1] })
-
-/** A document-space box as the engine's bounds: `[left, top, right, bottom]`, y up. */
-function boundsUp(r: Rect): [number, number, number, number] {
-  return [r.x, -r.y, r.x + r.width, -(r.y + r.height)]
-}
-
-/* ------------------------------------------------------------------ */
-/* The drawing as vector items                                        */
-/* ------------------------------------------------------------------ */
-
-/**
- * The selection's roots, as the plugin's `doc.selection` was: an object
- * inside a selected group counts with the group, once; nothing inside a board.
- */
-export function constructionSources(payload: TracePayload, ids: readonly string[]): string[] {
-  const tree = payload.tree
-  const chosen = new Set(ids.filter((id) => tree.objects[id] && !inBoard(tree, id)))
-  return [...chosen].filter((id) => !ancestorsOf(tree, id).some((a) => chosen.has(a.id)))
-}
-
-function subpathItem(sp: Subpath, world: Matrix, key: string): VectorPath {
-  const points: VectorPath['points'] = []
-  for (let i = 0; i < anchorCount(sp); i++) {
-    const a = anchorAt(sp, i)
-    points.push({
-      anchor: up(applyToPoint(world, a)),
-      left: up(applyToPoint(world, { x: a.x + a.inX, y: a.y + a.inY })),
-      right: up(applyToPoint(world, { x: a.x + a.outX, y: a.y + a.outY })),
-    })
-  }
-  return { kind: 'path', key, closed: sp.closed, points }
-}
-
-/** A clipping path, or a mask's artwork: it shapes what shows, it is not construction evidence. */
-function asClip(item: VectorItem): VectorItem {
-  if (item.kind === 'path') return { ...item, clipping: true }
-  if (item.kind === 'compound') return { ...item, paths: item.paths.map((p) => ({ ...p, clipping: true })) }
-  if (item.kind === 'group') return { ...item, children: item.children.map(asClip) }
-  return item
-}
-
-/**
- * A compound shape (26.4) as the one composite element it paints (37.24): its
- * boolean result, in world space, walked as a compound path is. Its operands
- * are how it is made, not what is on the page — what a subtraction removes or
- * an intersection hides is never construction evidence. In Illustrator a
- * compound shape is a plugin item, which Logo Construction skipped; here the
- * result is known.
- */
-function compoundShapeItem(tree: TraceTree, o: TraceObject, hidden: boolean): VectorItem {
-  const world = worldTransform(tree, o.id)
-  const paths = (compoundResult(tree, o)?.geometry.subpaths ?? []).map((sp, i) => subpathItem(sp, world, `${o.id}#${i}`))
-  if (paths.length === 1) return { ...paths[0], key: o.id, hidden }
-  return { kind: 'compound', key: o.id, hidden, paths }
-}
-
-function itemOf(tree: TraceTree, o: TraceObject, hidden: boolean, measure: (id: string) => Rect | null): VectorItem {
-  const other = (what: 'text' | 'raster' | 'symbol' | 'other'): VectorItem => {
-    const r = measure(o.id)
-    return { kind: 'other', key: o.id, what, hidden, bounds: r && r.width >= 0 && r.height >= 0 ? boundsUp(r) : null, offset: [0, 0] }
-  }
-  if (isCompoundShape(o)) return compoundShapeItem(tree, o, hidden)
-  switch (o.domain.type) {
-    case 'trace.layer':
-    case 'trace.group': {
-      const kids = childrenOf(tree, o.id)
-      const group = o.domain.type === 'trace.group' ? o.domain : null
-      // a clipping group's, or a masked group's, topmost child paints nothing of its own
-      const special = group && (group.clip || group.mask) ? kids[kids.length - 1] : undefined
-      // topmost first, as Illustrator lists page items
-      const children = [...kids].reverse().map((c) => {
-        const item = itemOf(tree, c, c.flags.hidden, measure)
-        return c === special ? asClip(item) : item
-      })
-      return { kind: 'group', key: o.id, hidden, children }
-    }
-    case 'trace.path': {
-      const world = worldTransform(tree, o.id)
-      const paths = o.domain.geometry.subpaths.map((sp, i) => subpathItem(sp, world, `${o.id}#${i}`))
-      if (paths.length === 1) return { ...paths[0], key: o.id, hidden }
-      return { kind: 'compound', key: o.id, hidden, paths }
-    }
-    case 'trace.text':
-      return other('text')
-    case 'trace.image':
-      return other('raster')
-    case 'trace.instance':
-      return other('symbol')
-    default:
-      return other('other')
-  }
-}
-
-/** The vector items of `ids` — each a selection root — in the engine's coordinates. */
-export function vectorItems(payload: TracePayload, ids: readonly string[], measure: (id: string) => Rect | null = () => null): VectorItem[] {
-  const tree = payload.tree
-  return ids.filter((id) => tree.objects[id]).map((id) => itemOf(tree, tree.objects[id], effectiveFlags(tree, id).hidden, measure))
-}
-
-/* ------------------------------------------------------------------ */
-/* Writing a geometrized copy back                                    */
-/* ------------------------------------------------------------------ */
-
-const close = (a: Pt, b: Pt) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9
-
-function samePath(a: VectorPath, b: VectorPath): boolean {
-  return a.points.length === b.points.length && a.points.every((p, i) => close(p.anchor, b.points[i].anchor) && close(p.left, b.points[i].left) && close(p.right, b.points[i].right))
-}
-
-/**
- * An anchor's kind after its handles moved: the author's intent where the
- * handles still honour it — a mirrored point whose handles are no longer
- * equal is smooth, a smooth point whose handles are no longer in line a corner.
- */
-function keptKind(kind: AnchorKind, a: Anchor): AnchorKind {
-  if (kind === 'c') return kind
-  const li = Math.hypot(a.inX, a.inY)
-  const lo = Math.hypot(a.outX, a.outY)
-  if (li < 1e-9 || lo < 1e-9) return kind
-  const cross = Math.abs(a.inX * a.outY - a.inY * a.outX) / (li * lo)
-  const dot = (a.inX * a.outX + a.inY * a.outY) / (li * lo)
-  if (cross > 1e-6 || dot > 0) return 'c'
-  if (kind === 'm' && Math.abs(li - lo) > 1e-6 * Math.max(li, lo)) return 's'
-  return kind
-}
-
-function subpathBack(path: VectorPath, inverse: Matrix, original: Subpath): Subpath {
-  const anchors: Anchor[] = path.points.map((p, i) => {
-    const at = applyToPoint(inverse, down(p.anchor))
-    const inn = applyToPoint(inverse, down(p.left))
-    const out = applyToPoint(inverse, down(p.right))
-    const a: Anchor = { x: at.x, y: at.y, inX: inn.x - at.x, inY: inn.y - at.y, outX: out.x - at.x, outY: out.y - at.y, kind: 'c' }
-    return { ...a, kind: keptKind(((original.kinds[i] as AnchorKind) ?? 'c') as AnchorKind, a) }
-  })
-  return subpathFrom(anchors, original.closed)
-}
-
-/** Every item of a source and its copy, by key — they have the same shape, item for item. */
-function pairs(source: VectorItem, copy: VectorItem, out: Map<string, { source: VectorItem; copy: VectorItem }>): void {
-  out.set(source.key, { source, copy })
-  if (source.kind === 'group' && copy.kind === 'group') source.children.forEach((c, i) => pairs(c, copy.children[i], out))
-}
-
-/** Every anchor and handle of a path or a compound, in order. */
-function pointsOf(item: VectorItem): Pt[] {
-  const paths = item.kind === 'path' ? [item] : item.kind === 'compound' ? item.paths : []
-  return paths.flatMap((p) => p.points.flatMap((q) => [q.anchor, q.left, q.right]))
-}
-
-/**
- * What the regularizer did to a compound shape's result (37.24): nothing, one
- * rigid move — a small part snapped whole to the grid — or a change of shape.
- */
-function compoundChange(source: VectorItem, copy: VectorItem): { kind: 'same' } | { kind: 'moved'; by: Pt } | { kind: 'reshaped' } {
-  const a = pointsOf(source)
-  const b = pointsOf(copy)
-  if (a.length !== b.length) return { kind: 'reshaped' }
-  if (!a.length) return { kind: 'same' }
-  const dx = b[0][0] - a[0][0]
-  const dy = b[0][1] - a[0][1]
-  if (!a.every((p, i) => Math.abs(b[i][0] - p[0] - dx) < 1e-7 && Math.abs(b[i][1] - p[1] - dy) < 1e-7)) return { kind: 'reshaped' }
-  return Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9 ? { kind: 'same' } : { kind: 'moved', by: [dx, dy] }
-}
-
-/**
- * A reshaped compound shape as the path Expand would make of it, in the
- * shape's own space: the result's geometry with the copy's points, painted as
- * the result is — the topmost operand's appearance.
- */
-function compoundBack(tree: TraceTree, o: TraceObject, copy: VectorItem): PathDomain | null {
-  const result = compoundResult(tree, o)
-  const inverse = invert(worldTransform(tree, o.id))
-  if (!result || !inverse) return null
-  const sp = result.geometry.subpaths
-  const paths = copy.kind === 'path' ? [copy] : copy.kind === 'compound' ? copy.paths : []
-  if (paths.length !== sp.length) return null
-  return {
-    type: 'trace.path',
-    geometry: { subpaths: paths.map((p, i) => subpathBack(p, inverse, sp[i])) },
-    fillRule: result.fillRule,
-    appearance: result.appearance,
-  }
-}
-
-/** The geometry a regularized path or compound writes back, or null when nothing moved. */
-function geometryBack(tree: TraceTree, o: TraceObject & { domain: PathDomain }, source: VectorItem, copy: VectorItem): PathGeometry | null {
-  const inverse = invert(worldTransform(tree, o.id))
-  if (!inverse) return null
-  const sp = o.domain.geometry.subpaths
-  if (source.kind === 'path' && copy.kind === 'path' && sp.length === 1) return samePath(source, copy) ? null : { subpaths: [subpathBack(copy, inverse, sp[0])] }
-  if (source.kind === 'compound' && copy.kind === 'compound' && copy.paths.length === sp.length) {
-    if (source.paths.every((p, i) => samePath(p, copy.paths[i]))) return null
-    return { subpaths: copy.paths.map((p, i) => subpathBack(p, inverse, sp[i])) }
-  }
-  return null
-}
-
-/**
- * The geometrized copy's objects: each selection root copied — new ids all
- * through it, its appearance items its own, as a duplicate is — into `layerId`,
- * its world placement kept; every path that moved given its new geometry (a
- * live shape becomes a plain path, as any direct edit makes it), every part
- * moved whole moved by its transform. A compound shape (37.24) is copied live
- * when its result kept its shape — moved whole by its transform if the grid
- * moved it — and as its expanded result when the grid reshaped it, its
- * operands left behind: the regularized outline is the result's, and no edit
- * of the operands would draw it.
- */
-export function geometrizedObjects(
-  payload: TracePayload,
-  sources: readonly string[],
-  items: readonly VectorItem[],
-  copies: readonly VectorItem[],
-  layerId: string,
-): { objects: TraceObject[]; roots: string[] } {
-  const tree = payload.tree
-  const keys = orderKeysAfter(null, sources.length)
-  const objects: TraceObject[] = []
-  const roots: string[] = []
-  sources.forEach((rootId, r) => {
-    const byKey = new Map<string, { source: VectorItem; copy: VectorItem }>()
-    pairs(items[r], copies[r], byKey)
-    const ids = new Map<string, string>()
-    const all = subtree(tree, rootId)
-    for (const o of all) ids.set(o.id, newObjectId())
-    // the expanded compound shapes, and everything under them: `all` lists a parent before its children
-    const expanded = new Set<string>()
-    for (const o of all) {
-      if (o.parentId !== null && expanded.has(o.parentId)) {
-        expanded.add(o.id)
-        continue
-      }
-      const isRoot = o.id === rootId
-      let transform: Matrix = isRoot ? worldTransform(tree, rootId) : o.transform
-      let domain = cloneDomain(o.domain)
-      const pair = byKey.get(o.id)
-      let offset: Pt | null = pair && pair.copy.kind === 'other' ? pair.copy.offset : null
-      if (pair && isCompoundShape(o)) {
-        const change = compoundChange(pair.source, pair.copy)
-        if (change.kind === 'moved') offset = change.by
-        else if (change.kind === 'reshaped') {
-          const path = compoundBack(tree, o, pair.copy)
-          if (path) {
-            domain = cloneDomain(path)
-            expanded.add(o.id)
-          }
-        }
-      }
-      if (pair && o.domain.type === 'trace.path') {
-        const geometry = geometryBack(tree, o as TraceObject & { domain: PathDomain }, pair.source, pair.copy)
-        if (geometry) {
-          const { shape: _shape, ...rest } = domain as PathDomain
-          void _shape
-          domain = { ...rest, geometry }
-        }
-      }
-      if (offset && (offset[0] !== 0 || offset[1] !== 0)) {
-        // moved whole: in document space by (dx, −dy), applied through the parent's frame
-        const move = translation(offset[0], -offset[1])
-        const parentWorld = isRoot ? IDENTITY : worldTransform(tree, o.parentId!)
-        const inverse = invert(parentWorld) ?? IDENTITY
-        transform = compose(inverse, compose(move, compose(parentWorld, transform)))
-      }
-      objects.push({
-        ...o,
-        id: ids.get(o.id)!,
-        parentId: isRoot ? layerId : ids.get(o.parentId!)!,
-        order: isRoot ? keys[r] : o.order,
-        transform,
-        domain,
-        // what the panel locked is the source, not its copy: the copy starts unlocked and unmarked
-        ...(constructionRole(o) === 'source' ? { flags: { ...o.flags, locked: false }, metadata: marked(o, null) } : {}),
-      })
-    }
-    roots.push(ids.get(rootId)!)
-  })
-  return { objects, roots }
-}
-
-/* ------------------------------------------------------------------ */
-/* Writing a board                                                     */
-/* ------------------------------------------------------------------ */
-
-function inkColor(style: ConstructionStyle, ink: Ink): CreativeColor {
-  const hex = ink === 'primary' ? style.colorPrimary : ink === 'secondary' ? style.colorSecondary : style.colorAccent
-  return fromHex(hex) ?? srgb(0, 0.63, 0.82)
-}
-
-function strokeAppearance(style: ConstructionStyle, look: StrokeLook): Appearance {
-  const a = basicAppearance(null, inkColor(style, look.ink), { width: Math.max(0.01, look.width), dash: look.dash ? [...look.dash] : [] })
-  return { ...a, opacity: Math.max(0, Math.min(1, look.opacity / 100)) }
-}
-
-/**
- * A board's objects: its layer at `order`, the sublayers bottom first, and
- * every line, circle, ellipse and rectangle as a live shape — a line, an
- * ellipse, a rectangle the Shape panel can edit — and every label as centred
- * point text, y flipped back to the page.
- */
-export function boardObjects(
-  drawing: ConstructionDrawing,
-  style: ConstructionStyle,
-  words: ConstructionWords,
-  options: { name: string; order: string; lock: boolean },
-): { root: TraceObject; objects: TraceObject[] } {
-  const rootId = newObjectId()
-  const base = layerObject(options.name, options.order, style.colorPrimary.toLowerCase(), rootId)
-  const root: TraceObject = { ...base, flags: { ...base.flags, locked: options.lock }, metadata: marked(base, 'board') }
-  const objects: TraceObject[] = [root]
-
-  const shapeObject = (parentId: string, order: string, name: string, params: ShapeParams, look: StrokeLook, transform: Matrix = IDENTITY) => {
-    const o = pathObject({ parentId, order, name, geometry: shapeGeometry(params), appearance: strokeAppearance(style, look), transform })
-    objects.push({ ...o, domain: { ...(o.domain as PathDomain), shape: params } })
-  }
-  const write = (parentId: string, shapes: readonly DrawShape[]) => {
-    const keys = orderKeysAfter(null, shapes.length)
-    shapes.forEach((s, i) => {
-      const order = keys[i]
-      switch (s.kind) {
-        case 'line':
-          shapeObject(parentId, order, words.names[s.role], { kind: 'line', x1: s.a[0], y1: -s.a[1], x2: s.b[0], y2: -s.b[1] }, s.look)
-          return
-        case 'circle':
-          shapeObject(parentId, order, words.names[s.role], { kind: 'ellipse', cx: s.cx, cy: -s.cy, rx: s.r, ry: s.r, start: 0, sweep: 360, closure: 'pie' }, s.look)
-          return
-        case 'ellipse':
-          // the engine's angle is y up: on the page it turns the other way
-          shapeObject(
-            parentId,
-            order,
-            words.names[s.role],
-            { kind: 'ellipse', cx: 0, cy: 0, rx: s.rx, ry: s.ry, start: 0, sweep: 360, closure: 'pie' },
-            s.look,
-            compose(translation(s.cx, -s.cy), rotation(-s.rotation)),
-          )
-          return
-        case 'rect':
-          shapeObject(parentId, order, s.name ?? words.names[s.role], { kind: 'rect', x: s.left, y: -s.top, width: s.width, height: s.height, radii: [0, 0, 0, 0] }, s.look)
-          return
-        case 'label':
-          objects.push(
-            textObject({
-              name: s.text,
-              parentId,
-              order,
-              kind: 'point',
-              content: richFromPlain(s.text, { size: s.size }, { p: { align: 'center' } }),
-              appearance: basicAppearance(inkColor(style, s.ink), null),
-              transform: translation(s.x, -s.y),
-            }),
-          )
-          return
-        case 'group': {
-          const g = groupObject(s.name, parentId, order, IDENTITY, { items: [], opacity: Math.max(0, Math.min(1, s.opacity / 100)), blend: 'normal' })
-          objects.push(g)
-          write(g.id, s.children)
-          return
-        }
-      }
-    })
-  }
-
-  const keys = orderKeysAfter(null, drawing.layers.length)
-  drawing.layers.forEach((layer, i) => {
-    const sub = layerObject(layer.name, keys[i], style.colorPrimary.toLowerCase(), undefined, rootId)
-    objects.push(sub)
-    write(sub.id, layer.shapes)
-  })
-  return { root, objects }
-}
-
 /* ------------------------------------------------------------------ */
 /* The review, as the canvas draws it                                 */
 /* ------------------------------------------------------------------ */
@@ -484,10 +88,11 @@ export function boardObjects(
 /** What the canvas draws of a guided review (26.17), in the engine's coordinates — the canvas flips them. */
 export interface ConstructionReviewView {
   overlay: ReviewOverlay
-  highlight: ReviewRef | null
+  /** The part in focus, by its id. */
+  highlight: string | null
   style: ConstructionStyle
-  /** The word beside the highlighted reference: its name and its state. */
-  label: (ref: ReviewRef) => string
+  /** The words beside the part in focus: its name and how it stands. */
+  label: (id: string) => string
 }
 
 /* ------------------------------------------------------------------ */
@@ -498,10 +103,36 @@ interface ActiveReview {
   session: ReviewSession
   /** The reviewed artwork: the roots the review was prepared on. */
   sources: string[]
-  highlight: ReviewRef | null
+  highlight: string | null
   style: ConstructionStyle
   words: ConstructionCatalog
 }
+
+/** The board last drawn here, and what it takes to draw it differently. */
+interface Drawn {
+  /** The board's layer, and its sublayers as they were last written. */
+  root: string
+  layers: Map<SublayerId, { id: string; print: string }>
+  /** Everything found in the artwork, at this detail; `at` finds it at another. */
+  all: ConstructionModel
+  density: ConstructionConfig['density']
+  at: (cfg: ConstructionConfig) => ConstructionModel | null
+  /** The artwork it is of, as it was. */
+  roots: string[]
+  print: unknown[]
+  /** What a copy was made of; null for a board of the artwork itself. */
+  from: string[] | null
+  /** The history's key of the step that drew it. */
+  key: string
+}
+
+/** How many boards still answer to the panel; an older one is drawn again. */
+const BOARDS_KEPT = 12
+
+const printOfLayer = (layer: DrawLayer, style: ConstructionStyle): string => JSON.stringify([layer, style.colorPrimary, style.colorSecondary, style.colorAccent])
+
+const markBoard = (made: ReturnType<typeof boardObjects>, of: readonly string[]): TraceObject[] =>
+  made.objects.map((o) => (o === made.root ? { ...o, metadata: markedOf(o, 'board', of) } : o)) as TraceObject[]
 
 /**
  * The Construction panel's host for one Trace editor: the selection in, one
@@ -511,7 +142,8 @@ export class TraceConstruction implements ConstructionHost {
   private active: ActiveReview | null = null
   private readonly listeners = new Set<() => void>()
   private v = 0
-  private autoKey: string | null = null
+  /** The boards drawn here, the latest last — an undone one too, for it may be redone. */
+  private boards: Drawn[] = []
 
   constructor(readonly editor: TraceEditor) {}
 
@@ -533,12 +165,9 @@ export class TraceConstruction implements ConstructionHost {
             overlay: reviewOverlay(a.session),
             highlight: a.highlight,
             style: a.style,
-            label: (ref) => {
-              const rec = ref.kind === 'circle' ? a.session.circles[ref.index] : a.session.diagonals[ref.index]
-              const name = ref.kind === 'circle' ? a.words.review.circle(ref.index + 1) : a.words.review.diagonal(ref.index + 1)
-              const status = rec?.status ?? 'candidate'
-              const state = status === 'candidate' && rec?.ambiguous ? a.words.overlay.ambiguous : a.words.overlay[status]
-              return `${name} · ${state}`
+            label: (id) => {
+              const part = reviewParts(a.session).find((p) => p.id === id)
+              return part ? `${partName(a.words, part)} · ${partMeasure(part) || a.words.review.states[part.state]}` : ''
             },
           }
         : null,
@@ -551,9 +180,9 @@ export class TraceConstruction implements ConstructionHost {
     return null
   }
 
-  private measure = (id: string): Rect | null => {
-    const e = this.editor.scene?.get(id)
-    return e ? e.geometric : null
+  private reading: Reading = {
+    measure: (id) => this.editor.scene?.get(id)?.geometric ?? null,
+    painted: (o) => compoundResult(this.editor.payload!.tree, o as TraceObject),
   }
 
   private selectionRoots(): string[] {
@@ -571,7 +200,7 @@ export class TraceConstruction implements ConstructionHost {
     const payload = this.editor.payload
     const roots = this.selectionRoots()
     if (!payload || !roots.length) return { ok: false as const, code: 'NO_SELECTION' as const }
-    return { ok: true as const, ...census(vectorItems(payload, roots, this.measure)) }
+    return { ok: true as const, ...census(vectorItems(payload.tree, roots, this.reading)) }
   }
 
   /**
@@ -605,37 +234,184 @@ export class TraceConstruction implements ConstructionHost {
     return Object.values(tree.objects).filter((o) => constructionRole(o) === role && o.domain.type === 'trace.layer')
   }
 
-  analyze(cfg: ConstructionConfig, words: ConstructionCatalog, options: { auto?: boolean } = {}) {
+  /* ---------------------------------------------------------------- */
+  /* The board the settings answer to                                 */
+  /* ---------------------------------------------------------------- */
+
+  /** What a drawing of these roots depends on: their outlines, where they stand, what of them is hidden. */
+  private printOf(roots: readonly string[]): unknown[] {
+    const tree = this.editor.payload!.tree
+    return roots.flatMap((id) => [...ancestorsOf(tree, id).map((o) => o.transform), ...withinOf(tree, id).flatMap((o) => [o.domain, o.transform, o.flags.hidden])])
+  }
+
+  private unchanged(roots: readonly string[], print: readonly unknown[]): boolean {
+    const now = this.printOf(roots)
+    // what was not edited is the same object; a shared drawing may have read it again
+    return now.length === print.length && now.every((v, i) => v === print[i] || JSON.stringify(v) === JSON.stringify(print[i]))
+  }
+
+  /** The board of what is selected — the artwork, its copy, a part of either; the latest when nothing is. */
+  private get drawn(): Drawn | null {
+    const tree = this.editor.payload?.tree
+    if (!tree) return null
+    const there = this.boards.filter((d) => tree.objects[d.root])
+    const roots = this.selectionRoots()
+    if (!roots.length) return there.at(-1) ?? null
+    const line = new Set(roots.flatMap((id) => [id, ...ancestorsOf(tree, id).map((o) => o.id)]))
+    return there.filter((d) => [...d.roots, ...(d.from ?? [])].some((id) => line.has(id) || ancestorsOf(tree, id).some((o) => roots.includes(o.id)))).at(-1) ?? null
+  }
+
+  /** The last copy made here, if it is what is selected and nobody touched it since. */
+  private ownCopy(roots: readonly string[]): Drawn | null {
+    const d = this.drawn
+    return d?.from && roots.length === d.roots.length && roots.every((id) => d.roots.includes(id)) && this.unchanged(d.roots, d.print) ? d : null
+  }
+
+  board(): BoardState | null {
+    const d = this.drawn
+    if (!d) return null
+    return { found: foundIn(d.all), stale: !this.unchanged(d.roots, d.print) }
+  }
+
+  /**
+   * A setting changed: the board follows, in the step that drew it. Only the
+   * sublayers that come out different are written — a grid of a few thousand
+   * squares stays where it is while the circles over it go — and each keeps
+   * whether it was hidden or locked in the layers.
+   */
+  redraw(cfg: ConstructionConfig, words: ConstructionCatalog): void {
+    const d = this.drawn
+    const state = this.board()
+    if (!d || !state || state.stale || this.writable) return
+    if (d.density !== cfg.density) {
+      const again = d.at(cfg)
+      if (!again) return
+      d.all = again
+      d.density = cfg.density
+    }
+    const { model, draw } = boardOf(d.all, cfg)
+    const drawing = constructionDrawing(model, draw, constructionWords(words))
+    const tree = this.editor.payload!.tree
+    const root = tree.objects[d.root]
+    const there = childrenOf(tree, d.root).filter((o) => o.domain.type === 'trace.layer')
+    // an undo of a later step, or a hand in the layers: then all of it is drawn again
+    const known = there.length === d.layers.size && there.every((o) => [...d.layers.values()].some((l) => l.id === o.id))
+    const layers: Drawn['layers'] = new Map()
+    const insert: TraceObject[] = []
+    const keep = new Set<string>()
+    for (const layer of drawing.layers) {
+      const old = d.layers.get(layer.id)
+      const print = printOfLayer(layer, cfg.style)
+      if (known && old?.print === print) {
+        layers.set(layer.id, old)
+        keep.add(old.id)
+      }
+    }
+    let below: string | null = null
+    drawing.layers.forEach((layer, i) => {
+      const kept = layers.get(layer.id)
+      if (kept) {
+        below = tree.objects[kept.id].order
+        return
+      }
+      const above = drawing.layers.slice(i + 1).map((l) => layers.get(l.id)).find((l) => l && keep.has(l.id))
+      const order = orderBetween(below, above ? tree.objects[above.id].order : null)
+      const [sub, ...rest] = boardLayer(layer, cfg.style, constructionWords(words), d.root, order)
+      const was = tree.objects[d.layers.get(layer.id)?.id ?? '']
+      insert.push({ ...sub, ...(was ? { flags: was.flags } : {}) } as TraceObject, ...(rest as TraceObject[]))
+      layers.set(layer.id, { id: sub.id, print: printOfLayer(layer, cfg.style) })
+      below = order
+    })
+    const gone = there.filter((o) => !keep.has(o.id))
+    const lock = cfg.output.lockBoard
+    if (!gone.length && !insert.length && root.flags.locked === lock) return
+    const ok = this.commitWith(
+      words.history.analyze,
+      [root, ...gone].filter((o) => o.flags.locked),
+      () =>
+        batch([
+          gone.length ? { op: 'remove', ids: gone.map((o) => o.id) } : null,
+          insert.length ? { op: 'insert', objects: insert } : null,
+          lock || !root.flags.locked ? { op: 'setMeta', entries: [{ id: root.id, flags: { ...root.flags, locked: lock } }] } : null,
+        ]),
+      null,
+      d.key,
+    )
+    if (ok) d.layers = layers
+  }
+
+  /** The boards and the copies made of this artwork: of what is selected, of what it is a copy of, or of a part or the whole of it. */
+  private madeFrom(role: 'board' | 'geometrized', ids: readonly string[]): TraceObject[] {
+    const tree = this.editor.payload!.tree
+    const line = (id: string) => [id, ...ancestorsOf(tree, id).map((o) => o.id)]
+    return this.generated(role).filter((o) => {
+      const of = madeOf(o)
+      // one drawn before this was written down replaces as all of them did
+      return !of.length || of.some((a) => ids.some((b) => line(a).includes(b) || line(b).includes(a)))
+    })
+  }
+
+  /** The selection, and what it was geometrized from if it is a copy. */
+  private artworkIds(roots: readonly string[]): string[] {
+    const tree = this.editor.payload!.tree
+    return [...new Set(roots.flatMap((id) => [id, ...[tree.objects[id], ...ancestorsOf(tree, id)].filter((o) => constructionRole(o) === 'geometrized').flatMap(madeOf)]))]
+  }
+
+  analyze(cfg: ConstructionConfig, words: ConstructionCatalog) {
     const refused = this.writable
     if (refused) return refused
     const payload = this.editor.payload!
     const roots = this.selectionRoots()
-    const items = vectorItems(payload, roots, this.measure)
-    const result = analyzeSelection(items, cfg)
-    if (!result.ok) return result
-    const drawing = constructionDrawing(result.model, result.draw, constructionWords(words))
-    const old = cfg.output.replacePrevious ? this.generated('board') : []
-    const lockable = cfg.output.lockSource ? roots.map((id) => payload.tree.objects[id]).filter((o) => o && !o.flags.locked) : []
-    // consecutive analyses a settings change made fold into one step
-    const key = options.auto && this.autoKey ? this.autoKey : `construction:auto-${nid('a')}`
+    const items = vectorItems(payload.tree, roots, this.reading)
+    // a copy made here is known: nothing is looked for in it
+    const copy = this.ownCopy(roots)
+    const result = copy ? null : analyzeSelection(items, cfg)
+    if (result && !result.ok) return result
+    const all = result ? result.all : copy!.at(cfg)!
+    const at = copy
+      ? copy.at
+      : (next: ConstructionConfig) => {
+          const again = analyzeSelection(items, next)
+          return again.ok ? again.all : null
+        }
+    const { model, draw } = boardOf(all, cfg)
+    const drawing = constructionDrawing(model, draw, constructionWords(words))
+    const of = this.artworkIds(roots)
+    const old = this.madeFrom('board', of)
+    const key = `construction:${nid('a')}`
+    let made: ReturnType<typeof boardObjects> | null = null
     const ok = this.commitWith(
       words.history.analyze,
       old.filter((o) => o.flags.locked),
       (p) => {
-        const name = this.boardName(p, words, cfg.output.replacePrevious ? old : [])
-        const { objects } = boardObjects(drawing, cfg.style, constructionWords(words), { name, order: nextOrderIn(p.tree, null), lock: cfg.output.lockResult })
-        return batch([
-          old.length ? { op: 'remove', ids: old.map((o) => o.id) } : null,
-          { op: 'insert', objects },
-          lockable.length ? { op: 'setMeta', entries: lockable.map((o) => ({ id: o.id, flags: { ...o.flags, locked: true }, metadata: marked(o, 'source') })) } : null,
-        ])
+        made = boardObjects(drawing, cfg.style, constructionWords(words), { name: this.boardName(p, words, old), order: nextOrderIn(p.tree, null), lock: cfg.output.lockBoard })
+        return batch([old.length ? { op: 'remove', ids: old.map((o) => o.id) } : null, { op: 'insert', objects: markBoard(made, of) }])
       },
       null,
       key,
     )
-    if (!ok) return { ok: false as const, code: 'REFUSED' as const }
-    this.autoKey = key
-    return { ok: true as const, stats: drawing.stats, points: result.snapshot.pointCount, paths: result.snapshot.pathCount, skipped: result.snapshot.skipped, truncated: result.snapshot.truncated }
+    if (!ok || !made) return { ok: false as const, code: 'REFUSED' as const }
+    this.drew(made, drawing, { all, at, density: cfg.density, roots, from: copy?.from ?? null, key }, cfg.style)
+    const counted = result ? result.snapshot : { ...census(items), skipped: undefined, truncated: false }
+    return {
+      ok: true as const,
+      stats: drawing.stats,
+      points: 'pointCount' in counted ? counted.pointCount : counted.points,
+      paths: 'pathCount' in counted ? counted.pathCount : counted.paths,
+      skipped: counted.skipped,
+      truncated: counted.truncated,
+    }
+  }
+
+  private drew(made: ReturnType<typeof boardObjects>, drawing: ConstructionDrawing, of: Omit<Drawn, 'root' | 'layers' | 'print'>, style: ConstructionStyle): void {
+    const board: Drawn = {
+      ...of,
+      root: made.root.id,
+      layers: new Map(drawing.layers.map((l, i) => [l.id, { id: made.layers[i], print: printOfLayer(l, style) }])),
+      print: this.printOf(of.roots),
+    }
+    this.boards = [...this.boards, board].slice(-BOARDS_KEPT)
+    for (const fn of this.listeners) fn()
   }
 
   /** The board's name: the plugin's, numbered when an earlier board stays. */
@@ -652,23 +428,35 @@ export class TraceConstruction implements ConstructionHost {
     return `${base} ${Date.now()}`
   }
 
-  geometrize(cfg: ConstructionConfig, strength: Strength, divisions: 16 | 64, words: ConstructionCatalog) {
-    return this.makeCopy(cfg, strength, divisions, words, null)
+  geometrize(cfg: ConstructionConfig, settings: GeometrizeSettings, words: ConstructionCatalog) {
+    return this.makeCopy(cfg, this.inUnits(settings), words, null)
   }
 
-  private makeCopy(cfg: ConstructionConfig, strength: Strength, divisions: 16 | 64, words: ConstructionCatalog, review: ActiveReview | null): HostGeometrize | HostFailure {
+  /** The settings, with what one unit of this document is: a module near a whole number of them becomes one. */
+  private inUnits(settings: GeometrizeSettings): GeometrizeSettings {
+    return { ...settings, unit: fromUnit(1, this.editor.payload?.settings.unit ?? 'px') }
+  }
+
+  private makeCopy(cfg: ConstructionConfig, settings: GeometrizeSettings, words: ConstructionCatalog, review: ActiveReview | null): HostGeometrize | HostFailure {
     const refused = this.writable
     if (refused) return refused
     const payload = this.editor.payload!
-    const roots = review ? review.sources : this.selectionRoots()
+    const selected = review ? review.sources : this.selectionRoots()
+    // the copy is selected once it is made: making it again, with other rules, starts from what it was made of
+    const again = review ? null : this.ownCopy(selected)?.from
+    const roots = again && again.every((id) => payload.tree.objects[id]) ? again : selected
     if (review && roots.some((id) => !payload.tree.objects[id])) return { ok: false, code: 'REVIEW_GONE' }
-    const items = vectorItems(payload, roots, this.measure)
-    const result = geometrizeSelection(items, cfg, strength, divisions, review?.session ?? null)
+    const items = vectorItems(payload.tree, roots, this.reading)
+    if (review && !reviewOf(review.session, items)) return { ok: false, code: 'REVIEW_GONE' }
+    const result = geometrizeSelection(items, cfg, settings, review?.session ?? null)
     if (!result.ok) return result
     const drawing = constructionDrawing(result.resultModel, result.draw, constructionWords(words))
-    const oldBoards = this.generated('board')
-    const oldCopies = cfg.output.replacePrevious ? this.generated('geometrized') : []
-    const layerName = words.geometrizedLayer(strengthWord(words, strength))
+    const of = this.artworkIds(roots)
+    const oldBoards = this.madeFrom('board', of)
+    const oldCopies = cfg.output.keepCopies ? [] : this.madeFrom('geometrized', of)
+    const key = `construction:${nid('op')}`
+    let made: ReturnType<typeof boardObjects> | null = null
+    const layerName = words.geometrizedLayer(strengthWord(words, settings.strength))
     let copyRoots: string[] = []
     const ok = this.commitWith(
       review ? words.history.review : words.history.geometrize,
@@ -676,58 +464,57 @@ export class TraceConstruction implements ConstructionHost {
       (p) => {
         const layerOrder = nextOrderIn(p.tree, null)
         const base = layerObject(layerName, layerOrder, cfg.style.colorAccent.toLowerCase())
-        const layer: TraceObject = { ...base, metadata: marked(base, 'geometrized') }
-        const copies = geometrizedObjects(p, roots, items, result.copies, layer.id)
+        const layer: TraceObject = { ...base, metadata: markedOf(base, 'geometrized', of) }
+        const copies = geometrizedObjects(p.tree, roots, items, result.copies, layer.id, this.reading.painted)
         copyRoots = copies.roots
-        // the board of the copy goes above it, replacing every earlier board, as the plugin's did
-        const board = boardObjects(drawing, cfg.style, constructionWords(words), { name: this.boardName(p, words, oldBoards), order: orderBetween(layerOrder, null), lock: cfg.output.lockResult })
+        // the board of the copy goes above it, in place of any other of the same artwork
+        made = boardObjects(drawing, cfg.style, constructionWords(words), { name: this.boardName(p, words, oldBoards), order: orderBetween(layerOrder, null), lock: cfg.output.lockBoard })
         return batch([
           oldBoards.length || oldCopies.length ? { op: 'remove', ids: [...oldBoards, ...oldCopies].map((o) => o.id) } : null,
           { op: 'insert', objects: [layer, ...copies.objects] },
-          { op: 'insert', objects: board.objects },
+          { op: 'insert', objects: markBoard(made, of) },
         ])
       },
       // the copy is what is selected afterwards, as the plugin left it
       () => copyRoots,
+      key,
     )
-    if (!ok) return { ok: false, code: 'REFUSED' }
+    if (!ok || !made) return { ok: false, code: 'REFUSED' }
+    this.drew(made, drawing, { all: result.all, at: (next) => copyModel(result.copies, result.result, next), density: cfg.density, roots: copyRoots, from: roots, key }, cfg.style)
     return { ok: true, stats: result.stats, layer: layerName }
   }
 
-  reviewStart(cfg: ConstructionConfig, strength: Strength, divisions: 16 | 64, words: ConstructionCatalog) {
+  reviewStart(cfg: ConstructionConfig, settings: GeometrizeSettings, words: ConstructionCatalog) {
     const payload = this.editor.payload
     if (!payload) return { ok: false as const, code: 'READ_ONLY' as const }
     const roots = this.selectionRoots()
-    const result = startReview(vectorItems(payload, roots, this.measure), cfg, strength, divisions)
+    const result = startReview(vectorItems(payload.tree, roots, this.reading), cfg, this.inUnits(settings))
     if (!result.ok) return result
     this.active = { session: result.session, sources: roots, highlight: null, style: cfg.style, words }
     this.changed()
-    const s = result.session
-    return { ok: true as const, diagonals: s.diagonals.length, circles: s.circles.length, reliable: s.summary.reliable, ambiguous: s.summary.ambiguous }
+    const parts = reviewParts(result.session)
+    return { ok: true as const, parts: parts.length, free: parts.filter((p) => p.state === 'free').length }
   }
 
   review(): ReviewState | null {
     const a = this.active
     if (!a) return null
     return {
-      rows: [
-        ...a.session.diagonals.map((d, index) => ({ kind: 'diagonal' as const, index, status: d.status ?? 'candidate', ambiguous: !!d.ambiguous })),
-        ...a.session.circles.map((c, index) => ({ kind: 'circle' as const, index, status: c.status ?? 'candidate', ambiguous: !!c.ambiguous })),
-      ],
+      parts: reviewParts(a.session),
       protectedPoints: a.session.protectedPoints.length,
       forcedPoints: a.session.forcedPoints.length,
       highlight: a.highlight,
     }
   }
 
-  reviewDecide(ref: ReviewRef, decision: ReviewStatus): void {
-    if (this.active && decide(this.active.session, ref.kind, ref.index, decision)) this.changed()
+  reviewDecide(id: string, decision: Decision | null): void {
+    if (this.active && decide(this.active.session, id, decision)) this.changed()
   }
 
-  reviewHighlight(ref: ReviewRef | null): void {
+  reviewHighlight(id: string | null): void {
     const a = this.active
-    if (!a || (a.highlight?.kind === ref?.kind && a.highlight?.index === ref?.index)) return
-    a.highlight = ref ? { kind: ref.kind, index: ref.index } : null
+    if (!a || a.highlight === id) return
+    a.highlight = id
     this.changed()
   }
 
@@ -759,7 +546,7 @@ export class TraceConstruction implements ConstructionHost {
   reviewApply(cfg: ConstructionConfig, words: ConstructionCatalog): HostGeometrize | HostFailure {
     const a = this.active
     if (!a) return { ok: false, code: 'NO_REVIEW' }
-    const result = this.makeCopy(cfg, a.session.strength, a.session.divisions, words, a)
+    const result = this.makeCopy(cfg, a.session.settings, words, a)
     if (result.ok) {
       this.active = null
       this.changed()
@@ -773,29 +560,25 @@ export class TraceConstruction implements ConstructionHost {
     this.changed()
   }
 
-  clear(words: ConstructionCatalog) {
+  made() {
+    return { boards: this.generated('board').length, copies: this.generated('geometrized').length }
+  }
+
+  clear(what: 'boards' | 'copies', words: ConstructionCatalog) {
     const refused = this.writable
     if (refused) return refused
-    const all = [...this.generated('board'), ...this.generated('geometrized')]
-    this.reviewCancel()
-    if (!all.length) return { ok: true as const, removed: 0 }
+    const copies = what === 'copies' ? this.generated('geometrized') : []
+    const boards = what === 'boards' ? this.generated('board') : copies.length ? this.madeFrom('board', copies.flatMap(madeOf)) : []
+    const all = [...boards, ...copies]
+    const removed = what === 'boards' ? boards.length : copies.length
+    if (!removed) return { ok: true as const, removed }
     const ok = this.commitWith(
-      words.history.clear,
+      what === 'boards' ? words.history.clear : words.history.clearCopies,
       all.filter((o) => o.flags.locked),
       () => ({ op: 'remove', ids: all.map((o) => o.id) }),
       null,
     )
-    return ok ? { ok: true as const, removed: all.length } : { ok: false as const, code: 'REFUSED' as const }
-  }
-
-  unlock(words: ConstructionCatalog) {
-    const refused = this.writable
-    if (refused) return refused
-    const tree = this.editor.payload!.tree
-    const locked = Object.values(tree.objects).filter((o) => constructionRole(o) === 'source')
-    if (!locked.length) return { ok: true as const, unlocked: 0 }
-    const ok = this.editor.commit({ op: 'setMeta', entries: locked.map((o) => ({ id: o.id, flags: { ...o.flags, locked: false }, metadata: marked(o, null) })) }, words.history.unlock)
-    return ok ? { ok: true as const, unlocked: locked.length } : { ok: false as const, code: 'REFUSED' as const }
+    return ok ? { ok: true as const, removed } : { ok: false as const, code: 'REFUSED' as const }
   }
 }
 

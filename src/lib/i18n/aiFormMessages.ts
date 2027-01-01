@@ -8,7 +8,6 @@ import { useLocale } from './index'
 const en = {
   editor: {
     running: 'Working…',
-    needsKey: 'Add your own key in the AI settings and this runs on your account.',
     empty: 'There is no text here to read.',
     failed: 'No answer arrived.',
     made: 'Written by AI. Check it before you rely on it.',
@@ -41,7 +40,6 @@ const en = {
 const it: typeof en = {
   editor: {
     running: 'In corso…',
-    needsKey: 'Aggiungi una chiave tua nelle impostazioni AI e l’azione gira sul tuo account.',
     empty: 'Qui non c’è testo da leggere.',
     failed: 'Non è arrivata nessuna risposta.',
     made: 'Scritto dall’AI. Verificalo prima di farci affidamento.',

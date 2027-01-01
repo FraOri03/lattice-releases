@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 use tauri::http::{Method, Request, StatusCode};
 use tauri::{AppHandle, Manager, Url};
 
-use crate::os;
+use crate::os::{self, Ask};
 
 /// How many folders the list of recent ones holds.
 const RECENT: usize = 8;
@@ -101,7 +101,7 @@ fn file(app: &AppHandle) -> Option<PathBuf> {
 
 /// Why a question about a file gets no for an answer.
 #[derive(Debug, PartialEq)]
-enum No {
+pub enum No {
     /// Not in a folder the user picked.
     Outside,
     Gone,
@@ -149,7 +149,7 @@ fn inside(root: &Path, path: &str) -> Result<PathBuf, No> {
 }
 
 /// What tells one content of a file from the next.
-fn stamp(facts: &fs::Metadata) -> String {
+pub fn stamp(facts: &fs::Metadata) -> String {
     let changed = facts.modified().ok().and_then(|at| at.duration_since(UNIX_EPOCH).ok()).unwrap_or_default();
     format!("{}-{}", changed.as_nanos(), facts.len())
 }
@@ -214,8 +214,13 @@ fn write_whole(file: &Path, bytes: &[u8]) -> std::io::Result<()> {
 /// An answer: its status, what it is, and it. A file says which content it is beside its type.
 pub type Said = (StatusCode, String, Vec<u8>);
 
-fn say(value: &Value) -> Said {
+pub fn say(value: &Value) -> Said {
     (StatusCode::OK, "application/json".into(), value.to_string().into_bytes())
+}
+
+pub fn refuse(no: &No) -> Said {
+    let why = if let No::Failed(why) = no { why.as_str() } else { "" };
+    (no.status(), "application/json".into(), json!({ "why": why }).to_string().into_bytes())
 }
 
 /// Everything under `/program/folders` and `/program/files`.
@@ -228,10 +233,7 @@ pub fn answer(app: &AppHandle, window: &str, name: &str, request: &Request<Vec<u
         _ => return None,
     };
     match said {
-        Err(no) => {
-            let why = if let No::Failed(why) = &no { why.as_str() } else { "" };
-            Some((no.status(), "application/json".into(), json!({ "why": why }).to_string().into_bytes()))
-        }
+        Err(no) => Some(refuse(&no)),
         Ok(said) => said,
     }
 }
@@ -243,7 +245,7 @@ fn of_folders(app: &AppHandle, window: &str, method: &Method, what: &str, asked:
         (&Method::GET, "") => {}
         (&Method::POST, "pick") if !workspace.is_empty() => {
             let Some(window) = app.get_webview_window(window) else { return Ok(None) };
-            if let Some(path) = os::pick(&window).map_err(No::Failed)? {
+            if let Some(path) = os::pick(&window, Ask::Folder).map_err(No::Failed)? {
                 let path = path.into_os_string().into_string().map_err(|_| No::Failed("its name is not text".into()))?;
                 folders.with(app, |kept| kept.link(&workspace, &path));
             }
@@ -293,7 +295,7 @@ fn of_files(app: &AppHandle, method: &Method, what: &str, asked: impl Fn(&str) -
 }
 
 /// A resolved path as Explorer writes it.
-fn plain(path: &Path) -> PathBuf {
+pub fn plain(path: &Path) -> PathBuf {
     let text = path.as_os_str().to_string_lossy();
     match text.strip_prefix(r"\\?\UNC\") {
         Some(rest) => format!(r"\\{rest}").into(),

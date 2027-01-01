@@ -11,6 +11,7 @@ import {
   IcCloud,
   IcCode,
   IcEdit,
+  IcKey,
   IcLink,
   IcMessage,
   IcSettings,
@@ -34,9 +35,9 @@ import {
  */
 
 /**
- * The Lattice AI guide beside the AI section. Lazy for the reason the section
- * itself is: this screen mounts on every page load and the guide is drawn for
- * one of its ten sections.
+ * The Lattice AI guide beside the AI and the key sections. Lazy for the reason
+ * the sections themselves are: this screen mounts on every page load and the
+ * guide is drawn for two of its sections.
  */
 const AiGuide = lazy(() => import('@/components/ai/AiGuide'))
 
@@ -48,6 +49,7 @@ const ICON: Record<SettingsSection, typeof IcUser> = {
   security: IcShield,
   connections: IcLink,
   ai: IcSparkles,
+  keys: IcKey,
   storage: IcCloud,
   program: IcSettings,
   developer: IcCode,
@@ -129,9 +131,9 @@ export function SettingsScreen() {
         </nav>
 
         {/* a second column of reading, only where there is room for one */}
-        {section === 'ai' && sideways && (
+        {(section === 'ai' || section === 'keys') && sideways && (
           <Suspense fallback={null}>
-            <AiGuide />
+            <AiGuide section={section} />
           </Suspense>
         )}
 

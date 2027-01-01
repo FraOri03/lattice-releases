@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react'
+import { lazy, memo, Suspense, type ReactNode } from 'react'
 import type { TraceEditor } from '@/lib/creative/modes/trace/editor/editor'
 import { HistoryPanel } from '../CreativePanels'
 import { TraceTransformPanel } from './TraceTransform'
@@ -17,10 +17,13 @@ import { TraceColorPanel } from './TraceColor'
 import { TraceCommentsPanel } from './TraceComments'
 import { TraceVersions } from './TraceVersions'
 import { TraceAssetsPanel, TraceLinksPanel } from './TraceLinks'
-import { TraceConstructionPanel } from './TraceConstruction'
 import { ProjectNavigator } from '../ProjectNavigator'
 import { placeProjectAsset } from './placeProjectAsset'
 import { sortedArtboards } from '@/lib/creative/modes/trace/model/document'
+
+/** With the geometrizer (26.21), fetched when either panel is first opened. */
+const TraceConstructionPanel = lazy(() => import('./TraceConstruction').then((m) => ({ default: m.TraceConstructionPanel })))
+const TraceGeometrizePanel = lazy(() => import('./TraceConstruction').then((m) => ({ default: m.TraceGeometrizePanel })))
 
 /**
  * The panel bodies Trace fills (26.1).
@@ -107,8 +110,19 @@ export function renderTracePanel(panelId: string, editor: TraceEditor, readOnly 
       // 36.26: the project's tree, with this drawing's artboards and a way to place its files
       return <TraceNavigatorPanel editor={editor} readOnly={readOnly} />
     case 'trace.construction':
-      // 26.17: the artwork's geometry — Logo Construction, as Trace's panel
-      return <TraceConstructionPanel editor={editor} readOnly={readOnly} />
+      // 26.17: the artwork's geometry, drawn over it
+      return (
+        <Suspense fallback={null}>
+          <TraceConstructionPanel editor={editor} readOnly={readOnly} />
+        </Suspense>
+      )
+    case 'trace.geometrize':
+      // 26.21: a copy of it on exact lines and arcs
+      return (
+        <Suspense fallback={null}>
+          <TraceGeometrizePanel editor={editor} readOnly={readOnly} />
+        </Suspense>
+      )
     default:
       return undefined
   }

@@ -7,7 +7,7 @@
 **From moodboard to handoff, in one project.** Boards, documents, sheets, decks, code, drawings, pictures, pages and films live together and point
 at each other. Lattice is free, open source, and works on your device, offline too.
 
-Version 0.47.13, alpha · [lattice-apps.com](https://lattice-apps.com) · [In italiano](#lattice-in-italiano)
+Version 0.47.4, alpha · [lattice-apps.com](https://lattice-apps.com) · [In italiano](#lattice-in-italiano)
 
 | | |
 | --- | --- |
@@ -73,15 +73,16 @@ The screenshots are of Lattice, with an invented demo project.
 
 - **It is on your device**, in the browser's storage or in the program's own. Nothing has to reach a server to be opened or saved.
 - **It can be encrypted there.** You turn that on in Settings, Security. Keep the recovery code: nobody else has one.
-- **It comes out.** Each tool exports to [formats](docs/file-formats.md) others read, and a project to one file. That file does not yet hold what Trace, Forge,
-  Folio and Flux make: export those one by one.
+- **A project can be a file.** An `.ocs` holds all of a project, drawings, pictures and films included. The program saves it where you like and opens it with a
+  double click; the browser downloads it. It leaves out comments and versions, and it is not encrypted, even when the rest is.
+- **Each tool exports** to [formats](docs/file-formats.md) others read.
 - **No analytics, no advertising.** [Privacy](docs/privacy.md) says what leaves the device, and when.
 - **Google Drive is a choice.** Lattice sees only the files it made itself, in a folder you can open.
 
 ## What it does not do yet
 
 It is an alpha: keep a copy of what matters. There is no version for a phone. Trace, Forge, Folio and Flux have not been tried with a screen reader, and
-Folio's print files not yet with a printer. The program and the browser do not see each other's work by themselves. Live editing, calls and hosted AI need an
+Folio's print files not yet with a printer. The program and the browser do not see each other's work by themselves: an `.ocs` file carries it. Live editing, calls and hosted AI need an
 account.
 
 The whole list is in [limitations](docs/limitations.md), and what is built in [features](docs/features.md).
@@ -145,7 +146,7 @@ controlla che siano autentici e chiede prima di installarli.
 studio fotografico e il 3D), Folio (l'impaginazione), Flux (il video) e l'AI, che usa un ComfyUI sul tuo computer o una tua chiave.
 
 **Il lavoro resta tuo.** Sta sul tuo dispositivo, e puoi cifrarlo dalle Impostazioni, in Sicurezza. Niente statistiche d'uso, niente pubblicità. Google Drive è
-una scelta.
+una scelta. Un progetto può anche essere un file, `.ocs`: lo salvi dove vuoi, lo riapri con un doppio clic, lo dai a qualcuno. Il file non è cifrato.
 
 **È un'alpha:** tieni una copia di quello che conta. Non c'è una versione per telefono, e programma e browser da soli non vedono l'uno il lavoro dell'altro.
 L'elenco completo di quello che manca è in [limitations](docs/limitations.md), in inglese.

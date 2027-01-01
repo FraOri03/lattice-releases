@@ -90,7 +90,7 @@ fn answer(mut from: TcpStream, port: u16, client: &reqwest::Client, folder: &Pat
     from.set_read_timeout(Some(PATIENCE))?;
     let mut asked = head(&mut from)?;
     if let Some(status) = refused(&asked, port, key(folder).as_deref()) {
-        let why = json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32000, "message": "This app is not connected to Lattice. In Lattice, open Settings, AI and API keys, and connect this app again." } });
+        let why = json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32000, "message": "This app is not connected to Lattice. In Lattice, open Settings, AI, and connect this app again." } });
         return say(&mut from, status, &why.to_string());
     }
     let length = asked.get("content-length").and_then(|length| length.parse::<usize>().ok()).filter(|length| *length <= MESSAGE);

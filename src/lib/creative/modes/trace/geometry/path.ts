@@ -1,5 +1,5 @@
-import type { Matrix } from '../../../object/transform'
-import { EMPTY_RECT, union, type Rect } from '../../../object/bounds'
+import type { Matrix } from '../../../object/transform.js'
+import { EMPTY_RECT, union, type Rect } from '../../../object/bounds.js'
 import {
   bounds as cubicBounds,
   flattenInto,
@@ -12,8 +12,8 @@ import {
   paramAtYMonotone,
   yMonotoneParams,
   type Cubic,
-} from './cubic'
-import type { Vec } from './vec'
+} from './cubic.js'
+import type { Vec } from './vec.js'
 
 /**
  * The path representation of a Trace document (26.1).

@@ -301,11 +301,11 @@ export const shellLayout = {
       )
   },
   /** Open the panel, or — where it is open — bring it to the front of its group (see `revealPanel`). */
-  reveal(target: ShellTarget, panelId: string) {
+  reveal(target: ShellTarget, panelId: string, beside?: string) {
     useCreativeShellStore
       .getState()
       .updateLayout(target.modeId, target.projectId, target.workMode, (l) =>
-        revealPanelIn(l, panelId),
+        revealPanelIn(l, panelId, beside),
       )
   },
   togglePanels(target: ShellTarget) {

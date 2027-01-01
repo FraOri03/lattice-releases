@@ -1,5 +1,3 @@
-import { downloadText } from '@/lib/download'
-import { exportVaultFull } from '@/store/useStore'
 import { vaultLocal } from './vaultLocal'
 import { vaultKey } from './vaultScope'
 
@@ -74,8 +72,8 @@ export function restartBackupClock(now = Date.now()): void {
   }
 }
 
-/** The whole vault, as a file. */
+/** Every project, as one `.ocs` file. */
 export async function downloadVault(): Promise<void> {
-  downloadText('vault.lattice.json', JSON.stringify(await exportVaultFull()), 'application/json')
+  await (await import('@/lib/ocs/actions')).downloadProjects()
   restartBackupClock()
 }

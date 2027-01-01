@@ -2,6 +2,7 @@ import { nid } from '@/lib/id'
 import { srgb, type CreativeColor } from '../../../services/color'
 import { linearGradient, type Gradient } from '../../../services/gradients'
 import { cornerTangents, segmentCount, type PathGeometry } from '../geometry/path'
+import { DEFAULT_STROKE as PLAIN_STROKE, plainAppearance } from './paint'
 import type {
   Appearance,
   AppearanceItem,
@@ -23,15 +24,7 @@ import type {
  * far does its stroke reach" — in one place, so the three cannot disagree.
  */
 
-export const DEFAULT_STROKE: StrokeProps = {
-  width: 1,
-  align: 'center',
-  cap: 'butt',
-  join: 'miter',
-  miterLimit: 10,
-  dash: [],
-  dashOffset: 0,
-}
+export const DEFAULT_STROKE = PLAIN_STROKE as StrokeProps
 
 export function solid(color: CreativeColor): Paint {
   return { type: 'solid', color }
@@ -138,10 +131,7 @@ export function basicAppearance(
   stroke: CreativeColor | null = srgb(0, 0, 0),
   strokeProps: Partial<StrokeProps> = {},
 ): Appearance {
-  const items: AppearanceItem[] = []
-  items.push(fillItem(fill ? solid(fill) : NONE))
-  items.push(strokeItem(stroke ? solid(stroke) : NONE, strokeProps))
-  return { items, opacity: 1, blend: 'normal' }
+  return plainAppearance(fill, stroke, strokeProps) as Appearance
 }
 
 /** Does this item put any paint on the canvas? */
