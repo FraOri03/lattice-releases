@@ -483,6 +483,15 @@ Function .onInstSuccess
     ${GetOptions} $InstallerArgs "/R" $LaunchArgs
     ${IfNot} ${Errors}
       ${GetOptions} $InstallerArgs "/ARGS" $LaunchArgs
+      ; Lattice: GetOptions takes away the quotes around a file's path, which then falls apart at its spaces
+      ${If} $LaunchArgs != ""
+        StrCpy $R8 $LaunchArgs 1
+        StrCpy $R9 $LaunchArgs 1 -1
+        ${If} $R8 != '"'
+        ${AndIf} $R9 != '"'
+          StrCpy $LaunchArgs '"$LaunchArgs"'
+        ${EndIf}
+      ${EndIf}
       nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" "$LaunchArgs"
     ${EndIf}
   ${EndIf}

@@ -34,6 +34,7 @@ use windows::Win32::System::Registry::{RegCloseKey, RegOpenKeyExW, HKEY, HKEY_CL
 use windows::Win32::System::Threading::{OpenThread, ResumeThread, TerminateProcess, CREATE_NO_WINDOW, CREATE_SUSPENDED, THREAD_SUSPEND_RESUME};
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::{FileOpenDialog, FileSaveDialog, IFileDialog, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH};
+use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_SHUTTINGDOWN};
 
 /// The address of the page. The vault belongs to it: it can never change.
 pub const ORIGIN: &str = "http://lattice.localhost";
@@ -154,6 +155,16 @@ pub fn open_app(scheme: &str, _name: &str) -> bool {
 /// Whether a program will still be where it is tomorrow.
 pub fn stays(_program: &Path) -> bool {
     true
+}
+
+/// Whether an installer put this program where it is: it leaves beside it what takes it away.
+pub fn is_installed() -> bool {
+    std::env::current_exe().is_ok_and(|program| program.with_file_name("uninstall.exe").is_file())
+}
+
+/// Whether the PC is being turned off, or its user is signing out: Windows ends what is started now.
+pub fn is_shutting_down() -> bool {
+    unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) != 0 }
 }
 
 /* ---------------- files ---------------- */

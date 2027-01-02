@@ -29,12 +29,13 @@ function UpdatesCard() {
     await press('check')
     setLooking(false)
   }
+  // put away for later, it is still newer than this one
+  const offered = updates?.phase === 'offered' || (updates?.phase === 'quiet' && !!updates.version)
   const said = (() => {
     if (looking) return t.updateLooking
     if (!updates || updates.reached === null) return ''
+    if (offered) return t.updateBody(updates.version ?? '')
     switch (updates.phase) {
-      case 'offered':
-        return t.updateBody(updates.version ?? '')
       case 'downloading':
         return t.updateDownloading
       case 'ready':
@@ -54,8 +55,8 @@ function UpdatesCard() {
           <Choice<UpdateMode>
             value={updates?.mode}
             options={[
-              { value: 'ask', label: t.modeAsk },
               { value: 'auto', label: t.modeAuto },
+              { value: 'ask', label: t.modeAsk },
               { value: 'never', label: t.modeNever },
             ]}
             onPick={(mode) => void press(mode)}
@@ -64,7 +65,7 @@ function UpdatesCard() {
             <button type="button" className="btn" disabled={looking || updates?.phase === 'downloading'} onClick={() => void check()}>
               {t.updateCheck}
             </button>
-            {(updates?.phase === 'offered' || updates?.phase === 'ready') && (
+            {(offered || updates?.phase === 'ready') && (
               <button type="button" className="btn dh-primary" onClick={() => void press('install')}>
                 {t.updateNow}
               </button>

@@ -236,6 +236,16 @@ pub fn stays(program: &Path) -> bool {
     disk(program).is_some_and(|disk| disk.f_flags & libc::MNT_RDONLY as u32 == 0)
 }
 
+/// An update goes over the very program that asked for it, wherever that is.
+pub fn is_installed() -> bool {
+    true
+}
+
+/// Nothing is started to put an update in place here: the program does it itself, and macOS waits for it.
+pub fn is_shutting_down() -> bool {
+    false
+}
+
 /* ---------------- files ---------------- */
 
 pub fn is_a_name(_name: &str) -> bool {

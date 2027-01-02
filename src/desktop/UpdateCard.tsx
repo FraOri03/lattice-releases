@@ -12,8 +12,8 @@ export default function UpdateCard() {
   const { phase, mode, version, news, done, old } = updates
   // it cannot wait like the rest: nothing that needs the server works until then
   const refused = old && (phase === 'quiet' || phase === 'offered')
-  // one that goes in by itself has nothing to ask; Settings, Program says it is there
-  if (!refused && (phase === 'quiet' || (mode === 'auto' && phase !== 'offered'))) return null
+  // one that goes in by itself has nothing to ask, unless it is waited for; Settings, Program says it is there
+  if (!refused && (phase === 'quiet' || (mode === 'auto' && !old))) return null
   const busy = phase === 'downloading'
   const lines = news?.[locale === 'it' ? 'it' : 'en'] ?? []
 

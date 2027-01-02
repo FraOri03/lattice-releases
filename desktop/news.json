@@ -1,27 +1,13 @@
 {
-  "version": "0.47.4",
+  "version": "0.47.14",
   "en": [
+    "Lattice updates itself: a new version is fetched on its own and goes in when you close it. Settings, Program has it ask first.",
     "A project can be a file: save it where you like, open it with a double click, give it to somebody.",
-    "Lattice for macOS too: one program for Apple’s chips and Intel’s.",
-    "A new installer: one window, one button, no administrator.",
-    "A folder of your PC for each workspace: its text and code files are edited where they are.",
-    "Drive’s files are read from Google Drive’s folder on this PC, if you say so.",
-    "Work live with others in the program, as on the site.",
-    "Calls with voice, camera and screen.",
-    "AI on Lattice’s servers, for accounts that may use it.",
-    "ComfyUI starts by itself when you use it, and stops when you do not.",
-    "ChatGPT, Claude and Qwen, the apps, can work in your projects: a button for each, in Settings."
+    "Trace rebuilds a mark on exact lines and arcs, from two short panels: Construction and Geometrize."
   ],
   "it": [
+    "Lattice si aggiorna da solo: una nuova versione si scarica da sé e si installa quando lo chiudi. In Impostazioni, Programma puoi farti chiedere prima.",
     "Un progetto può essere un file: lo salvi dove vuoi, lo apri con un doppio clic, lo dai a qualcuno.",
-    "Lattice anche per macOS: un solo programma per i chip Apple e Intel.",
-    "Un nuovo installer: una finestra, un bottone, nessun amministratore.",
-    "Una cartella del PC per ogni spazio di lavoro: i file di testo e codice si modificano dove sono.",
-    "I file di Drive si leggono dalla cartella di Google Drive su questo PC, se vuoi.",
-    "Lavori dal vivo con altri nel programma, come sul sito.",
-    "Chiamate con voce, fotocamera e schermo.",
-    "L’AI sui server di Lattice, per gli account che possono usarla.",
-    "ComfyUI si avvia da solo quando lo usi, e si ferma quando non serve.",
-    "ChatGPT, Claude e Qwen, le app, possono lavorare nei tuoi progetti: un bottone per ognuna, nelle Impostazioni."
+    "Trace ricostruisce un marchio su linee e archi esatti, da due pannelli brevi: Costruzione e Geometrizza."
   ]
 }

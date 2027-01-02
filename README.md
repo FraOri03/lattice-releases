@@ -7,7 +7,7 @@
 **From moodboard to handoff, in one project.** Boards, documents, sheets, decks, code, drawings, pictures, pages and films live together and point
 at each other. Lattice is free, open source, and works on your device, offline too.
 
-Version 0.47.4, alpha · [lattice-apps.com](https://lattice-apps.com) · [In italiano](#lattice-in-italiano)
+Version 0.47.14, alpha · [lattice-apps.com](https://lattice-apps.com) · [In italiano](#lattice-in-italiano)
 
 | | |
 | --- | --- |
@@ -17,7 +17,7 @@ Version 0.47.4, alpha · [lattice-apps.com](https://lattice-apps.com) · [In ita
 
 The installers are not signed yet, so the first time your system stops them. On Windows choose *More info*, then *Run anyway*. On macOS allow Lattice in
 System Settings, Privacy & Security. Neither asks for an administrator. From then on Lattice finds its updates here, checks that they are genuine, and
-asks before it installs them. Every version is in the [releases](https://github.com/FraOri03/lattice-releases/releases).
+installs them when you close it. Settings, Program has it ask first. Every version is in the [releases](https://github.com/FraOri03/lattice-releases/releases).
 
 ## Eleven tools
 

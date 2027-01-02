@@ -191,7 +191,7 @@ export const onboardingEn = {
       lead: 'The same tools in a program of their own.',
       points: [
         { title: 'It needs no network', body: 'Every tool comes with the download. On a train or on a plane, all of them open.' },
-        { title: 'It keeps up by itself', body: 'When a new version is out it asks before installing it. You can also have it done when you close.' },
+        { title: 'It keeps up by itself', body: 'A new version installs itself when you close the program. You can also have it ask first.' },
         { title: 'It shows how your computer is doing', body: 'Processor and memory, live, while you work. On Windows the graphics card too. The readings never leave it.' },
       ],
       needs: 'Windows 11, 64-bit, or macOS 14 and later. No administrator needed. Your system may ask you to confirm the first time.',
@@ -572,7 +572,7 @@ export const onboardingIt: typeof onboardingEn = {
       lead: 'Gli stessi strumenti in un programma tutto loro.',
       points: [
         { title: 'Non gli serve la rete', body: 'Ogni strumento arriva con il download. In treno o in aereo si aprono tutti.' },
-        { title: 'Si tiene aggiornato', body: 'Quando esce una nuova versione chiede prima di installarla. Puoi anche lasciarglielo fare quando chiudi.' },
+        { title: 'Si tiene aggiornato', body: 'Una nuova versione si installa da sola quando chiudi il programma. Puoi anche farti chiedere prima.' },
         { title: 'Mostra come sta il computer', body: 'Processore e memoria, dal vivo, mentre lavori. Su Windows anche la scheda grafica. Le letture non escono mai da lì.' },
       ],
       needs: 'Windows 11 a 64 bit, oppure macOS 14 o successivo. Senza permessi di amministratore. Il sistema può chiederti conferma la prima volta.',
